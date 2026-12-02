@@ -933,7 +933,8 @@ function renderNominalsChart(fedBonds, mqBonds, fedSpot, mqSpot, cmtDef = null) 
     const rawMaxW = Math.max(...allPoints.map(d => d.x));
     const isBillsOnly = rawMaxW <= 52 && activeSeries.every(s => !s.curve && s.label.includes('Bills'));
     termInWeeks = isBillsOnly;
-    const maxW = isBillsOnly ? 52 : Math.ceil(rawMaxW / 52) * 52;
+    const range = isBillsOnly ? termAxisBounds(soleSource, 52, 1) : termAxisBounds(soleSource, rawMaxW);
+    const bounds = isBillsOnly ? { min: range.min, max: Math.min(range.max, 52) } : range;
     let tickVals, tickCb, tickFont;
     if (isBillsOnly) {
       tickVals = TERM_TICK_VALUES;
@@ -945,7 +946,7 @@ function renderNominalsChart(fedBonds, mqBonds, fedSpot, mqSpot, cmtDef = null) 
     }
     xScale = {
       type: 'linear',
-      min: 0, max: maxW,
+      ...bounds,
       afterBuildTicks: scale => {
         if (isBillsOnly) {
           scale.ticks = tickVals.filter(v => v >= scale.min && v <= scale.max).map(v => ({ value: v }));
@@ -1237,17 +1238,28 @@ function getTipsSeriesVisibility(label) {
   return el ? document.getElementById(el).checked : true;
 }
 
+// Bounds in weeks of the term axis: the Maturity Range, from the Settlement Date of `source`,
+// rounded out to `step` weeks. A field left empty gives 0, or the longest term drawn.
+function termAxisBounds(source, dataMaxW, step = WEEKS_PER_MONTH) {
+  const weeksTo = id => {
+    const d = parseIsoInput(document.getElementById(id).value);
+    return d ? (d.getTime() - settleMsOf(source)) / (7 * 86400000) : null;
+  };
+  const min = Math.max(0, Math.floor((weeksTo('startMaturity') ?? 0) / step) * step);
+  const max = Math.ceil((weeksTo('endMaturity') ?? dataMaxW) / step) * step;
+  return { min, max: Math.max(max, min + step) };
+}
+
 // Shared x-scale builder for TIPS-maturity-keyed yield charts (TIPS tab, BEI tab):
 // linear term (weeks) scale in Term mode, calendar time scale in Maturity mode.
-function buildYieldXScale(allPoints) {
+function buildYieldXScale(allPoints, soleSource) {
   if (xAxisMode === 'ttm') {
-    const rawMaxW = Math.max(...allPoints.map(d => d.x));
-    const maxW = Math.ceil(rawMaxW / 52) * 52;
+    const bounds = termAxisBounds(soleSource, Math.max(...allPoints.map(d => d.x)));
     termInWeeks = false;
     const ttmTickCb = function (val) { return termTickLabel(val, this); };
     return {
       type: 'linear',
-      min: 0, max: maxW,
+      ...bounds,
       afterBuildTicks: scale => {
         buildTermTicks(scale);
       },
@@ -1345,7 +1357,7 @@ function renderChart(fedBonds, brokerBonds, cmtDef = null) {
 
   const activeSeries = seriesDef.filter(s => s.data.length > 0);
   const allPoints = activeSeries.flatMap(s => s.data);
-  const xScale = buildYieldXScale(allPoints);
+  const xScale = buildYieldXScale(allPoints, soleSource);
   const allY = allPoints.map(d => d.y);
   const minY = Math.floor(Math.min(...allY) * 4) / 4;
   const maxY = Math.ceil(Math.max(...allY) * 4) / 4;
@@ -1593,7 +1605,7 @@ function renderBeiChart(fedBonds, mktBonds, spotGrids, cmtDef = null) {
 
   const activeSeries = seriesDef.filter(s => s.data.length > 0);
   const allPoints = activeSeries.flatMap(s => s.data);
-  const xScale = buildYieldXScale(allPoints);
+  const xScale = buildYieldXScale(allPoints, soleSource);
   const allY = allPoints.map(d => d.y);
   let scaleY = allY;
   if (beiClipOutliers && allY.length >= 4) {

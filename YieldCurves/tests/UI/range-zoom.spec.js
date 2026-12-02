@@ -243,3 +243,20 @@ test.describe('Treasuries tab — RANGE input adapts X axis', () => {
     expect(after.max).toBeLessThan(jan2040);
   });
 });
+
+// ── Term mode ─────────────────────────────────────────────────────────────────
+
+test.describe('TIPS tab — RANGE input adapts the term axis', () => {
+  test('end date sets X max, with a hidden Spot curve and with it shown', async ({ page }) => {
+    await setupTipsRoutes(page);
+    await page.goto('./');
+    await page.check('#chkTipsFed');
+    await expect(page.locator('#saTable tbody tr')).toHaveCount(5, { timeout: 10000 });
+    await page.check('input[name="xAxisMode"][value="ttm"]');
+    await setRangeEnd(page, '2030-04-15');
+    // 2026-03-25 to 2030-04-15 is 211.7 weeks; the next whole month is 49 months
+    expect((await getXBounds(page)).max).toBeCloseTo(49 * 365.25 / 84, 5);
+    await page.check('#showTipsSpot');
+    expect((await getXBounds(page)).max).toBeCloseTo(49 * 365.25 / 84, 5);
+  });
+});
