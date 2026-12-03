@@ -69,7 +69,7 @@ test('a Settlement Date before the Dated Date gives no Accrued Interest (Adjuste
   assert.equal(build('1997-12-31').rows[0].accruedInterest, null);
 });
 
-test('a coupon dated on a Saturday and paid today is the coupon shown, in the current market', () => {
+test("a coupon dated on a Saturday and paid today is the coupon shown at a quotes' Settlement Date of today or later", () => {
   // 2028-07-15 is a Saturday, so the coupon is paid on Monday 2028-07-17.
   const daily = [];
   for (let d = new Date(2028, 5, 1), i = 0; d <= new Date(2028, 7, 31); d.setDate(d.getDate() + 1), i++) {
@@ -89,7 +89,7 @@ test('a TIPS maturing on a Saturday is outstanding through the Monday it is paid
   assert.equal(at('2026-11-17'), false);
 });
 
-test('in the current market the payment date is compared with today, not with the Settlement Date', () => {
+test("at a quotes' Settlement Date of today or later the payment date is compared with today", () => {
   const row = { maturity: '2026-11-16' };
   assert.equal(isOutstanding(row, { bondHolidays: new Set(), settlementDateStr: '2026-11-17', todayStr: '2026-11-16' }), true);
 });

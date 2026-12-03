@@ -15,8 +15,8 @@ function effectivePaymentDate(isoStr, bondHolidays) {
   return toIsoDate(actualPaymentDate(localDate(isoStr), bondHolidays));
 }
 
-// The current market (6.2 §Settlement Date): the Settlement Date of the quotes, while that date is today or later.
-function isCurrentMarket(settlementDateStr, quoteSettlementDateStr, todayStr) {
+// Whether the Settlement Date selected is the Settlement Date of the quotes and is today or later (6.2 §Next Coupon).
+function isQuoteDateTodayOrLater(settlementDateStr, quoteSettlementDateStr, todayStr) {
   return settlementDateStr === quoteSettlementDateStr && settlementDateStr >= todayStr;
 }
 
@@ -30,7 +30,7 @@ export function buildTipsReferenceRows({ tipsRefRows, quotes, refCpiRows, bondHo
   if (hasQuotes) for (const q of quotes) quoteByCusip.set(q.cusip, q);
   const settleDate = localDate(settlementDateStr);
   const settlementRefCpi = lookupRefCpi(refCpiRows, settlementDateStr);
-  const current = isCurrentMarket(settlementDateStr, quoteSettlementDateStr, todayStr);
+  const showsCouponPaidToday = isQuoteDateTodayOrLater(settlementDateStr, quoteSettlementDateStr, todayStr);
   const todayDate = localDate(todayStr);
   // A weekend and an adjacent Bond Holiday can move the payment of a coupon forward by several calendar days, so a
   // coupon dated a few days before today can still be paid today: look back far enough to find it (7 days covers any
@@ -59,10 +59,10 @@ export function buildTipsReferenceRows({ tipsRefRows, quotes, refCpiRows, bondHo
       ? accruedInterestAdjusted(ref.coupon, settleDate, matDate, settlementRefCpi, ref.datedDateRefCpi)
       : null;
 
-    // In the current market, a coupon (the final one is paid with the principal) whose payment date is today is the
-    // one shown. Otherwise it is the first coupon on or after the Settlement Date.
+    // At a quotes' Settlement Date of today or later, a coupon (the final one is paid with the principal) whose payment
+    // date is today is the one shown. Otherwise it is the first coupon on or after the Settlement Date.
     let cpnFromDate = settleDate;
-    if (current && matDate) {
+    if (showsCouponPaidToday && matDate) {
       const candidate = ref.maturity < todayStr ? matDate : _nextCouponOnOrAfter(couponLookbackDate, matDate);
       if (candidate && effectivePaymentDate(toIsoDate(candidate), bondHolidays) === todayStr) cpnFromDate = candidate;
     }
@@ -95,10 +95,10 @@ export function buildTipsReferenceRows({ tipsRefRows, quotes, refCpiRows, bondHo
 }
 
 // 6.3 §Table: a TIPS is outstanding at the Settlement Date when it has been issued by then and the payment date of its
-// Maturity Date has not passed. In the current market the payment date is compared with today.
+// Maturity Date has not passed. At a quotes' Settlement Date of today or later the payment date is compared with today.
 export function isOutstanding(row, { bondHolidays, settlementDateStr, quoteSettlementDateStr = settlementDateStr, todayStr = todayEt() }) {
   if (!row.maturity) return false;
   if (row.originalIssueDate && row.originalIssueDate > settlementDateStr) return false;
-  const asOf = isCurrentMarket(settlementDateStr, quoteSettlementDateStr, todayStr) ? todayStr : settlementDateStr;
+  const asOf = isQuoteDateTodayOrLater(settlementDateStr, quoteSettlementDateStr, todayStr) ? todayStr : settlementDateStr;
   return effectivePaymentDate(row.maturity, bondHolidays) >= asOf;
 }
