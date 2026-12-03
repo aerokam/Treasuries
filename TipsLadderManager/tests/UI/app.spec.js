@@ -3204,7 +3204,7 @@ test('Index Ratio decimals: a Trade Ticket Cost drill shows nine decimals and re
 });
 
 // 4.5.2: the popup is the table of TIPS Reference (6.3), in one view with no Ref and Mkt tabs.
-test('TIPS Reference popup: shows the shared table, Index Ratio to five decimals, Price x Index Ratio reproduces Adj Price, and the Interest Ref CPI Date leaves Index Ratio and Adj Price alone', async ({ page }) => {
+test('TIPS Reference popup: shows the shared table, Index Ratio to five decimals, Price x Index Ratio reproduces Adj Price, and another Settlement Date drops the price columns', async ({ page }) => {
   await page.locator('.tips-ref-link').click();
   await expect(page.locator('#tipsref-title')).toHaveText('TIPS Reference');
   await expect(page.locator('#tipsref-overlay button:text-is("Ref"), #tipsref-overlay button:text-is("Mkt")')).toHaveCount(0);
@@ -3216,7 +3216,7 @@ test('TIPS Reference popup: shows the shared table, Index Ratio to five decimals
     expect(col(name), name + ' column').toBeGreaterThanOrEqual(0);
   }
   const labels = await page.locator('#tipsref-meta .trt-meta-label').allTextContents();
-  expect(labels).toEqual(['Price Date', 'Settlement', 'Settlement Ref CPI', 'Interest Ref CPI Date', 'Interest Ref CPI']);
+  expect(labels).toEqual(['Price Date', 'Settlement', 'Settlement Ref CPI']);
 
   const readRows = () => page.locator('#tipsref-host tbody tr').evaluateAll(trs => trs.map(tr => [...tr.cells].map(c => c.textContent.trim())));
   const rows = await readRows();
@@ -3231,24 +3231,21 @@ test('TIPS Reference popup: shows the shared table, Index Ratio to five decimals
   }
   expect(checked, 'some TIPS has a Price').toBeGreaterThan(0);
 
-  // A new Interest Ref CPI Date recalculates Adj Accrued/$1K and leaves Index Ratio and Adj Price as they are.
+  // Another Settlement Date recalculates the figures that need no price and drops the ones that do.
   const picker = page.locator('#tipsref-meta .trt-picker');
   const settlement = await picker.inputValue();
   const earlier = new Date(settlement + 'T12:00:00Z'); earlier.setUTCDate(earlier.getUTCDate() - 20);
+  const refCpi = page.locator('#tipsref-meta .trt-settlement-ref-cpi');
+  const refCpiBefore = await refCpi.textContent();
   await picker.fill(earlier.toISOString().slice(0, 10));
-  await expect(page.locator('#tipsref-meta .trt-interest-ref-cpi')).not.toHaveText('—');
-  const after = await readRows();
-  const byCusip = rs => new Map(rs.map(c => [c[0], c]));
-  const a = byCusip(rows), b = byCusip(after);
-  let accruedChanged = 0;
-  for (const [cusip, cells] of a) {
-    const other = b.get(cusip);
-    if (!other) continue;
-    expect(other[col('Index Ratio')], cusip + ' Index Ratio').toBe(cells[col('Index Ratio')]);
-    expect(other[col('Adj Price')], cusip + ' Adj Price').toBe(cells[col('Adj Price')]);
-    if (other[col('Adj Accrued/$1K')] !== cells[col('Adj Accrued/$1K')]) accruedChanged++;
-  }
-  expect(accruedChanged, 'Adj Accrued/$1K follows the Interest Ref CPI Date').toBeGreaterThan(0);
+  await expect(refCpi).not.toHaveText(refCpiBefore);
+  const afterHeaders = (await page.locator('#tipsref-host .trt-head th').allTextContents()).map(h => h.trim());
+  for (const name of ['Price', 'Adj Price', 'Yield', 'SA Yield', 'Mac Duration', 'Mod Duration']) expect(afterHeaders, name + ' column').not.toContain(name);
+  for (const name of ['Index Ratio', 'Term', 'Adj Accrued/$1K']) expect(afterHeaders, name + ' column').toContain(name);
+  await expect(page.locator('#tipsref-meta .trt-price-date')).toBeHidden();
+  await picker.fill(settlement);
+  await expect(page.locator('#tipsref-host .trt-head th:text-is("Price")')).toHaveCount(1);
+  expect(await readRows()).toEqual(rows);
 });
 
 // A funded year's Amount is for the whole year, so its popup is titled by the year and the column name, with no maturity month.

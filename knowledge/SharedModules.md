@@ -606,7 +606,7 @@ The value implied for a year with no point in the series (a structural gap year,
 - `initDatePicker(el, opts)`.
 - `createDatePicker(opts)`.
 
-**Called by**: [6.2 Calculate index ratios and coupons](../TipsReference/knowledge/6.2_Calculate_Index_Ratios_And_Coupons.md) (the Interest Ref CPI Date, through tips-reference-table.js (M25)), [7.3 Render CPI chart](../CpiExplorer/knowledge/7.3_Render_CPI_Chart.md), [3.2.1 Select view](../YieldCurves/knowledge/3.2_Render_Charts_And_Tables.md#select-view) (the start and end maturity inputs), [6.3 Render TIPS table](../TipsReference/knowledge/6.3_Render_TIPS_Table.md) (through date-range-filter.js (M23), which tips-reference-table.js (M25) calls), [5.2 Render Historical Auctions](../TreasuryAuctions/knowledge/5.2_Render_Historical_Auctions.md) (through date-range-filter.js (M23)).
+**Called by**: [6.2 Calculate index ratios and coupons](../TipsReference/knowledge/6.2_Calculate_Index_Ratios_And_Coupons.md) (the Settlement Date, through tips-reference-table.js (M25)), [7.3 Render CPI chart](../CpiExplorer/knowledge/7.3_Render_CPI_Chart.md), [3.2.1 Select view](../YieldCurves/knowledge/3.2_Render_Charts_And_Tables.md#select-view) (the start and end maturity inputs), [6.3 Render TIPS table](../TipsReference/knowledge/6.3_Render_TIPS_Table.md) (through date-range-filter.js (M23), which tips-reference-table.js (M25) calls), [5.2 Render Historical Auctions](../TreasuryAuctions/knowledge/5.2_Render_Historical_Auctions.md) (through date-range-filter.js (M23)).
 
 ---
 
@@ -624,9 +624,8 @@ The value implied for a year with no point in the series (a structural gap year,
 **File**: `shared/src/tips-reference-rows.js`
 **Purpose**: The one calculation of the [TIPS Reference Rows](./DATA_DICTIONARY.md#tips-reference-rows). It implements [6.1 Load TIPS data](../TipsReference/knowledge/6.1_Load_TIPS_Data.md) (the join of the quotes and the figures of the Settlement Date) and [6.2 Calculate index ratios and coupons](../TipsReference/knowledge/6.2_Calculate_Index_Ratios_And_Coupons.md).
 **Exports**:
-- `buildTipsReferenceRows({ tipsRefRows, quotes, refCpiRows, settlementDateStr, todayStr })` — one row for each TIPS of [TIPS reference data (S2)](./DATA_DICTIONARY.md#s2) with its quote, Term, durations, [Settlement Ref CPI](./DATA_DICTIONARY.md#settlement-ref-cpi), Index Ratio and Adjusted Price.
-- `applyInterestRefCpiDate(rows, { refCpiRows, bondHolidays, interestRefCpiDateStr, todayStr })` — sets the Accrued Interest (Adjusted) and the coupon columns of each row, and returns the [Interest Ref CPI](./DATA_DICTIONARY.md#interest-ref-cpi).
-- `isOutstanding(row, bondHolidays, todayStr)` — whether the payment date of the Maturity Date is today or later.
+- `buildTipsReferenceRows({ tipsRefRows, quotes, refCpiRows, bondHolidays, settlementDateStr, quoteSettlementDateStr, todayStr })` — one row for each TIPS of [TIPS reference data (S2)](./DATA_DICTIONARY.md#s2) with its Term, [Settlement Ref CPI](./DATA_DICTIONARY.md#settlement-ref-cpi), Index Ratio, Accrued Interest (Adjusted) and coupon columns at the Settlement Date, and, at the Settlement Date of the quotes, its quote, Adjusted Price and durations.
+- `isOutstanding(row, { bondHolidays, settlementDateStr, quoteSettlementDateStr, todayStr })` — whether the TIPS is outstanding at the Settlement Date ([6.3](../TipsReference/knowledge/6.3_Render_TIPS_Table.md#table)).
 
 **Called by**: [6.1 Load TIPS data](../TipsReference/knowledge/6.1_Load_TIPS_Data.md), [6.2 Calculate index ratios and coupons](../TipsReference/knowledge/6.2_Calculate_Index_Ratios_And_Coupons.md), and [6.3 Render TIPS table](../TipsReference/knowledge/6.3_Render_TIPS_Table.md) and [4.5.2 Show drill popups](../TipsLadderManager/knowledge/4.5.2_Show_Drill_Popups.md) through tips-reference-table.js (M25).
 

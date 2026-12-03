@@ -29,7 +29,7 @@
 
 **H** &nbsp; [Holdings](#holdings) &middot; [Holdings Export](#holdings-export-format) &middot; [Holdings File](#holdings-file)
 
-**I** &nbsp; [Index Ratio](#index-ratio) &middot; [Index Ratio Rounding](#index-ratio-rounding) &middot; [Inflation Compensation](#inflation-compensation) &middot; [Inflation-Adjusted Principal](#inflation-adjusted-principal) &middot; [Interest Ref CPI](#interest-ref-cpi) &middot; [Interest Ref CPI Date](#interest-ref-cpi-date) &middot; [Intraday archive (S18)](#s18) &middot; [IQR Clip](#iqr-clip)
+**I** &nbsp; [Index Ratio](#index-ratio) &middot; [Index Ratio Rounding](#index-ratio-rounding) &middot; [Inflation Compensation](#inflation-compensation) &middot; [Inflation-Adjusted Principal](#inflation-adjusted-principal) &middot; [Intraday archive (S18)](#s18) &middot; [IQR Clip](#iqr-clip)
 
 **L** &nbsp; [Ladder](#ladder) &middot; [ladder eligible tips](#outstanding-tips) *(see Outstanding TIPS)* &middot; [Ladder Export](#ladder-export) &middot; [Ladder Parameters](#ladder-parameters) &middot; [ladder period](#ladder) *(see Ladder)* &middot; [Ladder Table](#ladder-table) &middot; [Last-Year Interest](#last-year-interest) &middot; [Live Quotes](#live-quotes) &middot; [LMI](#lmi)
 
@@ -584,6 +584,7 @@
 
 - *Market quotes ([S7](#s7)): the [Download Date](#download-date) plus one bond trading day (T+1), in [1.3.1.5 Determine settlement date](1.3.1_Parse_Sources_And_Calculate_Yields.md#determine-settlement-date).*
 - *FedInvest prices ([S1](#s1)): the date FedInvest states its prices are for (T+0), in [1.1.1 Determine settlement date](./1.1_Download_FedInvest_Prices.md#determine-settlement-date), where the basis for T+0 is recorded.*
+- *TIPS Reference: the Settlement Date of its quotes until the user selects another, the Manual_Override ([6.2](../TipsReference/knowledge/6.2_Calculate_Index_Ratios_And_Coupons.md#settlement-date)).*
 - *[CMT rates (S24)](#s24) and [R-CMT rates (S25)](#s25): the `Date` of the rates plus one bond trading day (T+1), past any Bond Holiday, in [Read yield curve data sets (3.1)](../YieldCurves/knowledge/3.1_Read_Yield_Curve_Data_Sets.md).*
 
 <a id="download-date"></a>
@@ -1262,13 +1263,9 @@ Some values are true only until Treasury issues more TIPS. Left inline as approx
 ### 6.7 TIPS Reference
 
 - <a id="tips-reference-rows"></a>**TIPS Reference Rows** = `{ @CUSIP + Maturity_Date + Coupon_Rate + Dated_Date + Ref_CPI_dated + ( Price + Yield + SA_Yield + Term + Duration ) + ( Index_Ratio + Adjusted_Price ) + ( Accrued_Interest_Adjusted + Next_Coupon ) }`
-  *One row for each TIPS in [TIPS reference data (S2)](#s2), with the quote of [Market quotes (S7)](#s7) where it has one. [6.1](../TipsReference/knowledge/6.1_Load_TIPS_Data.md) states the first part and [6.2](../TipsReference/knowledge/6.2_Calculate_Index_Ratios_And_Coupons.md) adds the rest: the [Index Ratio](#index-ratio) and [Adjusted Price](#adjusted-price) at the [Settlement Ref CPI](#settlement-ref-cpi), then at the [Interest Ref CPI Date](#interest-ref-cpi-date) the [Accrued Interest (Adjusted)](#accrued-interest-adjusted) and the next coupon date with its Index Ratio and the coupon paid on $1,000 of par. TIPS Reference ([6.3](../TipsReference/knowledge/6.3_Render_TIPS_Table.md)) and the TIPS Reference popup of TipsLadderManager ([4.5.2](../TipsLadderManager/knowledge/4.5.2_Show_Drill_Popups.md)) show the same rows.*
+  *One row for each TIPS in [TIPS reference data (S2)](#s2), with the quote of [Market quotes (S7)](#s7) where it has one. [6.1](../TipsReference/knowledge/6.1_Load_TIPS_Data.md) states the first part and [6.2](../TipsReference/knowledge/6.2_Calculate_Index_Ratios_And_Coupons.md) adds the rest: the [Index Ratio](#index-ratio) and [Adjusted Price](#adjusted-price) at the [Settlement Ref CPI](#settlement-ref-cpi), the [Accrued Interest (Adjusted)](#accrued-interest-adjusted) and the next coupon date with its Index Ratio and the coupon paid on $1,000 of par. TIPS Reference ([6.3](../TipsReference/knowledge/6.3_Render_TIPS_Table.md)) and the TIPS Reference popup of TipsLadderManager ([4.5.2](../TipsLadderManager/knowledge/4.5.2_Show_Drill_Popups.md)) show the same rows.*
 - <a id="settlement-ref-cpi"></a>**Settlement Ref CPI** = `Ref_CPI_settle`
-  *The [Ref CPI](#ref-cpi) of the [Settlement Date](#settlement-date), the date at which the Price of a TIPS is stated. TIPS Reference shows it beside the Settlement Date.*
-- <a id="interest-ref-cpi-date"></a>**Interest Ref CPI Date** = `Interest_Ref_CPI_Date`
-  *The date at which TIPS Reference calculates the [Accrued Interest (Adjusted)](#accrued-interest-adjusted) and selects the coupon payment: the first coupon date on or after it. It is the [Settlement Date](#settlement-date) until the user selects another date, so as to see the accrued interest and the coupon payment of that date.*
-- <a id="interest-ref-cpi"></a>**Interest Ref CPI** = `Ref_CPI_interest`
-  *The [Ref CPI](#ref-cpi) of the [Interest Ref CPI Date](#interest-ref-cpi-date). TIPS Reference shows it beside the Interest Ref CPI Date.*
+  *The [Ref CPI](#ref-cpi) of the [Settlement Date](#settlement-date), the date at which the Price of a TIPS is stated. TIPS Reference shows it beside the Settlement Date, which the user can select ([6.2](../TipsReference/knowledge/6.2_Calculate_Index_Ratios_And_Coupons.md#settlement-date)).*
 
 ### 6.8 Portal Primer
 

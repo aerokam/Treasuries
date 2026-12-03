@@ -4,7 +4,7 @@
 //
 // TipsReference draws it as its page and TipsLadderManager draws it in its TIPS Reference popup.
 
-import { buildTipsReferenceRows, applyInterestRefCpiDate, isOutstanding } from './tips-reference-rows.js';
+import { buildTipsReferenceRows, isOutstanding } from './tips-reference-rows.js';
 import { initDatePicker } from './date-picker.js';
 import { createDateRangeFilter } from './date-range-filter.js';
 import { todayEt } from './settlement.js';
@@ -17,25 +17,26 @@ function fmtDate(isoStr) {
 const pct3 = v => v != null ? (v * 100).toFixed(3) + '%' : '—';
 const fix = dp => v => v != null ? v.toFixed(dp) : '—';
 
-// 6.3 §Columns. `group: 'cpn'` marks the three columns shown only while some TIPS has a known Adj Cpn/$1K.
+// 6.3 §Columns. `group: 'cpn'` marks the three columns shown only while some TIPS has a known Adj Cpn/$1K, and
+// `needsPrice` the columns shown only at the Settlement Date of the quotes.
 const COLS = [
   { key: 'cusip', label: 'CUSIP', align: 'left', sortType: 'str', fmt: v => v != null ? String(v) : '' },
   { key: 'maturity', label: 'Maturity', align: 'left', sortType: 'str', isDate: true, fmt: v => fmtDate(v) },
   { key: 'coupon', label: 'Coupon', align: 'right', sortType: 'num', fmt: pct3 },
   { key: 'datedDate', label: 'Dated Date', align: 'left', sortType: 'str', isDate: true, fmt: v => fmtDate(v) },
   { key: 'datedDateRefCpi', label: 'Dated Date Ref CPI', align: 'right', sortType: 'num', wrapHeader: true, fmt: fix(5) },
-  { key: 'price', label: 'Price', align: 'right', sortType: 'num', fmt: fix(3) },
+  { key: 'price', needsPrice: true, label: 'Price', align: 'right', sortType: 'num', fmt: fix(3) },
   { key: 'indexRatio', label: 'Index Ratio', align: 'right', sortType: 'num', fmt: fix(5) },
-  { key: 'adjPrice', label: 'Adj Price', align: 'right', sortType: 'num', fmt: fix(3) },
-  { key: 'yield', label: 'Yield', align: 'right', sortType: 'num', fmt: pct3 },
-  { key: 'saYield', label: 'SA Yield', align: 'right', sortType: 'num', group: 'saYield', fmt: pct3 },
+  { key: 'adjPrice', needsPrice: true, label: 'Adj Price', align: 'right', sortType: 'num', fmt: fix(3) },
+  { key: 'yield', needsPrice: true, label: 'Yield', align: 'right', sortType: 'num', fmt: pct3 },
+  { key: 'saYield', needsPrice: true, label: 'SA Yield', align: 'right', sortType: 'num', group: 'saYield', fmt: pct3 },
   { key: 'term', label: 'Term', align: 'right', sortType: 'num', fmt: v => v != null ? v.toFixed(2) + 'y' : '—' },
-  { key: 'macDuration', label: 'Mac Duration', align: 'right', sortType: 'num', fmt: fix(2) },
-  { key: 'modDuration', label: 'Mod Duration', align: 'right', sortType: 'num', fmt: fix(2) },
+  { key: 'macDuration', needsPrice: true, label: 'Mac Duration', align: 'right', sortType: 'num', fmt: fix(2) },
+  { key: 'modDuration', needsPrice: true, label: 'Mod Duration', align: 'right', sortType: 'num', fmt: fix(2) },
   { key: 'accruedInterest', label: 'Adj Accrued/$1K', align: 'right', sortType: 'num', wrapHeader: true,
-    title: 'Accrued Interest (Adjusted) per 1,000 of par at the Interest Ref CPI Date', fmt: fix(5) },
+    title: 'Accrued Interest (Adjusted) per 1,000 of par at the Settlement Date', fmt: fix(5) },
   { key: 'nextCoupon', label: 'Cpn Date', align: 'left', sortType: 'str', isDate: true, group: 'cpn',
-    title: 'Coupon payment date on or after the Interest Ref CPI Date', fmt: v => v != null ? fmtDate(v) : '—' },
+    title: 'Coupon payment date on or after the Settlement Date', fmt: v => v != null ? fmtDate(v) : '—' },
   { key: 'cpnDateIR', label: 'Cpn Date IR', align: 'right', sortType: 'num', wrapHeader: true, group: 'cpn', fmt: fix(5) },
   { key: 'cpnPayment', label: 'Adj Cpn/$1K', align: 'right', sortType: 'num', wrapHeader: true, group: 'cpn', fmt: fix(4),
     // The export carries 6 decimal places, so that a holder multiplying it by a quantity rounds once, to the cent, on the total (6.4).
@@ -47,45 +48,44 @@ const POPOVER_ID = 'trt-range-popover';
 /**
  * @param {Object} o
  * @param {HTMLElement} o.host              receives the count bar and the table
- * @param {HTMLElement} o.metaHost          receives the header figures (Price Date, Settlement, Settlement Ref CPI, Interest Ref CPI Date, Interest Ref CPI)
+ * @param {HTMLElement} o.metaHost          receives the header figures (Price Date, Settlement, Settlement Ref CPI)
  * @param {HTMLButtonElement} [o.exportButton]  the Export CSV button of the page; this module enables it and handles its click
- * @param {boolean} [o.flushPicker]         draw the Interest Ref CPI Date picker without a box, for a dark header
+ * @param {boolean} [o.flushPicker]         draw the Settlement Date picker without a box, for a dark header
  * @param {Array} o.tipsRefRows             TIPS reference data (S2)
  * @param {Iterable} o.quotes               { cusip, price, yield, saYield } for each quoted TIPS
  * @param {Array} o.refCpiRows              RefCPI (S3)
  * @param {Set} o.bondHolidays              Bond holidays (S16)
  * @param {string} o.tradeDateStr           the Price Date
- * @param {string} o.settlementDateStr
+ * @param {string} o.settlementDateStr     the Settlement Date of the quotes, at which the picker starts
  * @param {boolean} o.showSaYield           whether the market has SA Yields
  * @returns {{ destroy: () => void }}
  */
 export function createTipsReferenceTable(o) {
   const todayStr = todayEt();
-  const { rows: allRows, settlementRefCpi } = buildTipsReferenceRows({
-    tipsRefRows: o.tipsRefRows, quotes: o.quotes, refCpiRows: o.refCpiRows, settlementDateStr: o.settlementDateStr, todayStr,
-  });
   const refCpiRows = o.refCpiRows;
   const bondHolidays = o.bondHolidays;
+  const quotes = Array.from(o.quotes);
 
+  let allRows = [];
+  let settlementDateStr = o.settlementDateStr;
   let sortCol = 'maturity', sortDir = 'asc';
   const filters = {};
   let showOutstanding = true;
   let cpnKnown = false;
+  let hasQuotes = true;
   let lastRenderedRows = [];
-  let interestRefCpiDateStr = o.settlementDateStr;
   const cleanups = [];
 
   // ── DOM ──
   o.metaHost.innerHTML =
     '<div class="trt-meta">' +
-    '<div class="trt-meta-item"><span class="trt-meta-label">Price Date</span><span class="trt-meta-val">' + fmtDate(o.tradeDateStr) + '</span></div>' +
-    '<div class="trt-meta-item"><span class="trt-meta-label">Settlement</span><span class="trt-meta-val">' + fmtDate(o.settlementDateStr) + '</span></div>' +
-    '<div class="trt-meta-item"><span class="trt-meta-label">Settlement Ref CPI</span><span class="trt-meta-val">' + fix(5)(settlementRefCpi) + '</span></div>' +
-    '<div class="trt-meta-item"><span class="trt-meta-label">Interest Ref CPI Date</span><input type="date" class="trt-picker"></div>' +
-    '<div class="trt-meta-item"><span class="trt-meta-label">Interest Ref CPI</span><span class="trt-meta-val trt-interest-ref-cpi">—</span></div>' +
+    '<div class="trt-meta-item trt-price-date"><span class="trt-meta-label">Price Date</span><span class="trt-meta-val">' + fmtDate(o.tradeDateStr) + '</span></div>' +
+    '<div class="trt-meta-item"><span class="trt-meta-label">Settlement</span><input type="date" class="trt-picker"></div>' +
+    '<div class="trt-meta-item"><span class="trt-meta-label">Settlement Ref CPI</span><span class="trt-meta-val trt-settlement-ref-cpi">—</span></div>' +
     '</div>';
   const pickerEl = o.metaHost.querySelector('.trt-picker');
-  const interestRefCpiEl = o.metaHost.querySelector('.trt-interest-ref-cpi');
+  const priceDateEl = o.metaHost.querySelector('.trt-price-date');
+  const settlementRefCpiEl = o.metaHost.querySelector('.trt-settlement-ref-cpi');
 
   o.host.innerHTML =
     '<div class="trt">' +
@@ -138,12 +138,13 @@ export function createTipsReferenceTable(o) {
   });
 
   // ── Columns shown ──
-  const visibleCols = () => COLS.filter(c => c.group === 'cpn' ? cpnKnown : c.group === 'saYield' ? o.showSaYield : true);
+  const isShown = c => (!c.needsPrice || hasQuotes) && (c.group === 'cpn' ? cpnKnown : c.group === 'saYield' ? o.showSaYield : true);
+  const visibleCols = () => COLS.filter(isShown);
   const cellDisplay = (row, col) => col.fmt(row[col.key]);
 
   function getFilteredSorted() {
     let rows = allRows.slice();
-    if (showOutstanding) rows = rows.filter(r => isOutstanding(r, bondHolidays, todayStr));
+    if (showOutstanding) rows = rows.filter(r => isOutstanding(r, { bondHolidays, settlementDateStr, quoteSettlementDateStr: o.settlementDateStr, todayStr }));
     const cols = visibleCols();
     for (const [key, range] of Object.entries(dateRangeFilter.getAllRanges())) {
       if (!cols.some(c => c.key === key)) continue;
@@ -253,12 +254,19 @@ export function createTipsReferenceTable(o) {
   }
 
   function recompute(dateStr) {
-    interestRefCpiDateStr = dateStr;
-    const result = applyInterestRefCpiDate(allRows, { refCpiRows, bondHolidays, interestRefCpiDateStr: dateStr, todayStr });
+    settlementDateStr = dateStr;
+    const result = buildTipsReferenceRows({
+      tipsRefRows: o.tipsRefRows, quotes, refCpiRows, bondHolidays,
+      settlementDateStr: dateStr, quoteSettlementDateStr: o.settlementDateStr, todayStr,
+    });
+    allRows = result.rows;
     cpnKnown = result.cpnKnown;
+    hasQuotes = result.hasQuotes;
     // A sort by a column that is no longer shown falls back to Maturity, ascending.
-    if (!cpnKnown && COLS.some(c => c.group === 'cpn' && c.key === sortCol)) { sortCol = 'maturity'; sortDir = 'asc'; }
-    interestRefCpiEl.textContent = fix(5)(result.interestRefCpi);
+    const sorted = COLS.find(c => c.key === sortCol);
+    if (sorted && !isShown(sorted)) { sortCol = 'maturity'; sortDir = 'asc'; }
+    priceDateEl.style.display = hasQuotes ? '' : 'none';
+    settlementRefCpiEl.textContent = fix(5)(result.settlementRefCpi);
     buildHeader();
     renderTable();
   }
@@ -308,7 +316,7 @@ export function createTipsReferenceTable(o) {
     const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'tips-reference' + (o.settlementDateStr ? '-' + o.settlementDateStr : '') + '.csv';
+    a.download = 'tips-reference' + (settlementDateStr ? '-' + settlementDateStr : '') + '.csv';
     a.click();
     URL.revokeObjectURL(a.href);
   }
@@ -323,7 +331,8 @@ export function createTipsReferenceTable(o) {
     className: o.flushPicker ? 'flush' : '',
     min: refCpiRows.length ? refCpiRows[0].date : undefined,
     max: refCpiRows.length ? refCpiRows[refCpiRows.length - 1].date : undefined,
-    onChange: recompute,
+    // A cleared picker holds no date, so the table keeps the last one.
+    onChange: v => { if (v) recompute(v); },
   });
   recompute(o.settlementDateStr);
 

@@ -4372,13 +4372,11 @@ function _showTipsRefModal() {
   document.getElementById('tipsref-overlay').style.display = 'block';
   if (_tipsRefTable) _tipsRefTable.destroy();
   const quotes = Array.from(tipsMarketData.values());
-  // A past market of Explore lists the TIPS it quotes, since a TIPS issued after that day did not exist in it.
-  const tipsRefRows = exploreActive ? quotes.map(q => tipsRefMap.get(q.cusip)).filter(Boolean) : Array.from(tipsRefMap.values());
   _tipsRefTable = createTipsReferenceTable({
     host: document.getElementById('tipsref-host'),
     metaHost: document.getElementById('tipsref-meta'),
     exportButton: document.getElementById('tipsref-export'),
-    tipsRefRows, quotes, refCpiRows, bondHolidays: _bondHolidays,
+    tipsRefRows: Array.from(tipsRefMap.values()), quotes, refCpiRows, bondHolidays: _bondHolidays,
     tradeDateStr: _tradeDateStr, settlementDateStr: _settleDateStr,
     showSaYield: !exploreActive,
   });
