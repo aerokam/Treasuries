@@ -242,7 +242,7 @@ function simulatedRebalances({ kind, breakdown: rows, lowerBond, upperBond, reta
     if (avgDuration != null) {
       if (!retained.length) {
         ({ lowerWeight, upperWeight } = bracketWeights(lowerDuration, upperDuration, avgDuration));
-        ({ lowerExQty: lowerTarget, upperExQty: upperTarget } = bracketExcessQtys(notYetIssuedCost, lowerWeight, upperWeight, lowerCostPerBond, upperCostPerBond));
+        ({ lowerExQty: lowerTarget, upperExQty: upperTarget } = bracketExcessQtys(notYetIssuedCost, lowerWeight, upperWeight, lowerCostPerBond, upperCostPerBond, { whole: false }));
       } else {
         const wN = bracketWeightsN({
           retained: retained.map((r, i) => ({ excessCost: retainedQty[i] * retainedCostPerBond[i], duration: durOn(r.bond, issueDate) })),
@@ -250,7 +250,7 @@ function simulatedRebalances({ kind, breakdown: rows, lowerBond, upperBond, reta
           activeFloorWeight: notYetIssuedCost > 0 ? lowerQty * lowerCostPerBond / notYetIssuedCost : 0,
         });
         lowerWeight = wN.activeWeight; upperWeight = wN.upperWeight; retainedWeights = wN.retainedWeights;
-        const qtyOf = (weight, cpb) => cpb > 0 ? Math.max(0, Math.round(notYetIssuedCost * weight / cpb)) : 0;
+        const qtyOf = (weight, cpb) => cpb > 0 ? Math.max(0, notYetIssuedCost * weight / cpb) : 0;   // exact, not whole TIPS
         lowerTarget = qtyOf(lowerWeight, lowerCostPerBond); upperTarget = qtyOf(upperWeight, upperCostPerBond);
         retainedTarget = retained.map((r, i) => qtyOf(retainedWeights[i], retainedCostPerBond[i]));
       }

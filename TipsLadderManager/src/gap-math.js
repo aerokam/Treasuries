@@ -143,11 +143,10 @@ export function bracketWeightsN({ retained = [], dActive, dUpper, dGap, totalBlo
 
 // ─── Bracket excess quantities ────────────────────────────────────────────────
 // Spec: SharedModules M9, 3.0 Named Quantities excessQtyAfter
-export function bracketExcessQtys(totalCost, lowerWeight, upperWeight, lowerCostPerBond, upperCostPerBond) {
-  return {
-    lowerExQty: lowerCostPerBond > 0 ? Math.round(totalCost * lowerWeight / lowerCostPerBond) : 0,
-    upperExQty: upperCostPerBond > 0 ? Math.round(totalCost * upperWeight / upperCostPerBond) : 0,
-  };
+// `whole` false returns the exact quantities (the Excess TIPS that the simulated conversions size, 2.0 Gap Year Simulated Outstanding TIPS).
+export function bracketExcessQtys(totalCost, lowerWeight, upperWeight, lowerCostPerBond, upperCostPerBond, { whole = true } = {}) {
+  const qty = (weight, cpb) => cpb > 0 ? (whole ? Math.round(totalCost * weight / cpb) : totalCost * weight / cpb) : 0;
+  return { lowerExQty: qty(lowerWeight, lowerCostPerBond), upperExQty: qty(upperWeight, upperCostPerBond) };
 }
 
 // ─── Gap parameters core sweep (shared by build and rebalance) ─────────────────

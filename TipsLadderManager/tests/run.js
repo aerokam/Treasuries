@@ -159,8 +159,8 @@ function assertGapConversionsMatch(conversions, label) {
     if ((c.retainedQtyBefore ?? []).length && c.lowerQtyAfter < c.lowerQtyBefore && (c.retainedQtyAfter ?? []).some(q => q > 0)) retainedFirst = false;
     if (k > 0 && legsBefore.some((q, i) => q !== [conversions[k - 1].lowerQtyAfter, conversions[k - 1].upperQtyAfter, ...(conversions[k - 1].retainedQtyAfter ?? [])][i])) chained = false;
     if (k === conversions.length - 1 && legsAfter.some(q => q !== 0)) endsEmpty = false;
-    const matchOf = (weight, cpb) => c.avgDuration == null || !(cpb > 0) ? 0 : Math.max(0, Math.round(c.notYetIssuedCost * weight / cpb));
-    if (c.lowerQtyAfter !== matchOf(c.lowerWeight, c.lowerCostPerBond) || c.upperQtyAfter !== matchOf(c.upperWeight, c.upperCostPerBond)) atMatch = false;
+    const matchOf = (weight, cpb) => c.avgDuration == null || !(cpb > 0) ? 0 : Math.max(0, c.notYetIssuedCost * weight / cpb);
+    if (Math.abs(c.lowerQtyAfter - matchOf(c.lowerWeight, c.lowerCostPerBond)) > 1e-9 || Math.abs(c.upperQtyAfter - matchOf(c.upperWeight, c.upperCostPerBond)) > 1e-9) atMatch = false;
   });
   assert(label + ': each gap year conversion starts from the one before', chained, true);
   assert(label + ': Retained Bracket Excess is never bought on a gap year issue date', retainedNeverBought, true);
@@ -3885,8 +3885,8 @@ console.log('\nFuture 30Y Dur popup — cost-weighted average, computed match, c
         assert(t + ': lower Bracket Weight within 0 to 1 and re-solved on the issue date', c.lowerWeight, wL, 1e-9);
         assert(t + ': Bracket Weights within 0 to 1', c.lowerWeight >= 0 && c.upperWeight >= 0 && Math.abs(c.lowerWeight + c.upperWeight - 1) < 1e-9, true);
         // The Excess TIPS goes to the duration match, sold if held above it and bought if held below it (2.0 §Gap Year Simulated Outstanding TIPS).
-        assert(t + ': lower Excess TIPS = ROUND(cost not yet issued x weight / cost per TIPS)', c.lowerQtyAfter, Math.round(cost * wL / cpbOn(lowerBond, c.issueDate)));
-        assert(t + ': upper Excess TIPS = ROUND(cost not yet issued x weight / cost per TIPS)', c.upperQtyAfter, Math.round(cost * (1 - wL) / cpbOn(upperBond, c.issueDate)));
+        assert(t + ': lower Excess TIPS = cost not yet issued x weight / cost per TIPS, not rounded', c.lowerQtyAfter, cost * wL / cpbOn(lowerBond, c.issueDate), 1e-9);
+        assert(t + ': upper Excess TIPS = cost not yet issued x weight / cost per TIPS, not rounded', c.upperQtyAfter, cost * (1 - wL) / cpbOn(upperBond, c.issueDate), 1e-9);
       }
       const simCost = breakdown[k].qty * 1000 * priceFromYield(breakdown[k].synYld, breakdown[k].synCpn, c.issueDate, new Date(c.year, 0, 15)) / 100;
       const sold = (c.lowerQtyBefore - c.lowerQtyAfter) * cpbOn(lowerBond, c.issueDate) + (c.upperQtyBefore - c.upperQtyAfter) * cpbOn(upperBond, c.issueDate);
@@ -4020,6 +4020,22 @@ console.log('\nFuture 30Y Dur popup — cost-weighted average, computed match, c
       if (inside) assert(label + ' ' + c.year + ': the blend of the three durations is the average duration of the Synthetic TIPS not yet issued', blend, c.avgDuration, 1e-6);
       assert(label + ' ' + c.year + ': the retained maturity is held no higher than it was', c.retainedQtyAfter[0] <= Math.min(c.retainedQtyBefore[0], retainedQty), true);
     });
+  }
+
+  // The Net Cash of an issue date moves smoothly with the yields (2.0 §Gap Year Simulated Outstanding TIPS): a 1 bp step of the
+  // yields of the lower and upper bracket moves no conversion's Net Cash by as much as a quarter of the cost of one TIPS, over -20 to +20 bp.
+  {
+    let prev = null, worst = 0, cost1 = 0;
+    for (let bp = -20; bp <= 20; bp++) {
+      const d = bp / 10000;
+      const { conversions } = gapRebalances({
+        gapParams: bS.gapParams, lowerBracketBond: { ...lowerBond, yield: lowerBond.yield + d }, upperBracketBond: { ...upperBond, yield: upperBond.yield + d },
+        retained: [], refCPI, bondHolidays, lowerQty0: bS.lowerExQty, upperQty0: bS.upperExQty,
+      });
+      if (prev) conversions.forEach((c, i) => { worst = Math.max(worst, Math.abs(c.netCash - prev[i].netCash)); cost1 = c.lowerCostPerBond; });
+      prev = conversions;
+    }
+    assert('Net Cash of an issue date: no 1 bp step of the bracket yields moves it by a quarter of the cost of one TIPS (largest step ' + worst.toFixed(2) + ')', worst < cost1 / 4, true);
   }
 
   // simulatedPayments, the walk that the LMI credit and the Simulated Cash Flow Calendar share (4.5.4 §Simulated tab).

@@ -1970,8 +1970,10 @@ export function runRebalance({ dara, bracketMode = '2bracket', holdings: holding
   if (!_beforeUsesImplied && future30yRebalancesBefore?.conversions?.length) {
     const c0 = future30yRebalancesBefore.conversions[0];
     const heldLower = heldCoverExcessByYear[future30yLowerYear] ?? 0, heldUpper = heldCoverExcessByYear[future30yUpperYear] ?? 0;
-    const matchCost = c0.lowerQtyAfter * c0.lowerCostPerBond + c0.upperQtyAfter * c0.upperCostPerBond;
-    const paidCost = Math.min(heldLower, c0.lowerQtyAfter) * c0.lowerCostPerBond + Math.min(heldUpper, c0.upperQtyAfter) * c0.upperCostPerBond;
+    // The duration match is measured in whole TIPS here: the holder holds whole TIPS, and the conversion sizes the match exactly.
+    const matchLower = Math.round(c0.lowerQtyAfter), matchUpper = Math.round(c0.upperQtyAfter);
+    const matchCost = matchLower * c0.lowerCostPerBond + matchUpper * c0.upperCostPerBond;
+    const paidCost = Math.min(heldLower, matchLower) * c0.lowerCostPerBond + Math.min(heldUpper, matchUpper) * c0.upperCostPerBond;
     const share = matchCost > 0 ? paidCost / matchCost : 1;
     if (share < 1) {
       future30yParamsBefore = scaleSimulatedParams(future30yParamsBefore, share);
@@ -2022,9 +2024,11 @@ export function runRebalance({ dara, bracketMode = '2bracket', holdings: holding
     const c0 = gapRebalancesBefore.conversions[0];
     const heldOf = (key) => heldGapLegs.find(l => l.key === key)?.qty ?? 0;
     const retainedHeld = heldGapLegs.filter(l => l.key === 'retained');
-    const matchCost = c0.lowerQtyAfter * c0.lowerCostPerBond + c0.upperQtyAfter * c0.upperCostPerBond
+    // The duration match is measured in whole TIPS here, as for the Future 30Y years above.
+    const matchLower = Math.round(c0.lowerQtyAfter), matchUpper = Math.round(c0.upperQtyAfter);
+    const matchCost = matchLower * c0.lowerCostPerBond + matchUpper * c0.upperCostPerBond
       + retainedHeld.reduce((s, l, i) => s + (c0.retainedQtyAfter?.[i] ?? 0) * (c0.retainedCostPerBond?.[i] ?? 0), 0);
-    const paidCost = Math.min(heldOf('active'), c0.lowerQtyAfter) * c0.lowerCostPerBond + Math.min(heldOf('upper'), c0.upperQtyAfter) * c0.upperCostPerBond
+    const paidCost = Math.min(heldOf('active'), matchLower) * c0.lowerCostPerBond + Math.min(heldOf('upper'), matchUpper) * c0.upperCostPerBond
       + retainedHeld.reduce((s, l, i) => s + (c0.retainedQtyAfter?.[i] ?? 0) * (c0.retainedCostPerBond?.[i] ?? 0), 0);
     const share = matchCost > 0 ? paidCost / matchCost : 1;
     if (share < 1) {

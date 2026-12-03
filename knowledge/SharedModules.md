@@ -449,7 +449,7 @@ lowerExQty = ROUND(totalCost × lowerWeight / lowerCostPerBond)
 upperExQty = ROUND(totalCost × upperWeight / upperCostPerBond)
 ```
 
-A quantity is 0 where its cost per bond is not above 0. **Returns:** `{ lowerExQty, upperExQty }`. **Spec reference:** [2.0 §Excess Quantities](../TipsLadderManager/knowledge/2.0_TIPS_Ladders.md#excess-quantities).
+A quantity is 0 where its cost per bond is not above 0. The caller states `whole: false` to receive the quantities without the ROUND: the simulated conversions of the gap years and the Future 30Y years do, and every other caller receives whole TIPS. **Returns:** `{ lowerExQty, upperExQty }`. **Spec reference:** [2.0 §Excess Quantities](../TipsLadderManager/knowledge/2.0_TIPS_Ladders.md#excess-quantities).
 
 <a id="gap-sizing"></a>
 ### Gap sizing
