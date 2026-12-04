@@ -176,8 +176,10 @@
   <text class="flow-label" x="870" y="520" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#daily-ref-cpi"><tspan class="lk">daily Ref CPI</tspan></a></text>
   <path class="flow" d="M 498.7 578.0 Q 724.4 533.7 952.7 562.0" marker-end="url(#a1)"/>
   <text class="flow-label" x="870" y="540" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#bond-holiday"><tspan class="lk">bond holidays</tspan></a></text>
-  <path class="flow" d="M 468.5 509.5 Q 541.3 313.8 671.5 150.5" marker-end="url(#a1)"/>
-  <text class="flow-label" x="617" y="202" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#tips-market-data"><tspan class="lk">TIPS market data</tspan></a></text>
+  <path class="flow" d="M 459.8 504.6 Q 532.6 308.8 662.8 145.6" marker-end="url(#a1)"/>
+  <text class="flow-label" x="627" y="223" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#tips-market-data"><tspan class="lk">TIPS market data</tspan></a></text>
+  <path class="flow" d="M 477.2 514.4 Q 550.0 318.7 680.2 155.4" marker-end="url(#a1)"/>
+  <text class="flow-label" x="626" y="207" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#tips-reference-data"><tspan class="lk">TIPS reference data</tspan></a></text>
   <path class="flow" d="M 749.7 370.2 Q 817.8 313.0 900.3 279.8" marker-end="url(#a1)"/>
   <text class="flow-label" x="877" y="314" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#dara-plan"><tspan class="lk">DARA plan</tspan></a></text>
   <path class="flow" d="M 740.2 443.0 Q 856.0 569.6 926.5 726.0" marker-end="url(#a1)"/>
@@ -312,7 +314,7 @@
 
 <p class="notes">
   <b>No process here writes a data store.</b> Every flow ends at the user and is gone when the page closes, except the files the Export menu writes.
-  4.1 reads Market quotes (S7), the live default; FedInvest prices (S1) is the same module's dormant fallback and is not drawn.
+  4.1 reads Market quotes (S7), the live default; YieldsFromFedInvestPrices (S1) is the same module's dormant fallback and is not drawn.
   The Explore price files are kept in the app and drawn on this diagram only: no job writes them. Explore builds with the interface and the output of Build, so 4.6 feeds 4.3.
   Build and Rebalance are separate processes with separate interfaces; the code they share is in the <a href="viewer.html#/md/knowledge/SharedModules.md">shared modules</a>.
   The amber circles are shared modules (<a href="viewer.html#/md/knowledge/SharedModules.md">SharedModules.md</a>), not process steps of this diagram.

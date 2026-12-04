@@ -7,16 +7,16 @@ import { routeStores } from './store-routes.js';
 
 const SETTLE = '2026-03-25';
 const TIPS_ROWS = [
-  'TIPS,91282CCA7,2026-04-15,0.00125,262.25027,100.0625,0.000',
-  'TIPS,912828S50,2026-07-15,0.00125,239.70132,101.4375,0.000',
-  'TIPS,91282CDC2,2026-10-15,0.00125,273.25771,100.96875,0.000',
+  'TIPS,91282CCA7,2026-04-15,0.00125,100.0625,0.000',
+  'TIPS,912828S50,2026-07-15,0.00125,101.4375,0.000',
+  'TIPS,91282CDC2,2026-10-15,0.00125,100.96875,0.000',
 ];
 function fedCsv() {
-  const rows = [SETTLE, 'type,cusip,maturity,coupon,datedDateCpi,price,yield',
-    'MARKET BASED NOTE,912828900,2026-03-26,0.10405,,100.000,0.10405', ...TIPS_ROWS];
+  const rows = [SETTLE, 'type,cusip,maturity,coupon,price,yield',
+    'MARKET BASED NOTE,912828900,2026-03-26,0.10405,100.000,0.10405', ...TIPS_ROWS];
   for (let i = 0; i < 30; i++) {
     const y = (0.0400 + i * 0.0002).toFixed(5);
-    rows.push(`MARKET BASED NOTE,912828${String(i).padStart(3, '0')},${2029 + Math.floor(i / 2)}-${i % 2 === 0 ? '01' : '07'}-15,${y},,100.000,${y}`);
+    rows.push(`MARKET BASED NOTE,912828${String(i).padStart(3, '0')},${2029 + Math.floor(i / 2)}-${i % 2 === 0 ? '01' : '07'}-15,${y},100.000,${y}`);
   }
   return rows.join('\n');
 }

@@ -4452,7 +4452,7 @@ async function _loadExploreMarkets() {
     _exploreLoading = Promise.all(EXPLORE_DATES.map(async iso => {
       const res = await fetch('./data/explore/YieldsFromFedInvestPrices-' + iso + '.csv');
       if (!res.ok) throw new Error('Prices of ' + iso + ': HTTP ' + res.status);
-      return [iso, _marketFromRows(iso, parseFedInvestTipsRows(await res.text()))];
+      return [iso, _marketFromRows(iso, parseFedInvestTipsRows(await res.text(), Array.from(tipsRefMap.values())))];
     })).then(entries => { _exploreMarkets = new Map(entries); });
   }
   await _exploreLoading;

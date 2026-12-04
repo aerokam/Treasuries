@@ -247,7 +247,7 @@ const MODULE_NAMES = {
 const SHARED = {
   'ingest-fedinvest': { r: 46,
     at: { m1: [310, 326], m2: [513, 296], m3: [644, 466] },
-    calls: { '1.1.1': ['m1', 'm2'], '1.1.2': ['m1'], '1.1.3': ['m2', 'm3'] } },
+    calls: { '1.1.1': ['m1', 'm2'], '1.1.3': ['m2', 'm3'] } },
   'ingest-yieldcurvedata': { r: 46,
     at: { m14: [546, 66], m15: [669, 46], m16: [746, 306], m3: [406, 366] },
     calls: { '1.3.2': ['m14', 'm15'], '1.3.3': ['m16'], '1.3.4': ['m3', 'm16'] } },
@@ -337,7 +337,7 @@ function sharedModules(page) {
 // knowledge/SharedModules.md names the job (1.1 names its three processes there, so its Level 3
 // page keeps its own SHARED entry). stops, where the spec states it, says when the run writes nothing.
 const INGEST_STORES = {
-  fedinv: ['FedInvest prices', DS('s1')], tipsref: ['TIPS reference data', DS('s2')],
+  fedinv: ['YieldsFromFedInvestPrices', DS('s1')], tipsref: ['TIPS reference data', DS('s2')],
   refcpi: ['Ref CPI', DS('s3')],
   auctions: ['Auction results', DS('s5')], yhist: ['Yield history', DS('s6')],
   quotes: ['Market quotes', DS('s7')], cpihist: ['CPI', DS('s8')],
@@ -365,7 +365,7 @@ const INGEST_ENTITIES = {
 const INGEST_JOBS = [
   { id: '1.1', slug: 'FEDINVEST', file: '1.1_Download_FedInvest_Prices.md', title: 'Download FedInvest prices and calculate yields',
     name: ['Download', 'FedInvest prices', 'and calculate', 'yields'], data: 'FedInvest daily price list',
-    entities: ['e1'], reads: ['tipsref', 'hol'], writes: ['fedinv'] },
+    entities: ['e1'], reads: ['hol'], writes: ['fedinv'] },
   { id: '1.2', slug: 'MARKETQUOTES', file: '1.2_Download_Market_Quotes.md', title: 'Download market quotes',
     name: ['Download', 'market quotes'], data: 'market quotes',
     entities: ['e6'], reads: ['hol'], writes: ['quotes'], modules: ['m1', 'm2', 'm4'],
@@ -556,7 +556,7 @@ function page({ title, h1, up, upLabel, spec, specLabel, svg, notes, maxWidth })
 // ── Level 1 ─────────────────────────────────────────────────────────────────
 function level1() {
   const stores = [
-    { id: 'fedinv', name: 'FedInvest prices', href: DS('s1') },
+    { id: 'fedinv', name: 'YieldsFromFedInvestPrices', href: DS('s1') },
     { id: 'tipsref', name: 'TIPS reference data', href: DS('s2') },
     { id: 'refcpi', name: 'Ref CPI', href: DS('s3') },
     { id: 'auctions', name: 'Auction results', href: DS('s5') },
@@ -735,7 +735,7 @@ function level1() {
 // ── Level 3: 1.3 Calculate yield curve data sets ────────────────────────────
 function level3IngestYieldCurveData() {
   const stores = [
-    { id: 'fedinv', name: 'FedInvest prices', href: DS('s1') },
+    { id: 'fedinv', name: 'YieldsFromFedInvestPrices', href: DS('s1') },
     { id: 'quotes', name: 'Market quotes', href: DS('s7') },
     { id: 'refcpi', name: 'Ref CPI', href: DS('s3') },
     { id: 'hol', name: 'Bond holidays', href: DS('s16') },
@@ -802,7 +802,7 @@ function level3IngestYieldCurveData() {
 // ── Level 4: 1.3.1 Parse sources and calculate yields ───────────────────────
 function level4IngestYieldCurveDataParse() {
   const stores = [
-    { id: 'fedinv', name: 'FedInvest prices', href: DS('s1') },
+    { id: 'fedinv', name: 'YieldsFromFedInvestPrices', href: DS('s1') },
     { id: 'quotes', name: 'Market quotes', href: DS('s7') },
     { id: 'refcpi', name: 'Ref CPI', href: DS('s3') },
     { id: 'hol', name: 'Bond holidays', href: DS('s16') },
@@ -1198,7 +1198,7 @@ function level3IngestFedInvest() {
   const S = a => V('knowledge/' + J.file + (a ? '#' + a : ''));
   const procs = [
     { id: '1.1.1', name: ['Determine', 'settlement date'], href: S('determine-settlement-date'), out: { '1.1.3': ['settlement date'] } },
-    { id: '1.1.2', name: ['Select prices', 'and add TIPS', 'reference data'], href: S('select-prices-and-add-tips-reference-data'), out: { '1.1.3': ['TIPS prices', 'Treasury prices'] } },
+    { id: '1.1.2', name: ['Select', 'prices'], href: S('select-prices'), out: { '1.1.3': ['TIPS prices', 'Treasury prices'] } },
     { id: '1.1.3', name: ['Calculate', 'yields'], href: S('calculate-yields'), out: {} },
   ];
   const PR = 60, SW = 215, W = 1100, H = 660;
@@ -1208,20 +1208,18 @@ function level3IngestFedInvest() {
   const OBS = [...procs.map(q => ({ x: px[q.id], y: py[q.id], r: PR })), ...SM.obstacles];
   const LBL = [];
   const [vx, vy, vw, vh] = SM.viewBox(W, H);
-  const P = [`<svg viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="Level 3: ${J.id} ${J.title}, three processes from the FedInvest price list to FedInvest prices (S1), plus the shared modules its processes call.">`, marker()];
+  const P = [`<svg viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="Level 3: ${J.id} ${J.title}, three processes from the FedInvest price list to YieldsFromFedInvestPrices (S1), plus the shared modules its processes call.">`, marker()];
   // The price list enters from the page edge at each process that reads it.
   ['1.1.1', '1.1.2'].forEach(id => {
     P.push(flow(8, py[id], px[id] - PR - 3, py[id], { obstacles: OBS.filter(o => o.y !== py[id]) }));
     P.push(labelAt(12, py[id] - 12, J.data));
   });
-  // Bond holidays above 1.1.1 and TIPS reference data (S2) below 1.1.2 are read; FedInvest prices (S1), right of 1.1.3, is written.
-  const hol = { x: px['1.1.1'] - SW / 2, y: 50 }, ref = { x: px['1.1.2'] - SW / 2, y: 610 }, s1 = { x: 860, y: py['1.1.3'] };
+  // Bond holidays above 1.1.1 are read; YieldsFromFedInvestPrices (S1), right of 1.1.3, is written.
+  const hol = { x: px['1.1.1'] - SW / 2, y: 50 }, s1 = { x: 860, y: py['1.1.3'] };
   P.push(flow(px['1.1.1'], hol.y + 25, px['1.1.1'], py['1.1.1'] - PR - 3));
-  P.push(flow(px['1.1.2'], ref.y - 25, px['1.1.2'], py['1.1.2'] + PR + 3));
   P.push(flow(px['1.1.3'] + PR + 3, s1.y, s1.x - 5, s1.y));
   P.push(internalFlows(procs, px, py, PR, OBS, LBL));
   P.push(ingestStore('hol', hol.x, hol.y, SW));
-  P.push(ingestStore('tipsref', ref.x, ref.y, SW));
   P.push(ingestStore('fedinv', s1.x, s1.y, SW));
   SM.flows(P, px, py, PR, OBS);
   procs.forEach(p => P.push(procShape(px[p.id], py[p.id], PR, p.href, p.id, p.name)));
@@ -1234,7 +1232,7 @@ function level3IngestFedInvest() {
     up: 'DFD_LEVEL2_INGESTION.html', upLabel: 'Level 2 — 1 Acquire and derive reference data', svg: P.join(NL),
     notes: ['  Every process here drills to its own section of <a href="' + S() + '">' + J.id + ' ' + J.title + '</a>.',
       '  The flow entering from the edge is the FedInvest daily price list, drawn against its source on the <a href="DFD_LEVEL0.html">context diagram</a>. 1.1.1 reads the date it states, and 1.1.2 reads its rows.',
-      '  On a Bond Holiday, or when the price list does not state prices for the run date, 1.1.1 produces no settlement date and FedInvest prices (S1) is not written.',
+      '  On a Bond Holiday, or when the price list does not state prices for the run date, 1.1.1 produces no settlement date and YieldsFromFedInvestPrices (S1) is not written.',
       SHARED_NOTE].join(NL)
   });
 }
@@ -1338,7 +1336,7 @@ function level2TipsLadderManager() {
   ];
   const procs = [
     { id: '4.1', name: ['Load market', 'data'], href: 'DFD_LEVEL3_TLM_LOAD.html', reads: ['quotes', 'tipsref', 'refcpi', 'yc', 'hol'],
-      out: { '4.3': ['TIPS market data'], '4.4': ['TIPS market data'], '4.5': ['TIPS market data', 'daily Ref CPI', 'bond holidays'], '4.6': ['TIPS market data'] } },
+      out: { '4.3': ['TIPS market data'], '4.4': ['TIPS market data'], '4.5': ['TIPS market data', 'daily Ref CPI', 'bond holidays'], '4.6': ['TIPS market data', 'TIPS reference data'] } },
     { id: '4.2', name: ['Import holdings', 'and DARA plan'], href: 'DFD_LEVEL3_TLM_IMPORT.html', reads: [],
       out: { '4.3': ['DARA plan'], '4.4': ['holdings', 'DARA plan'], '4.5': ['holdings'] } },
     { id: '4.3', name: ['Build', 'ladder'], href: 'DFD_LEVEL3_TLM_BUILD.html', reads: [], out: { '4.5': ['build result'] } },
@@ -1401,7 +1399,7 @@ function level2TipsLadderManager() {
     up: 'DFD_LEVEL1.html', upLabel: 'Level 1',
     svg: P.join(NL),
     notes: ['  <b>No process here writes a data store.</b> Every flow ends at the user and is gone when the page closes, except the files the Export menu writes.',
-      '  4.1 reads Market quotes (S7), the live default; FedInvest prices (S1) is the same module\'s dormant fallback and is not drawn.',
+      '  4.1 reads Market quotes (S7), the live default; YieldsFromFedInvestPrices (S1) is the same module\'s dormant fallback and is not drawn.',
       '  The Explore price files are kept in the app and drawn on this diagram only: no job writes them. Explore builds with the interface and the output of Build, so 4.6 feeds 4.3.',
       '  Build and Rebalance are separate processes with separate interfaces; the code they share is in the <a href="viewer.html#/md/knowledge/SharedModules.md">shared modules</a>.',
       SHARED_NOTE].join(NL)
@@ -1937,7 +1935,7 @@ const KPR = 'Primer/knowledge/';
 function level2Primer() {
   const stores = [
     { id: 'deck', name: 'Deck content', href: DS('s21') },
-    { id: 'fedinv', name: 'FedInvest prices', href: DS('s1') },
+    { id: 'fedinv', name: 'YieldsFromFedInvestPrices', href: DS('s1') },
     { id: 'tipsref', name: 'TIPS reference data', href: DS('s2') },
     { id: 'refcpi', name: 'Ref CPI', href: DS('s3') },
   ];

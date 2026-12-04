@@ -9,15 +9,15 @@ const SETTLE = '2026-03-25';
 
 const FED_YIELDS_CSV = [
   SETTLE,
-  'type,cusip,maturity,coupon,datedDateCpi,price,yield',
-  'MARKET BASED BILL,912797TB3,2026-06-26,0.000,,99.060,0.000',
-  'MARKET BASED NOTE,91282CBT7,2028-03-25,0.04250,,100.000,0.04250',
-  'MARKET BASED NOTE,91282CKH3,2031-03-25,0.04350,,100.000,0.04350',
-  'MARKET BASED BOND,912810PS1,2036-03-25,0.04750,,100.000,0.04750',
-  'MARKET BASED BOND,912810XX1,2056-03-25,0.04850,,100.000,0.04850',
-  'TIPS,91282CCA7,2026-04-15,0.00125,262.25027,100.0625,0.000',
-  'TIPS,912828S50,2026-07-15,0.00125,239.70132,101.4375,0.000',
-  'TIPS,91282CDC2,2026-10-15,0.00125,273.25771,100.96875,0.000',
+  'type,cusip,maturity,coupon,price,yield',
+  'MARKET BASED BILL,912797TB3,2026-06-26,0.000,99.060,0.000',
+  'MARKET BASED NOTE,91282CBT7,2028-03-25,0.04250,100.000,0.04250',
+  'MARKET BASED NOTE,91282CKH3,2031-03-25,0.04350,100.000,0.04350',
+  'MARKET BASED BOND,912810PS1,2036-03-25,0.04750,100.000,0.04750',
+  'MARKET BASED BOND,912810XX1,2056-03-25,0.04850,100.000,0.04850',
+  'TIPS,91282CCA7,2026-04-15,0.00125,100.0625,0.000',
+  'TIPS,912828S50,2026-07-15,0.00125,101.4375,0.000',
+  'TIPS,91282CDC2,2026-10-15,0.00125,100.96875,0.000',
 ].join('\n');
 
 const REF_CPI_CSV = [
@@ -55,24 +55,24 @@ const MARKET_QUOTES_CSV = [
 function makeFedOutlierCsv() {
   const rows = [
     SETTLE,
-    'type,cusip,maturity,coupon,datedDateCpi,price,yield',
-    'MARKET BASED NOTE,NLOW00001,2027-01-15,0.01500,,100.000,0.01500',
-    'MARKET BASED NOTE,NLOW00002,2028-01-15,0.02000,,100.000,0.02000',
-    'TIPS,91282CCA7,2026-04-15,0.00125,262.25027,100.0625,0.000',
-    'TIPS,912828S50,2026-07-15,0.00125,239.70132,101.4375,0.000',
-    'TIPS,91282CDC2,2026-10-15,0.00125,273.25771,100.96875,0.000',
+    'type,cusip,maturity,coupon,price,yield',
+    'MARKET BASED NOTE,NLOW00001,2027-01-15,0.01500,100.000,0.01500',
+    'MARKET BASED NOTE,NLOW00002,2028-01-15,0.02000,100.000,0.02000',
+    'TIPS,91282CCA7,2026-04-15,0.00125,100.0625,0.000',
+    'TIPS,912828S50,2026-07-15,0.00125,101.4375,0.000',
+    'TIPS,91282CDC2,2026-10-15,0.00125,100.96875,0.000',
   ];
   for (let i = 0; i < 30; i++) {
     const y = (0.0400 + i * 0.0002).toFixed(5);
     const cusip = `NORM${String(i).padStart(5, '0')}`;
     const matYear = 2029 + Math.floor(i / 2);
     const matMonth = i % 2 === 0 ? '01' : '07';
-    rows.push(`MARKET BASED NOTE,${cusip},${matYear}-${matMonth}-15,${y},,100.000,${y}`);
+    rows.push(`MARKET BASED NOTE,${cusip},${matYear}-${matMonth}-15,${y},100.000,${y}`);
   }
   for (let i = 0; i < 20; i++) {
     const y = (0.0460 + i * 0.0003).toFixed(5);
     const cusip = `BNDX${String(i).padStart(5, '0')}`;
-    rows.push(`MARKET BASED BOND,${cusip},${2057 + i * 2}-01-15,${y},,100.000,${y}`);
+    rows.push(`MARKET BASED BOND,${cusip},${2057 + i * 2}-01-15,${y},100.000,${y}`);
   }
   return rows.join('\n');
 }

@@ -1,14 +1,14 @@
 import { test, expect } from '@playwright/test';
 import { routeStores } from './store-routes.js';
 
-// FedInvest prices (S1), Ref CPI (S4) and Bond holidays (S16), from which store-routes.js builds
+// YieldsFromFedInvestPrices (S1), Ref CPI (S4) and Bond holidays (S16), from which store-routes.js builds
 // the stores the app reads.
 const FED_YIELDS_CSV = [
   '2026-03-19',
-  'type,cusip,maturity,coupon,datedDateCpi,price,yield',
-  'TIPS,91282CCA7,2026-04-15,0.00125,262.25027,100.0625,-0.00715670',
-  'TIPS,912828S50,2026-07-15,0.00125,239.70132,101.4375,-0.04207774',
-  'TIPS,91282CDC2,2026-10-15,0.00125,273.25771,100.96875,-0.01548122',
+  'type,cusip,maturity,coupon,price,yield',
+  'TIPS,91282CCA7,2026-04-15,0.00125,100.0625,-0.00715670',
+  'TIPS,912828S50,2026-07-15,0.00125,101.4375,-0.04207774',
+  'TIPS,91282CDC2,2026-10-15,0.00125,100.96875,-0.01548122',
 ].join(String.fromCharCode(10));
 const REF_CPI_CSV = [
   'Ref CPI Date,Ref CPI NSA,Ref CPI SA,SA Factor',

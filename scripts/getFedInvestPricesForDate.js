@@ -16,11 +16,10 @@
 
 import { writeFileSync } from 'fs';
 import {
-  parseFedInvestPriceRows, parseTipsRefMap, selectPricedSecurity, yieldForSecurity, serializeS1,
+  parseFedInvestPriceRows, selectPricedSecurity, yieldForSecurity, serializeS1,
 } from '../shared/src/fedinvest-prices.js';
 
 const FEDINVEST = 'https://www.treasurydirect.gov/GA-FI/FedInvest';
-const R2 = 'https://pub-ba11062b177640459f72e0a88d0261ae.r2.dev';
 
 function jar(res, prior = '') {
   const set = (res.headers.getSetCookie?.() ?? []).map(c => c.split(';')[0]);
@@ -91,10 +90,6 @@ async function main() {
   }
   const out = process.argv[3] || `YieldsFromFedInvestPrices-${iso}.csv`;
 
-  const refRes = await fetch(`${R2}/TIPS/TipsRef.csv`);
-  if (!refRes.ok) throw new Error(`TipsRef.csv: HTTP ${refRes.status}`);
-  const refMap = parseTipsRefMap(await refRes.text());
-
   const got = await fetchPricesForDate(iso);
   if (got === null) { console.error(`No FedInvest prices for ${iso} (weekend, holiday, or not yet published).`); process.exit(1); }
   const { text: raw, shown } = got;
@@ -112,21 +107,16 @@ async function main() {
   // 1.1.2/1.1.3 for TIPS alone, via shared/src/fedinvest-prices.js — the same selection
   // and yield rules getYieldsFedInvest.js applies to the daily job.
   const priceRows = parseFedInvestPriceRows(raw).filter(r => r.type === 'TIPS');
-  const rows = [];
-  const missing = [];
-  for (const row of priceRows) {
-    const security = selectPricedSecurity(row, refMap);
-    if (!security) { missing.push(row.cusip); continue; }
-    const yld = yieldForSecurity(security, iso);
-    rows.push({ ...security, yield: yld });
-  }
+  const rows = priceRows.map(row => {
+    const security = selectPricedSecurity(row);
+    return { ...security, yield: yieldForSecurity(security, iso) };
+  });
   if (!rows.length) throw new Error('No TIPS rows produced');
 
   // Unformatted yield (unlike getYieldsFedInvest.js's toFixed(8)) — see
   // shared/src/fedinvest-prices.js#serializeS1.
   writeFileSync(out, serializeS1(iso, rows));
   console.error(`${iso}: ${rows.length} TIPS → ${out}`);
-  if (missing.length) console.error(`  skipped (no TipsRef metadata): ${missing.join(', ')}`);
 }
 
 // Only when run directly, so fetchPricesForDate stays importable.

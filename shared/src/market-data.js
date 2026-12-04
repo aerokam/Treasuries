@@ -122,7 +122,7 @@ async function fetchAuxTipsData() {
   return { refCpiRows, tipsRefRows, saSaoRows, bondHolidays };
 }
 
-// Fetches YieldsFromFedInvestPrices.csv and RefCPI.csv from R2, parses and types the rows.
+// Fetches YieldsFromFedInvestPrices.csv and the auxiliary stores from R2, parses and types the rows.
 // Returns: { yieldsRows, refCpiRows }
 // Throws on HTTP errors.
 
@@ -134,16 +134,18 @@ export async function fetchTipsData() {
   if (!yieldsRes.ok) throw new Error('YieldsFromFedInvestPrices.csv: HTTP ' + yieldsRes.status);
   const { refCpiRows, tipsRefRows, saSaoRows, bondHolidays } = aux;
 
-  const yieldsRows = parseFedInvestTipsRows(await yieldsRes.text());
+  const yieldsRows = parseFedInvestTipsRows(await yieldsRes.text(), tipsRefRows);
 
   return { yieldsRows, refCpiRows, tipsRefRows, saSaoRows, bondHolidays };
 }
 
-// Parses a file in the composition of FedInvest prices (S1): row 1 = settlement date, row 2 =
+// Parses a file in the composition of YieldsFromFedInvestPrices (S1): row 1 = settlement date, row 2 =
 // header, rows 3+ = data. Keeps the TIPS rows. One implementation for the live S1 and for the file
 // of a past trading day (scripts/getFedInvestPricesForDate.js), so Explore reads a past day the way
-// the dormant source reads today.
-export function parseFedInvestTipsRows(text) {
+// the dormant source reads today. The dated date Ref CPI of each TIPS is the one tipsRefRows
+// (parseTipsRefRows) holds for its CUSIP, or null.
+export function parseFedInvestTipsRows(text, tipsRefRows) {
+  const tipsRefByCusip = new Map(tipsRefRows.map(r => [r.cusip, r]));
   const lines = text.trim().split('\n');
   const settlementDate = lines[0].trim();
   return parseCsvRows(lines.slice(1).join('\n'))
@@ -153,7 +155,7 @@ export function parseFedInvestTipsRows(text) {
       cusip:    r.cusip,
       maturity: r.maturity,
       coupon:   parseFloat(r.coupon),
-      datedDateRefCpi:  parseFloat(r.datedDateCpi),
+      datedDateRefCpi:  tipsRefByCusip.get(r.cusip)?.datedDateRefCpi ?? null,
       price:    parseFloat(r.price)  || null,
       yield:    parseFloat(r.yield)  || null,
     }));

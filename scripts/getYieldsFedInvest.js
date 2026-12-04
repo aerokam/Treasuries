@@ -5,7 +5,7 @@ import { fileURLToPath } from 'url';
 import { parseHolidaySet } from '../shared/src/settlement.js';
 import { parseCsv } from '../shared/src/csv.js';
 import {
-  FEDINVEST_TYPES, parseFedInvestPriceRows, parseTipsRefMap,
+  FEDINVEST_TYPES, parseFedInvestPriceRows,
   selectPricedSecurity, yieldForSecurity, serializeS1,
 } from '../shared/src/fedinvest-prices.js';
 const _envPath = resolve(dirname(fileURLToPath(import.meta.url)), '../.env');
@@ -16,7 +16,7 @@ if (existsSync(_envPath)) {
   });
 }
 
-// Fetch Treasury prices from FedInvest, merge TIPS with TipsRef.csv metadata, calculate yields.
+// Fetch Treasury prices from FedInvest and calculate yields.
 // Types written: TIPS, MARKET BASED BILL, MARKET BASED NOTE, MARKET BASED BOND (excludes FRN).
 // Writes YieldsFromFedInvestPrices.csv to R2: row 1 = settlement date, row 2 = header, rows 3+ = data.
 //
@@ -151,7 +151,6 @@ async function determineSettlementDate(today, holidaySet) {
 // ─── Main ─────────────────────────────────────────────────────────────────────
 async function main() {
   const R2_BASE = 'https://pub-ba11062b177640459f72e0a88d0261ae.r2.dev';
-  const R2_BASE_URL = `${R2_BASE}/TIPS`;
 
   // Bond market holidays — proceeds unchecked (as before) if the fetch itself fails.
   const today = todayET();
@@ -161,27 +160,16 @@ async function main() {
     : new Set();
 
   // Fetch FedInvest prices (today's latest available) and determine the settlement date.
-  // Runs before S2 is read, so a holiday, a missing "Prices For:" line or a stale date all
-  // end the run without ever touching S2 (1.1.1's no-retry cases stay no-retry).
   console.error('Fetching prices from FedInvest...');
   const settlement = await determineSettlementDate(today, holidays);
   if (settlement === null) return; // holiday / not yet published / stale — clean exit or retry
   const { settleDateStr, priceRows } = settlement;
 
-  // Read TipsRef.csv (S2) for TIPS dated-date CPI / coupon / maturity metadata
-  console.error('Fetching TipsRef.csv from R2...');
-  const refRes = await fetch(`${R2_BASE_URL}/TipsRef.csv`);
-  if (!refRes.ok) throw new Error(`Failed to fetch TipsRef.csv from R2: ${refRes.status}`);
-  const refMap = parseTipsRefMap(await refRes.text());
-
-  // Select prices and add TIPS reference data (1.1.2), then calculate yields (1.1.3)
-  const rows = [];
-  for (const row of priceRows) {
-    const security = selectPricedSecurity(row, refMap);
-    if (!security) continue; // TIPS with no S2 metadata — dropped
-    const yld = yieldForSecurity(security, settleDateStr);
-    rows.push({ ...security, yield: yld });
-  }
+  // Select prices (1.1.2), then calculate yields (1.1.3)
+  const rows = priceRows.map(row => {
+    const security = selectPricedSecurity(row);
+    return { ...security, yield: yieldForSecurity(security, settleDateStr) };
+  });
 
   // Write standardized and legacy keys to R2
   const content = serializeS1(settleDateStr, rows, (y) => (y != null ? y.toFixed(8) : ''));

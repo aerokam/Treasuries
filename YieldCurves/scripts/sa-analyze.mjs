@@ -4,6 +4,7 @@ import { yieldFromPrice, calculateDuration, daysBetween } from '../../shared/src
 import { calculateSAO, fitNSS } from '../../shared/src/spot-curve.js';
 import { localDate } from '../../shared/src/settlement.js';
 import { indexRatio, NO_ROUNDING } from '../../shared/src/ref-cpi.js';
+import { fetchTipsRefRows } from '../../shared/src/market-data.js';
 
 const R2 = 'https://pub-ba11062b177640459f72e0a88d0261ae.r2.dev';
 const fetchText = async u => (await fetch(u, { cache: 'no-cache' })).text();
@@ -24,8 +25,6 @@ const rRows = refRaw.slice(1).map(l => {
 
 
 // TIPS only
-const tips = yRows.filter(r => /TIPS|INFLATION/i.test(r.type) || r.datedDateCpi);
-// Actually identify by type field
 const tipsRows = yRows.filter(r => /TIPS/i.test(r.type));
 
 const settleDate = localDate(settleStr);
@@ -120,10 +119,10 @@ for(const b of region){
 // ===== Test user's hypothesis: does INDEX RATIO track the SA residual? =====
 const rSettleNSA = parseFloat(rRows.find(r=>r["Ref CPI Date"]===settleStr)?.["Ref CPI NSA"]
    || rRows.find(r=>r["Ref CPI Date"]&&r["Ref CPI Date"].endsWith(mmddSettle))?.["Ref CPI NSA"]);
-// attach index ratio from datedDateCpi
-const rawByCusip={}; for(const r of yRows) rawByCusip[r.cusip]=r;
+// attach index ratio from the dated date Ref CPI of TIPS reference data (S2)
+const datedByCusip=new Map((await fetchTipsRefRows()).map(r=>[r.cusip,r.datedDateRefCpi]));
 for(const b of bonds){
-  const dcpi=parseFloat(rawByCusip[b.cusip]?.datedDateCpi);
+  const dcpi=datedByCusip.get(b.cusip);
   b.indexRatio = indexRatio(rSettleNSA, dcpi, NO_ROUNDING) ?? NaN;
 }
 console.log(`\nRefCPI NSA @ settle ${settleStr} = ${rSettleNSA}`);

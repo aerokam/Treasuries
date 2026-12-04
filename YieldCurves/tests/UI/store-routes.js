@@ -7,7 +7,7 @@ import { buildYieldCurveStores } from '../../../shared/src/yield-curve-stores.js
 
 const QUOTES_HEADER = 'type,cusip,maturity,coupon,askPrice,bidPrice,adjAskPrice,adjBidPrice';
 
-// yieldsText   FedInvest prices (S1): the Settlement Date line, then the header and rows
+// yieldsText   YieldsFromFedInvestPrices (S1): the Settlement Date line, then the header and rows
 // refCpiText   Ref CPI (S4)
 // holidayText  Bond holidays (S16)
 // quotesText   Market quotes (S7): the Download Date line, then the header and rows. Omitted, or

@@ -4,11 +4,11 @@
 // Added when scripts/getYieldsFedInvest.js and scripts/getFedInvestPricesForDate.js's separate
 // copies of the 1.1.2/1.1.3 merge rules were consolidated onto this module (projects/CLAUDE.md
 // §2a no-redundancy directive). Pins the selection rules knowledge/1.1_Download_FedInvest_Prices.md
-// #select-prices-and-add-tips-reference-data states: the BUY/SELL/END OF DAY price fallback, an FRN dropped
-// by the type filter, and a TIPS S2 does not hold dropped rather than written with no metadata.
+// #select-prices states: the BUY/SELL/END OF DAY price fallback, an FRN dropped by the type filter,
+// and each security's coupon and maturity as E1 states them.
 
 import {
-  FEDINVEST_TYPES, parseFedInvestPriceRows, parseTipsRefMap,
+  FEDINVEST_TYPES, parseFedInvestPriceRows,
   selectPrice, selectPricedSecurity, parseFedInvestPrices, serializeS1,
 } from '../src/fedinvest-prices.js';
 
@@ -35,38 +35,26 @@ ok(selectPrice({ buy: 0, sell: 0, eod: 0 }) === null, 'selectPrice is null when 
   ok(rows.some(r => r.cusip === '912828AB3' && r.type === 'MARKET BASED NOTE'), 'MARKET BASED NOTE row kept');
 }
 
-// ── selectPricedSecurity: TIPS missing from S2 is dropped ──────────────────────
+// ── selectPricedSecurity: every type takes E1's own RATE and MATURITY DATE ─────
 {
-  const refMap = parseTipsRefMap(
-    'cusip,maturity,datedDate,coupon,datedDateRefCpi,term\n' +
-    '912828AB1,2030-01-15,2020-01-15,0.00125,250.5,10'
-  );
-  const inRef = { cusip: '912828AB1', type: 'TIPS', coupon: 0.125, maturity: '01/15/2030', buy: 101.5, sell: 0, eod: 0 };
-  const notInRef = { cusip: '912828ZZ9', type: 'TIPS', coupon: 0.125, maturity: '01/15/2031', buy: 102.0, sell: 0, eod: 0 };
+  const tips = { cusip: '912828ZZ9', type: 'TIPS', coupon: 0.00125, maturity: '01/15/2031', buy: 102.0, sell: 0, eod: 0 };
+  const sel1 = selectPricedSecurity(tips);
+  ok(sel1.maturity === '2031-01-15', "a TIPS takes E1's MATURITY DATE");
+  ok(sel1.coupon === 0.00125, "a TIPS takes E1's RATE");
+  ok(sel1.price === 102.0, 'a TIPS keeps its selected price');
 
-  const sel1 = selectPricedSecurity(inRef, refMap);
-  ok(sel1 !== null, 'a TIPS S2 holds is kept');
-  ok(sel1.maturity === '2030-01-15', "kept TIPS takes S2's maturity, not E1's");
-  ok(sel1.coupon === 0.00125, "kept TIPS takes S2's coupon, not E1's RATE");
-  ok(sel1.datedDateCpi === 250.5, "kept TIPS takes S2's dated date Ref CPI");
-  ok(sel1.price === 101.5, 'kept TIPS keeps its selected price');
-
-  const sel2 = selectPricedSecurity(notInRef, refMap);
-  ok(sel2 === null, 'a TIPS S2 does not hold is dropped (null)');
-
-  // Non-TIPS keeps its own RATE and MATURITY DATE (converted MM/DD/YYYY -> YYYY-MM-DD).
-  const bond = { cusip: '912828XY1', type: 'MARKET BASED BOND', coupon: 2.5, maturity: '02/15/2045', buy: 0, sell: 97.25, eod: 0 };
-  const sel3 = selectPricedSecurity(bond, refMap);
-  ok(sel3.maturity === '2045-02-15', 'non-TIPS maturity converted from MM/DD/YYYY to YYYY-MM-DD');
-  ok(sel3.coupon === 2.5, "non-TIPS keeps E1's own RATE");
-  ok(sel3.price === 97.25, 'non-TIPS price falls through BUY(0) to SELL');
+  const bond = { cusip: '912828XY1', type: 'MARKET BASED BOND', coupon: 0.025, maturity: '02/15/2045', buy: 0, sell: 97.25, eod: 0 };
+  const sel2 = selectPricedSecurity(bond);
+  ok(sel2.maturity === '2045-02-15', 'maturity converted from MM/DD/YYYY to YYYY-MM-DD');
+  ok(sel2.coupon === 0.025, "non-TIPS keeps E1's RATE");
+  ok(sel2.price === 97.25, 'price falls through BUY(0) to SELL');
 }
 
 // ── parseFedInvestPrices: S1 text, the inverse of serializeS1 ──────────────────
 {
   const text = serializeS1('2026-11-03', [
-    { type: 'TIPS', cusip: '912828AB1', maturity: '2030-01-15', coupon: 0.00125, datedDateCpi: 250.5, price: 101.5, yield: 0.01 },
-    { type: 'MARKET BASED NOTE', cusip: '912828AB3', maturity: '2032-01-15', coupon: 1.25, datedDateCpi: '', price: 98.5, yield: 0.04 },
+    { type: 'TIPS', cusip: '912828AB1', maturity: '2030-01-15', coupon: 0.00125, price: 101.5, yield: 0.01 },
+    { type: 'MARKET BASED NOTE', cusip: '912828AB3', maturity: '2032-01-15', coupon: 1.25, price: 98.5, yield: 0.04 },
   ]);
   const p = parseFedInvestPrices(text);
   ok(p.settlementDate === '2026-11-03', 'parseFedInvestPrices: the Settlement Date of the first line');

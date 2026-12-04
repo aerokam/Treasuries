@@ -32,7 +32,6 @@ export async function loadPrimerData() {
     cusip:    r.cusip,
     maturity: r.maturity,
     coupon:   parseFloat(r.coupon),
-    datedDateRefCpi:  parseFloat(r.datedDateCpi) || null,
     price:    parseFloat(r.price) || null,
     yield:    parseFloat(r.yield) || null,
   })).filter(r => r.maturity && !isNaN(r.coupon));
@@ -68,7 +67,7 @@ function closestByTerm(rows, settlementDate, targetYears) {
 }
 
 export function pickFeaturedTips(data, targetYears = 10) {
-  const rows = data.yieldsRows.filter(r => r.type === 'TIPS' && r.datedDateRefCpi);
+  const rows = data.yieldsRows.filter(r => r.type === 'TIPS' && datedDateRefCpiFor(data, r.cusip));
   return closestByTerm(rows, data.settlementDate, targetYears);
 }
 
@@ -77,13 +76,9 @@ export function pickFeaturedNote(data, targetYears = 10) {
   return closestByTerm(rows, data.settlementDate, targetYears);
 }
 
-// Ref CPI on a given date for a given TIPS: base CPI at dated date, from
-// TipsRef.csv (authoritative dated-date CPI), falling back to the yields row.
+// The dated date Ref CPI of a TIPS, from TIPS reference data (S2), or null.
 export function datedDateRefCpiFor(data, cusip) {
-  const ref = data.tipsRefRows.find(r => r.cusip === cusip);
-  if (ref && ref.datedDateRefCpi) return ref.datedDateRefCpi;
-  const y = data.yieldsRows.find(r => r.cusip === cusip);
-  return y ? y.datedDateRefCpi : null;
+  return data.tipsRefRows.find(r => r.cusip === cusip)?.datedDateRefCpi || null;
 }
 
 export const fmtDate = iso => {

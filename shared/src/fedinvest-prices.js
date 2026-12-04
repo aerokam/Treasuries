@@ -20,7 +20,7 @@ import { parseCsv, parseCsvWithPreamble } from './csv.js';
 // as the historical tool does with TIPS alone).
 export const FEDINVEST_TYPES = new Set(['TIPS', 'MARKET BASED BILL', 'MARKET BASED NOTE', 'MARKET BASED BOND']);
 
-// spec: 1.1_Download_FedInvest_Prices.md#select-prices-and-add-tips-reference-data
+// spec: 1.1_Download_FedInvest_Prices.md#select-prices
 // Parses E1's CSV price-table rows (CUSIP,SECURITY TYPE,RATE,MATURITY DATE,CALL DATE,BUY,
 // SELL,END OF DAY,...) into one object per CUSIP data row. `maturity` is left as E1 states
 // it (MM/DD/YYYY); `coupon`/`buy`/`sell`/`eod` are parsed floats, each falling through to 0
@@ -42,7 +42,7 @@ export function parseFedInvestPriceRows(text) {
     });
 }
 
-// spec: 1.1_Download_FedInvest_Prices.md#select-prices-and-add-tips-reference-data
+// spec: 1.1_Download_FedInvest_Prices.md#select-prices
 // The BUY price, the SELL price where BUY is empty or zero, the END OF DAY price where
 // both are. Null when a row has none of the three.
 export function selectPrice(row) {
@@ -55,36 +55,14 @@ export function parseFedInvestDate(str) {
   return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 }
 
-// spec: 1.1_Download_FedInvest_Prices.md#select-prices-and-add-tips-reference-data
-// Parses S2 (TipsRef.csv, header cusip,maturity,datedDate,coupon,datedDateRefCpi,term) into
-// a Map keyed by CUSIP, via shared/src/csv.js#parseCsv.
-export function parseTipsRefMap(text) {
-  return new Map(parseCsv(text).map(r => [r.cusip, {
-    maturity:        r.maturity,
-    coupon:          parseFloat(r.coupon),
-    datedDateRefCpi: parseFloat(r.datedDateRefCpi),
-  }]));
-}
-
-// spec: 1.1_Download_FedInvest_Prices.md#select-prices-and-add-tips-reference-data
-// Merges one parsed E1 row with S2's TIPS metadata (or E1's own RATE/MATURITY DATE for a
-// non-TIPS security), applying the BUY/SELL/END OF DAY price selection. Returns null for a
-// TIPS that S2 does not hold — that row is dropped, not included in the TIPS Prices output.
-export function selectPricedSecurity(row, tipsRefMap) {
-  const price = selectPrice(row);
-  if (row.type === 'TIPS') {
-    const ref = tipsRefMap.get(row.cusip);
-    if (!ref) return null;
-    return {
-      type: row.type, cusip: row.cusip,
-      maturity: ref.maturity, coupon: ref.coupon, datedDateCpi: ref.datedDateRefCpi,
-      price,
-    };
-  }
+// spec: 1.1_Download_FedInvest_Prices.md#select-prices
+// One parsed E1 row as a priced security: E1's RATE and MATURITY DATE (converted to
+// YYYY-MM-DD) and the BUY/SELL/END OF DAY price selection. The same for every security type.
+export function selectPricedSecurity(row) {
   return {
     type: row.type, cusip: row.cusip,
-    maturity: parseFedInvestDate(row.maturity), coupon: row.coupon, datedDateCpi: '',
-    price,
+    maturity: parseFedInvestDate(row.maturity), coupon: row.coupon,
+    price: selectPrice(row),
   };
 }
 
@@ -102,9 +80,9 @@ export function yieldForSecurity(security, settleDateStr) {
 // number formatting — getYieldsFedInvest.js writes toFixed(8), getFedInvestPricesForDate.js
 // writes the number unformatted; both are preserved as-is rather than unified.
 export function serializeS1(settleDateStr, rows, formatYield = (y) => (y ?? '')) {
-  const header = 'type,cusip,maturity,coupon,datedDateCpi,price,yield';
+  const header = 'type,cusip,maturity,coupon,price,yield';
   const lines = rows.map(r =>
-    [r.type, r.cusip, r.maturity, r.coupon, r.datedDateCpi, r.price ?? '', formatYield(r.yield)].join(',')
+    [r.type, r.cusip, r.maturity, r.coupon, r.price ?? '', formatYield(r.yield)].join(',')
   );
   return [settleDateStr, header, ...lines].join('\n') + '\n';
 }
@@ -119,9 +97,9 @@ export function serializeS1(settleDateStr, rows, formatYield = (y) => (y ?? ''))
 // Settlement Date line.
 export function parseFedInvestPrices(text) {
   const s1 = parseCsvWithPreamble(text, 'type');
-  if (!s1) throw new Error('FedInvest prices (S1) has no header line.');
+  if (!s1) throw new Error('YieldsFromFedInvestPrices (S1) has no header line.');
   const settlementDate = (s1.preamble[0] || [])[0] || '';
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(settlementDate)) throw new Error('FedInvest prices (S1) has no Settlement Date line.');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(settlementDate)) throw new Error('YieldsFromFedInvestPrices (S1) has no Settlement Date line.');
   const rows = s1.rows.map(r => ({ ...r, settlementDate }));
   return { tips: rows.filter(r => r.type === 'TIPS'), nominals: rows.filter(r => r.type !== 'TIPS'), settlementDate };
 }

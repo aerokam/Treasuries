@@ -23,7 +23,7 @@
 
 **E** &nbsp; [End Date](#end-date) &middot; [Excess TIPS](#excess-tips) &middot; [Expected Excess](#expected-excess)
 
-**F** &nbsp; [Face Value](#face-value) &middot; [FACP](#facp) &middot; [Federal Reserve FEDS 2008-05 (E13)](#e13) &middot; [FedInvest (E1)](#e1) &middot; [FedInvest Daily Price List](#fedinvest-daily-price-list) &middot; [FedInvest prices (S1)](#s1) &middot; [Fidelity Export](#fidelity-export) &middot; [FiscalData (E3)](#e3) &middot; [fminvest.com (E8)](#e8) &middot; [Forward Rate](#forward-rate) &middot; [Fund Holdings](#fund-holdings) &middot; [Fund holdings (S11)](#s11) &middot; [Funded Year](#funded-year) &middot; [Funded Year TIPS](#funded-year-tips)
+**F** &nbsp; [Face Value](#face-value) &middot; [FACP](#facp) &middot; [Federal Reserve FEDS 2008-05 (E13)](#e13) &middot; [FedInvest (E1)](#e1) &middot; [FedInvest Daily Price List](#fedinvest-daily-price-list) &middot; [Fidelity Export](#fidelity-export) &middot; [FiscalData (E3)](#e3) &middot; [fminvest.com (E8)](#e8) &middot; [Forward Rate](#forward-rate) &middot; [Fund Holdings](#fund-holdings) &middot; [Fund holdings (S11)](#s11) &middot; [Funded Year](#funded-year) &middot; [Funded Year TIPS](#funded-year-tips)
 
 **G** &nbsp; [Gap Years](#gap-years) &middot; [GSW Curve Parameters](#gsw-curve-parameters) &middot; [GSW curve parameters (S12)](#s12)
 
@@ -55,7 +55,7 @@
 
 **W** &nbsp; [Within-Year Allocation Policy](#within-year-allocation-policy)
 
-**Y** &nbsp; [years to maturity](#term) *(see Term)* &middot; [Yield](#yield) &middot; [Yield Curve](#yield-curve) &middot; [Yield curves (S13)](#s13) &middot; [Yield curves snapshot (S22)](#s22) &middot; [Yield history (S6)](#s6) &middot; [Yield Series](#yield-series)
+**Y** &nbsp; [years to maturity](#term) *(see Term)* &middot; [Yield](#yield) &middot; [Yield Curve](#yield-curve) &middot; [Yield curves (S13)](#s13) &middot; [Yield curves snapshot (S22)](#s22) &middot; [Yield history (S6)](#s6) &middot; [Yield Series](#yield-series) &middot; [YieldsFromFedInvestPrices (S1)](#s1)
 
 **Z** &nbsp; [zero coupon yield](#spot-yield) *(see Spot Yield)*
 
@@ -159,7 +159,7 @@
 ## 2.0 Data Stores (S)
 *Internal data files: those of the R2 bucket, and those of the repository that an app reads. Schemas are normalized from External Entities. Each entry states the store's file, its R2 key or its path in the repository, its composition, and the layout facts a reader of the file needs. The process that writes a store and the processes that read it are shown on the data flow diagrams, and each is specified in its process spec.*
 
-- <a id="s1"></a>**FedInvest prices (S1)**, `YieldsFromFedInvestPrices.csv` = `Settlement_Date + { type + @cusip + maturity + coupon + ( datedDateCpi ) + price + yield }`
+- <a id="s1"></a>**YieldsFromFedInvestPrices (S1)**, `YieldsFromFedInvestPrices.csv` = `Settlement_Date + { type + @cusip + maturity + coupon + price + yield }`
   *R2 key `Treasuries/YieldsFromFedInvestPrices.csv` ([View Preview](https://pub-ba11062b177640459f72e0a88d0261ae.r2.dev/Treasuries/YieldsFromFedInvestPrices.csv)). The first line holds the [Settlement Date](#settlement-date) alone, the second line is the header, and each line after it is one security: the [TIPS Prices](#tips-prices) and the [Treasury Prices](#treasury-prices), each with its yield.*
 
   | Column | Defined term |
@@ -168,7 +168,6 @@
   | `cusip` | [CUSIP](#cusip) |
   | `maturity` | [Maturity Date](#maturity-date), `YYYY-MM-DD` |
   | `coupon` | [Coupon Rate](#coupon-rate), as a decimal |
-  | `datedDateCpi` | dated date [Ref CPI](#ref-cpi), TIPS only |
   | `price` | [Price](#price) |
   | `yield` | [Yield](#yield) at the settlement date, as a decimal: real for a TIPS, nominal for every other security |
 
@@ -430,19 +429,19 @@
 
 - <a id="s13"></a>**Yield curves (S13)**, `YieldCurves.csv` = `{ [ Trade_Date | Settlement_Date ] + Source + Maturity } + { CUSIP + Source + ( Maturity ) + Term_y + Type + ( Coupon + Price ) + ( Ask + SA + SAO ) + ( Settlement_Date_SA_Factor + Naive_Maturity_SA_Factor + Maturity_SA_Factor + SA_Price_Factor + SA_Price ) + ( Spot + Spot_SA ) }`
   *R2 key `Treasuries/YieldCurves.csv` ([View Preview](https://pub-ba11062b177640459f72e0a88d0261ae.r2.dev/Treasuries/YieldCurves.csv)). The first four lines state the dates of each source in the first three columns, so that each date is in the `Maturity` column and formats as one: `Trade Date`, then the `Source`, then the [Trade Date](#trade-date), and likewise `Settlement Date` and the [Settlement Date](#settlement-date), for `FedInvest` and then for `Market`. The Trade Date of `Market` is its [Download Date](#download-date), `YYYY-MM-DD HH:MM` on a 24-hour Eastern clock; the other dates are `YYYY-MM-DD`. The fifth line is the header, then two kinds of row, general-purpose and spreadsheet-ready: the security rows in order of `Maturity`, `Coupon`, `CUSIP`, `Term (y)` and `Source`, so that the rows of one security are together, then the spot rows in order of `Type`, `Term (y)` and `Source`, so that the two sources are together at each term.*
-  - *A **security row** is one priced security: every Bill, Note, Bond, STRIPS and TIPS, and on a `Market` row an Unclassified security, a [Market quotes (S7)](#s7) CUSIP root the [Treasury CUSIP Reference](./Treasury_CUSIP_Reference.md) does not recognise. A FedInvest-source row never has Type `Unclassified`: [1.1.2](./1.1_Download_FedInvest_Prices.md#select-prices-and-add-tips-reference-data) states its type directly.*
+  - *A **security row** is one priced security: every Bill, Note, Bond, STRIPS and TIPS, and on a `Market` row an Unclassified security, a [Market quotes (S7)](#s7) CUSIP root the [Treasury CUSIP Reference](./Treasury_CUSIP_Reference.md) does not recognise. A FedInvest-source row never has Type `Unclassified`: [1.1.2](./1.1_Download_FedInvest_Prices.md#select-prices) states its type directly.*
   - *A **spot row** is a fitted [Spot Yield Curve](#spot-yield-curves) evaluated at one term, with `CUSIP` = `Spot` and `Maturity` blank. There are three spot rows per term per `Source`, Type `Treasury`, `TIPS` and `BEI`. The terms are half-year steps from 0.5 across the union of the valid ranges of the three fits of that `Source`. A cell is blank where its fit is outside its valid range at that term or fails its sanity check (`shared/src/spot-curve.js#spotCurveFit`), and the rest of the row is kept.*
 
   | Column | Defined term |
   |---|---|
   | `CUSIP` | [CUSIP](#cusip) on a security row; `Spot` on a spot row; `Trade Date` or `Settlement Date` on a date line |
-  | `Source` | `FedInvest` ([FedInvest prices (S1)](#s1)) or `Market` ([Market quotes (S7)](#s7)) |
+  | `Source` | `FedInvest` ([YieldsFromFedInvestPrices (S1)](#s1)) or `Market` ([Market quotes (S7)](#s7)) |
   | `Maturity` | [Maturity Date](#maturity-date), `YYYY-MM-DD`; blank on a spot row; the date itself on a date line |
   | `Term (y)` | [Term](#term): from the source's [Settlement Date](#settlement-date) to maturity on a security row, and the fitted curve's horizon from the same settlement date on a spot row |
   | `Type` | security row: `Bill`, `Note`, `Bond`, `STRIPS`, `TIPS` or `Unclassified`; spot row: `Treasury` (fitted nominal spot), `TIPS` (fitted TIPS spot) or `BEI` ([Breakeven Inflation](#breakeven-inflation) across terms) |
   | `Coupon` | [Coupon Rate](#coupon-rate), as a decimal; security rows only |
   | `Price` | the [Price](#price) the row's `Ask` is calculated from, unadjusted; security rows only |
-  | `Ask` | [Yield](#yield) calculated from the row's price at its source's settlement date, as a decimal. The price of a FedInvest-source row is the one [1.1.2](./1.1_Download_FedInvest_Prices.md#select-prices-and-add-tips-reference-data) selects from the Buy, Sell and End of Day prices of [FedInvest (E1)](#e1), not an ask |
+  | `Ask` | [Yield](#yield) calculated from the row's price at its source's settlement date, as a decimal. The price of a FedInvest-source row is the one [1.1.2](./1.1_Download_FedInvest_Prices.md#select-prices) selects from the Buy, Sell and End of Day prices of [FedInvest (E1)](#e1), not an ask |
   | `SA` | [SA Yield](#sa-yield), as a decimal; TIPS security rows only |
   | `SAO` | [SAO Yield](#sao-yield), as a decimal; TIPS security rows only |
   | `Settlement Date SA Factor` | the [SA Factor](#sa-factor) for the source’s [Settlement Date](#settlement-date); TIPS security rows only |
@@ -583,7 +582,7 @@
 *Each source’s settlement date is determined once, by the process that assigns it:*
 
 - *Market quotes ([S7](#s7)): the [Download Date](#download-date) plus one bond trading day (T+1), in [1.3.1.5 Determine settlement date](1.3.1_Parse_Sources_And_Calculate_Yields.md#determine-settlement-date).*
-- *FedInvest prices ([S1](#s1)): the date FedInvest states its prices are for (T+0), in [1.1.1 Determine settlement date](./1.1_Download_FedInvest_Prices.md#determine-settlement-date), where the basis for T+0 is recorded.*
+- *YieldsFromFedInvestPrices ([S1](#s1)): the date FedInvest states its prices are for (T+0), in [1.1.1 Determine settlement date](./1.1_Download_FedInvest_Prices.md#determine-settlement-date), where the basis for T+0 is recorded.*
 - *TIPS Reference: the Settlement Date of its quotes until the user selects another, the Manual_Override ([6.2](../TipsReference/knowledge/6.2_Calculate_Index_Ratios_And_Coupons.md#settlement-date)).*
 - *[CMT rates (S24)](#s24) and [R-CMT rates (S25)](#s25): the `Date` of the rates plus one bond trading day (T+1), past any Bond Holiday, in [Read yield curve data sets (3.1)](../YieldCurves/knowledge/3.1_Read_Yield_Curve_Data_Sets.md).*
 
@@ -593,7 +592,7 @@
 
 <a id="trade-date"></a>
 ### Trade Date
-`Trade_Date` = *The date on which a bond trade is made, from which its [Settlement Date](#settlement-date) is counted. For [Market quotes (S7)](#s7) it is the [Download Date](#download-date), which also states the time of the run; for [FedInvest prices (S1)](#s1), the date FedInvest states its prices are for, which is also their Settlement Date (T+0). For [CMT rates (S24)](#s24) and [R-CMT rates (S25)](#s25) it is the `Date` of the rates.*
+`Trade_Date` = *The date on which a bond trade is made, from which its [Settlement Date](#settlement-date) is counted. For [Market quotes (S7)](#s7) it is the [Download Date](#download-date), which also states the time of the run; for [YieldsFromFedInvestPrices (S1)](#s1), the date FedInvest states its prices are for, which is also their Settlement Date (T+0). For [CMT rates (S24)](#s24) and [R-CMT rates (S25)](#s25) it is the `Date` of the rates.*
 
 <a id="acquisition-date"></a>
 ### Acquisition Date
@@ -752,7 +751,7 @@ For nominal Treasuries, 31 CFR §356.2 applies: *"Dated date means the date from
 <a id="ref-cpi"></a>
 ### Ref CPI
 `Ref_CPI` = *Daily interpolated Consumer Price Index (CPI-U NSA) value used for TIPS calculations. Authority: 31 CFR § 356 Appendix B.* One value per **specific calendar day** (not "nearest" — see lookup rule below).
-- **Dated:** `Ref_CPI_dated` — Reference CPI on the TIPS [Dated Date](#dated-date) (constant for the bond's lifetime). Carried as `datedDateCpi` in [FedInvest prices (S1)](#s1) and `DatedDateRefCpi` in [TIPS reference data (S2)](#s2). **Dated date Ref CPI** is the term, matching the Treasury FiscalData field it is sourced from (`ref_cpi_on_dated_date`). *Base CPI* was the earlier name and is retired.
+- **Dated:** `Ref_CPI_dated` — Reference CPI on the TIPS [Dated Date](#dated-date) (constant for the bond's lifetime). Carried as `datedDateRefCpi` in [TIPS reference data (S2)](#s2). **Dated date Ref CPI** is the term, matching the Treasury FiscalData field it is sourced from (`ref_cpi_on_dated_date`). *Base CPI* was the earlier name and is retired.
 - **Settle:** `Ref_CPI_settle` — Reference CPI on the Settlement Date, the [Settlement Ref CPI](#settlement-ref-cpi)
 
 **Ref is short for Reference**, everywhere in these apps and in Treasury’s field names. *Ref CPI* and *Reference CPI* are the same term, as are *dated date Ref CPI* and *dated date reference CPI*; the short form is the one to write.
@@ -1153,7 +1152,7 @@ Some values are true only until Treasury issues more TIPS. Left inline as approx
 
 - <a id="source-data"></a>**Source Data** = `FedInvest_Daily_Price_List + Daily_Ref_CPI + Auction_Results + TIPS_Reference_Data + Monthly_CPI_U + Market_Yields + Market_Quotes + Fund_Holdings + GSW_Curve_Parameters + CMT_Rates + Tentative_Auction_Schedule + CPI_Release_Schedule`
   *Every flow from an external entity that process 1 reads, drawn as one flow into it at Level 1. [Live Quotes](#live-quotes) and [Upcoming Auctions](#upcoming-auctions) are not part of it: no acquisition job reads [CNBC (E5)](#e5)'s quote service or the upcoming auctions of [FiscalData (E3)](#e3). [Yields Monitor](../YieldsMonitor/knowledge/2.2_Read_Live_Quotes.md) reads the first directly and [Treasury Auctions](/knowledge/DFD_LEVEL2_TREASURYAUCTIONS) the second, and Level 1 draws each as a flow into that app rather than into process 1.*
-- <a id="reference-data"></a>**Reference Data** = `{ FedInvest prices (S1) | TIPS reference data (S2) | RefCPI (S3) | Auction results (S5) | Yield history (S6) | Market quotes (S7) | CPI (S8) | Tentative auction schedule (S9) | Fund holdings (S11) | GSW curve parameters (S12) | Yield curves (S13) | Breakeven inflation (S14) | Bid and ask spreads (S15) | Bond holidays (S16) | Intraday archive (S18) | CPI release schedule (S19) | CMT rates (S24) | R-CMT rates (S25) }`
+- <a id="reference-data"></a>**Reference Data** = `{ YieldsFromFedInvestPrices (S1) | TIPS reference data (S2) | RefCPI (S3) | Auction results (S5) | Yield history (S6) | Market quotes (S7) | CPI (S8) | Tentative auction schedule (S9) | Fund holdings (S11) | GSW curve parameters (S12) | Yield curves (S13) | Breakeven inflation (S14) | Bid and ask spreads (S15) | Bond holidays (S16) | Intraday archive (S18) | CPI release schedule (S19) | CMT rates (S24) | R-CMT rates (S25) }`
   *The contents of the R2 data stores.*
 - <a id="app-inputs"></a>**App Inputs** = *What a user enters or selects in an app. [View Selections](#view-selections) are the Yield Curves case.*
 - <a id="app-outputs"></a>**App Outputs** = *What an app shows a user. [Charts and Tables](#charts-and-tables) are the Yield Curves case.*
@@ -1162,8 +1161,8 @@ Some values are true only until Treasury issues more TIPS. Left inline as approx
 
 ### 6.3 Yield Curves
 
-- <a id="tips-prices"></a>**TIPS Prices** = `{ @CUSIP + Coupon_Rate + Maturity_Date + Price + Ref_CPI_dated }`
-  *Each TIPS in [FedInvest (E1)](#e1) that [TIPS reference data (S2)](#s2) also holds, with one [Price](#price) from E1 and the coupon rate, maturity date and dated date [Ref CPI](#ref-cpi) from TIPS reference data (S2). The [Settlement Date](#settlement-date) of the prices is a separate flow.*
+- <a id="tips-prices"></a>**TIPS Prices** = `{ @CUSIP + Coupon_Rate + Maturity_Date + Price }`
+  *Each TIPS in [FedInvest (E1)](#e1), with one [Price](#price). The [Settlement Date](#settlement-date) of the prices is a separate flow.*
 - <a id="treasury-prices"></a>**Treasury Prices** = `{ @CUSIP + Security_Type + Coupon_Rate + Maturity_Date + Price }`
   *Each market-based bill, note and bond in [FedInvest (E1)](#e1), with one [Price](#price). The [Settlement Date](#settlement-date) of the prices is a separate flow.*
 - <a id="tips-quotes"></a>**TIPS Quotes** = `{ @CUSIP + Coupon_Rate + Maturity_Date + Ask_Price + ( Bid_Price ) + ( Adjusted_Ask_Price ) + ( Adjusted_Bid_Price ) }`
@@ -1173,7 +1172,7 @@ Some values are true only until Treasury issues more TIPS. Left inline as approx
 - <a id="tips-yields"></a>**TIPS Yields** = `{ [ TIPS_Prices | TIPS_Quotes ] + Ask_Yield + ( Bid_Yield ) }`
   *Each TIPS with the [yield](#yield) calculated from its price at its settlement date. A quoted TIPS also has the yield of its bid price.*
 - <a id="treasury-yields"></a>**Treasury Yields** = `{ [ Treasury_Prices | Treasury_Quotes ] + Ask_Yield + ( Bid_Yield ) }`
-  *Each nominal Treasury with the [yield](#yield) calculated from its price at its settlement date. A quoted Treasury also has the yield of its bid price; a Treasury from [FedInvest prices (S1)](#s1) has one yield only, not a true ask or a true bid.*
+  *Each nominal Treasury with the [yield](#yield) calculated from its price at its settlement date. A quoted Treasury also has the yield of its bid price; a Treasury from [YieldsFromFedInvestPrices (S1)](#s1) has one yield only, not a true ask or a true bid.*
 - <a id="sa-yields"></a>**SA Yields** = `{ TIPS_Yields + SA_Price_Factor + SA_Yield }`
   *Each TIPS with its [SA Price Factor](#sa-price-factor) and [SA Yield](#sa-yield).*
 - <a id="sao-yields"></a>**SAO Yields** = `{ SA_Yields + SAO_Yield }`

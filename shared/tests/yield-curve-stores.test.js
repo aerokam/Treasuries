@@ -209,21 +209,21 @@ const nomSec = (cusip, cusipType, maturity, coupon, yld, price, bidPrice, bidYie
 {
   const notes = [], strips = [], tipsCusips = [];
   const marketLines = ['2026-11-03 17:05', 'type,cusip,maturity,coupon,askPrice,bidPrice,adjAskPrice,adjBidPrice'];
-  const fedLines = ['2026-11-03', 'type,cusip,maturity,coupon,datedDateCpi,price,yield'];
+  const fedLines = ['2026-11-03', 'type,cusip,maturity,coupon,price,yield'];
   for (let i = 0; i < 9; i++) {
     const cusip = `91282CA${String(i).padStart(2, '0')}`, mat = `${2027 + i}-05-15`;
     marketLines.push(`Treasury,${cusip},${mat},0.04,100,99.9,,`);
-    fedLines.push(`MARKET BASED NOTE,${cusip},${mat},0.04,,100.03125,0.04`);
+    fedLines.push(`MARKET BASED NOTE,${cusip},${mat},0.04,100.03125,0.04`);
     notes.push(cusip);
   }
   marketLines.push('Treasury,912797A01,2027-02-18,0,96.5,96.4,,');
-  fedLines.push('MARKET BASED BILL,912797A01,2027-02-18,0,,96.45,0.04');
+  fedLines.push('MARKET BASED BILL,912797A01,2027-02-18,0,96.45,0.04');
   marketLines.push('Treasury,912803A01,2031-11-15,0,80,79.5,,');
   marketLines.push('Treasury,999999A01,2032-11-15,0.03,99,98.9,,');
   for (let i = 0; i < 7; i++) {
     const cusip = `912810B${String(i).padStart(2, '0')}`, mat = i % 2 ? `${2028 + Math.floor(i / 2)}-07-15` : `${2028 + Math.floor(i / 2)}-01-15`;
     marketLines.push(`TIPS,${cusip},${mat},0.0125,100.211,100.05,130.5,130.3`);
-    fedLines.push(`TIPS,${cusip},${mat},0.0125,250,100.21875,0.0121`);
+    fedLines.push(`TIPS,${cusip},${mat},0.0125,100.21875,0.0121`);
     tipsCusips.push(cusip);
   }
   const s4 = ['Ref CPI Date,Ref CPI NSA,Ref CPI SA,SA Factor'];

@@ -18,15 +18,15 @@ const SETTLE = '2026-03-25';
 function makeFedOutlierCsv() {
   const rows = [
     SETTLE,
-    'type,cusip,maturity,coupon,datedDateCpi,price,yield',
+    'type,cusip,maturity,coupon,price,yield',
     // 2 extreme-low notes (1.5%, 2.0%) — no Market quotes counterpart. Note root
     // (912828) with suffixes above the 000-029 range used by normal notes below.
-    'MARKET BASED NOTE,912828900,2027-01-15,0.01500,,100.000,0.01500',
-    'MARKET BASED NOTE,912828901,2028-01-15,0.02000,,100.000,0.02000',
+    'MARKET BASED NOTE,912828900,2027-01-15,0.01500,100.000,0.01500',
+    'MARKET BASED NOTE,912828901,2028-01-15,0.02000,100.000,0.02000',
     // 3 TIPS (needed for TIPS tab initial load)
-    'TIPS,91282CCA7,2026-04-15,0.00125,262.25027,100.0625,0.000',
-    'TIPS,912828S50,2026-07-15,0.00125,239.70132,101.4375,0.000',
-    'TIPS,91282CDC2,2026-10-15,0.00125,273.25771,100.96875,0.000',
+    'TIPS,91282CCA7,2026-04-15,0.00125,100.0625,0.000',
+    'TIPS,912828S50,2026-07-15,0.00125,101.4375,0.000',
+    'TIPS,91282CDC2,2026-10-15,0.00125,100.96875,0.000',
   ];
   // 30 normal notes (4.00–4.58%) — CUSIPs match Market quotes below. Note root (912828).
   for (let i = 0; i < 30; i++) {
@@ -34,13 +34,13 @@ function makeFedOutlierCsv() {
     const cusip = `912828${String(i).padStart(3, '0')}`;
     const matYear = 2029 + Math.floor(i / 2);
     const matMonth = i % 2 === 0 ? '01' : '07';
-    rows.push(`MARKET BASED NOTE,${cusip},${matYear}-${matMonth}-15,${y},,100.000,${y}`);
+    rows.push(`MARKET BASED NOTE,${cusip},${matYear}-${matMonth}-15,${y},100.000,${y}`);
   }
   // 20 bonds (4.60–5.17%) — CUSIPs match Market quotes below. Bond root (912810).
   for (let i = 0; i < 20; i++) {
     const y = (0.0460 + i * 0.0003).toFixed(5);
     const cusip = `912810${String(i).padStart(3, '0')}`;
-    rows.push(`MARKET BASED BOND,${cusip},${2057 + i * 2}-01-15,${y},,100.000,${y}`);
+    rows.push(`MARKET BASED BOND,${cusip},${2057 + i * 2}-01-15,${y},100.000,${y}`);
   }
   return rows.join('\n');
 }
@@ -399,30 +399,30 @@ function billPriceForYield(yieldFrac, days) { return 100 / (1 + yieldFrac * days
 function makeBillsOutlierCsv() {
   const rows = [
     SETTLE,
-    'type,cusip,maturity,coupon,datedDateCpi,price,yield',
+    'type,cusip,maturity,coupon,price,yield',
     // 2 extreme-low bills (-0.639%, -1.200%) — the reported bug shape
-    `MARKET BASED BILL,BLOW00001,${isoDate(addDays(170))},0.00000,,${billPriceForYield(-0.00639, 170).toFixed(3)},-0.00639`,
-    `MARKET BASED BILL,BLOW00002,${isoDate(addDays(140))},0.00000,,${billPriceForYield(-0.0120, 140).toFixed(3)},-0.01200`,
+    `MARKET BASED BILL,BLOW00001,${isoDate(addDays(170))},0.00000,${billPriceForYield(-0.00639, 170).toFixed(3)},-0.00639`,
+    `MARKET BASED BILL,BLOW00002,${isoDate(addDays(140))},0.00000,${billPriceForYield(-0.0120, 140).toFixed(3)},-0.01200`,
     // 3 TIPS (needed for TIPS tab initial load)
-    'TIPS,91282CCA7,2026-04-15,0.00125,262.25027,100.0625,0.000',
-    'TIPS,912828S50,2026-07-15,0.00125,239.70132,101.4375,0.000',
-    'TIPS,91282CDC2,2026-10-15,0.00125,273.25771,100.96875,0.000',
+    'TIPS,91282CCA7,2026-04-15,0.00125,100.0625,0.000',
+    'TIPS,912828S50,2026-07-15,0.00125,101.4375,0.000',
+    'TIPS,91282CDC2,2026-10-15,0.00125,100.96875,0.000',
   ];
   // 10 normal bills (4.00–4.09%), all within the 182-day zero-coupon window
   for (let i = 0; i < 10; i++) {
     const y = 0.0400 + i * 0.001;
     const days = 60 + i * 10;
-    rows.push(`MARKET BASED BILL,BNRM${String(i).padStart(5, '0')},${isoDate(addDays(days))},0.00000,,${billPriceForYield(y, days).toFixed(3)},${y.toFixed(5)}`);
+    rows.push(`MARKET BASED BILL,BNRM${String(i).padStart(5, '0')},${isoDate(addDays(days))},0.00000,${billPriceForYield(y, days).toFixed(3)},${y.toFixed(5)}`);
   }
   // 10 normal notes (4.10–4.19%) — coupon bond priced at par yields exactly its coupon
   for (let i = 0; i < 10; i++) {
     const y = (0.0410 + i * 0.001).toFixed(5);
-    rows.push(`MARKET BASED NOTE,NNRM${String(i).padStart(5, '0')},${2029 + i}-01-15,${y},,100.000,${y}`);
+    rows.push(`MARKET BASED NOTE,NNRM${String(i).padStart(5, '0')},${2029 + i}-01-15,${y},100.000,${y}`);
   }
   // 10 bonds (4.60–4.69%)
   for (let i = 0; i < 10; i++) {
     const y = (0.0460 + i * 0.001).toFixed(5);
-    rows.push(`MARKET BASED BOND,BDRM${String(i).padStart(5, '0')},${2057 + i * 2}-01-15,${y},,100.000,${y}`);
+    rows.push(`MARKET BASED BOND,BDRM${String(i).padStart(5, '0')},${2057 + i * 2}-01-15,${y},100.000,${y}`);
   }
   return rows.join('\n');
 }
