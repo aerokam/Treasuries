@@ -220,9 +220,6 @@ function splitLine(line) {
 let allData = [];
 let allColumns = [];           // all column names from CSV, in CSV order
 let activeView = 'all';
-let sortCol = null;
-let sortAsc = false;
-let filters = {};              // field -> filter string
 let dateRangeFilter = null;    // shared date range filter manager instance
 let tentativeAuctions = [];    // Parsed from Treasury's Tentative Auction Schedule XML
 let tentSortCol = null;
@@ -234,7 +231,20 @@ let upcomingRows = [];           // rows of the Upcoming table, as drawn
 
 let orderedColumns = { all: [], bills: [], notesbonds: [], tips: [] };
 const DEFAULT_COL_WIDTHS = { issue_date: 82, maturity_date: 82 }; // wide enough to show a fully-typed mm/dd/yyyy filter
-let colWidths = { ...DEFAULT_COL_WIDTHS }; // field -> width (px)
+
+// Per-view state, kept while the user is on another view. The calendar date ranges of the active
+// view are held by dateRangeFilter; `ranges` holds them while the view is inactive.
+const newViewState = () => ({
+  filters: {},                          // field -> filter string
+  ranges: {},                           // field -> { from, to }
+  sortCol: null,
+  sortAsc: false,
+  colWidths: { ...DEFAULT_COL_WIDTHS }, // field -> width (px)
+  colSearch: '',
+  scrollTop: 0,
+  scrollLeft: 0,
+});
+const viewState = { all: newViewState(), bills: newViewState(), notesbonds: newViewState(), tips: newViewState() };
 
 const ROW_LIMIT = 100;        // default cap for non-TIPS views when no date range set
 
@@ -330,6 +340,7 @@ function getActiveRows() {
   }
 
   // Apply column filters
+  const { filters, sortCol, sortAsc } = viewState[activeView];
   rows = rows.filter(r => rowMatchesFilters(r, filters));
 
   // Sort
@@ -383,8 +394,54 @@ function updateFilterRowSticky() {
 const headerObserver = new ResizeObserver(() => updateFilterRowSticky());
 
 // ── Render table ──────────────────────────────────────────────────────────────
+function shownCols() {
+  return (orderedColumns[activeView] || []).filter(f => viewCols[activeView].has(f));
+}
+
+// ── Scroll position of the Historical table, per view ─────────────────────────
+// A hidden pane has no scroll position, so both act only while the Historical tab is active.
+const isHistoricalActive = () => document.getElementById('tab-historical').classList.contains('active');
+
+function saveScroll() {
+  if (!isHistoricalActive()) return;
+  const wrap = document.getElementById('tableWrap');
+  viewState[activeView].scrollTop = wrap.scrollTop;
+  viewState[activeView].scrollLeft = wrap.scrollLeft;
+}
+
+function restoreScroll() {
+  if (!isHistoricalActive()) return;
+  const wrap = document.getElementById('tableWrap');
+  wrap.scrollTop = viewState[activeView].scrollTop;
+  wrap.scrollLeft = viewState[activeView].scrollLeft;
+}
+
+function clearDateRanges() {
+  if (!dateRangeFilter) return;
+  dateRangeFilter.close();
+  Object.keys(dateRangeFilter.getAllRanges()).forEach(f => dateRangeFilter.setDateRange(f, '', ''));
+}
+
+function selectView(view) {
+  if (view === activeView) return;
+  saveScroll();
+  const from = viewState[activeView];
+  from.ranges = dateRangeFilter ? { ...dateRangeFilter.getAllRanges() } : {};
+  clearDateRanges();
+  activeView = view;
+  const to = viewState[activeView];
+  if (dateRangeFilter) {
+    Object.entries(to.ranges).forEach(([f, r]) => dateRangeFilter.setDateRange(f, r.from, r.to));
+  }
+  document.getElementById('colSearch').value = to.colSearch;
+  renderColList();
+  renderTable();
+  restoreScroll();
+}
+
 function renderTable() {
-  const cols = (orderedColumns[activeView] || []).filter(f => viewCols[activeView].has(f));
+  const cols = shownCols();
+  const { filters, sortCol, sortAsc, colWidths } = viewState[activeView];
   const rows = getActiveRows();
 
   // Header row + filter row
@@ -467,14 +524,15 @@ function renderTable() {
         return;
       }
       const f = th.dataset.field;
-      if (sortCol === f) sortAsc = !sortAsc;
-      else { sortCol = f; sortAsc = true; }
+      const st = viewState[activeView];
+      if (st.sortCol === f) st.sortAsc = !st.sortAsc;
+      else { st.sortCol = f; st.sortAsc = true; }
       renderTable();
     });
   });
 
   // Filter input handlers (debounced)
-  wireFilterInputs(thead, filters, () => renderBody(cols));
+  wireFilterInputs(thead, filters, () => renderBody(shownCols()));
 
   // Range toggle handlers — open/close the range popover for a given field
   if (dateRangeFilter) {
@@ -494,6 +552,7 @@ function renderTable() {
 
 function renderBody(cols) {
   const { displayRows, totalRows, capped } = getActiveRows();
+  const { colWidths } = viewState[activeView];
   const tbody = document.getElementById('mainTbody');
   let band = 0, lastDate = null;
   tbody.innerHTML = displayRows.map(r => {
@@ -708,7 +767,7 @@ function exportActiveTab() {
   let name, fields, rows;
   if (document.getElementById('tab-historical').classList.contains('active')) {
     name = `historical-${activeView}`;
-    fields = (orderedColumns[activeView] || []).filter(f => viewCols[activeView].has(f));
+    fields = shownCols();
     rows = getActiveRows().rows;
   } else if (document.getElementById('tab-upcoming').classList.contains('active')) {
     name = 'upcoming';
@@ -819,7 +878,7 @@ function initResizing() {
     resizer.addEventListener('dblclick', e => {
       e.stopPropagation();
       const field = resizer.parentElement.dataset.field;
-      delete colWidths[field];
+      delete viewState[activeView].colWidths[field];
       renderTable();
     });
   });
@@ -828,7 +887,7 @@ function initResizing() {
 window.addEventListener('mousemove', e => {
   if (!isResizing) return;
   const width = Math.max(30, startWidth + (e.pageX - startX));
-  colWidths[resizerField] = width;
+  viewState[activeView].colWidths[resizerField] = width;
 
   // Real-time update ONLY table cells in this column for smooth feel
   const cells = document.querySelectorAll(`th[data-field="${resizerField}"], td[data-field="${resizerField}"]`);
@@ -853,27 +912,20 @@ function init() {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      activeView = btn.dataset.view;
-      filters = {};
-      sortCol = null;
-      sortAsc = false;
-      if (dateRangeFilter) {
-        dateRangeFilter.close();
-        // Reset all ranges
-        dateRangeFilter.getAllRanges();
-        Object.keys(dateRangeFilter.getAllRanges()).forEach(f => dateRangeFilter.setDateRange(f, '', ''));
-      }
-      renderColList();
-      renderTable();
+      selectView(btn.dataset.view);
     });
   });
 
   // Column search
-  document.getElementById('colSearch').addEventListener('input', renderColList);
+  document.getElementById('colSearch').addEventListener('input', e => {
+    viewState[activeView].colSearch = e.target.value;
+    renderColList();
+  });
 
   // Sort Selected
   document.getElementById('sortSelectedBtn').addEventListener('click', () => {
     document.getElementById('colSearch').value = '';
+    viewState[activeView].colSearch = '';
     const visible = viewCols[activeView];
     orderedColumns[activeView].sort((a, b) => {
       const aVis = visible.has(a);
@@ -892,18 +944,15 @@ function init() {
     const defs = DEFAULT_COLS[activeView];
     const rest = allColumns.filter(c => !defs.includes(c));
     orderedColumns[activeView] = [...defs, ...rest];
-    colWidths = { ...DEFAULT_COL_WIDTHS };
+    viewState[activeView].colWidths = { ...DEFAULT_COL_WIDTHS };
     renderColList();
     renderTable();
   });
 
   // Clear filters
   document.getElementById('clearFiltersBtn').addEventListener('click', () => {
-    filters = {};
-    if (dateRangeFilter) {
-      dateRangeFilter.close();
-      Object.keys(dateRangeFilter.getAllRanges()).forEach(f => dateRangeFilter.setDateRange(f, '', ''));
-    }
+    viewState[activeView].filters = {};
+    clearDateRanges();
     renderTable();
   });
 
@@ -912,7 +961,8 @@ function init() {
   document.getElementById('tabHeader').addEventListener('click', e => {
     const btn = e.target.closest('.tab-btn');
     if (!btn) return;
-    
+
+    saveScroll();
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
     
@@ -927,6 +977,7 @@ function init() {
       showUpcomingCount();
     } else {
       renderTable(); // Updates row-count for historical
+      restoreScroll();
     }
   });
 
