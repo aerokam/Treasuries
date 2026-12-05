@@ -60,7 +60,7 @@ test('Historical export writes the visible columns, labelled and formatted as sh
   expect(lines[0].split(',')).toEqual(['CUSIP', 'Type', 'TIPS', 'Term', 'Orig Term', 'Maturity', 'Auction Date', 'Issue Date', 'High Yield', 'Coupon', 'High Inv Rate', 'High Price']);
   // header + 151 rows + the empty string after the final CRLF
   expect(lines.length).toBe(1 + 151 + 1);
-  expect(lines[1]).toBe('NOTE0000,Note,No,10-Year,,10/15/2036,10/08/2026,10/15/2026,4.100%,,,');
+  expect(lines[1]).toBe('NOTE0000,Note,No,10-Year,,2036-10-15,2026-10-08,2026-10-15,4.100%,,,');
 });
 
 test('Historical export follows the column chooser and the typed filters', async ({ page }) => {
@@ -97,8 +97,8 @@ test('Upcoming export writes all eight columns of the table', async ({ page }) =
   const { name, lines } = await exportCsv(page);
   expect(name).toMatch(new RegExp(`^auctions-upcoming-${TODAY.source}\.csv$`));
   expect(lines[0]).toBe('CUSIP,Announced,Auction Date,Issue Date,Term,Type,Reopen,TIPS');
-  expect(lines[1]).toBe('TIPSCUS1,10/01/2026,10/22/2026,10/31/2026,9-Year 10-Month,Note,Yes,Yes');
-  expect(lines[2]).toBe('NOTECUS9,11/05/2026,11/12/2026,11/16/2026,3-Year,Note,No,No');
+  expect(lines[1]).toBe('TIPSCUS1,2026-10-01,2026-10-22,2026-10-31,9-Year 10-Month,Note,Yes,Yes');
+  expect(lines[2]).toBe('NOTECUS9,2026-11-05,2026-11-12,2026-11-16,3-Year,Note,No,No');
   expect(lines.length).toBe(1 + 2 + 1);
 });
 
@@ -109,11 +109,11 @@ test('Tentative export writes the filtered rows without FRNs', async ({ page }) 
   expect(all.name).toMatch(new RegExp(`^auctions-tentative-${TODAY.source}\.csv$`));
   expect(all.lines[0]).toBe('Auction Date,Term,Type,Reopen,TIPS,Announcement Date,Settlement Date');
   expect(all.lines.length).toBe(1 + 2 + 1);
-  expect(all.lines[1]).toBe('10/13/2026,3-Year,Note,No,No,10/06/2026,10/15/2026');
+  expect(all.lines[1]).toBe('2026-10-13,3-Year,Note,No,No,2026-10-06,2026-10-15');
 
   await page.locator('#tentative-thead .filter-input[data-field="security_term"]').fill('10-year');
   await expect(page.locator('#tentative-tbody tr')).toHaveCount(1);
   const filtered = await exportCsv(page);
   expect(filtered.lines.length).toBe(1 + 1 + 1);
-  expect(filtered.lines[1]).toBe('10/20/2026,10-Year,Note,Yes,Yes,10/13/2026,10/31/2026');
+  expect(filtered.lines[1]).toBe('2026-10-20,10-Year,Note,Yes,Yes,2026-10-13,2026-10-31');
 });

@@ -61,36 +61,36 @@ test.describe('Tentative Schedule date filters', () => {
     await expect(page.locator('#tentative-tbody tr')).toHaveCount(6);
   });
 
-  test('Tentative dates display as mm/dd/yyyy and the count stays blank', async ({ page }) => {
+  test('Tentative dates display as yyyy-mm-dd and the count stays blank', async ({ page }) => {
     const rows = await rowTexts(page, '#tentative-tbody');
     // Columns: Auction Date, Term, Type, Reopen, TIPS, Announcement Date, Settlement Date
-    expect(rows[0]).toEqual(['10/13/2026', '3-Year', 'Note', 'No', 'No', '10/06/2026', '10/15/2026']);
+    expect(rows[0]).toEqual(['2026-10-13', '3-Year', 'Note', 'No', 'No', '2026-10-06', '2026-10-15']);
     for (const row of rows) {
-      for (const i of [0, 5, 6]) expect(row[i]).toMatch(/^\d{2}\/\d{2}\/\d{4}$/);
+      for (const i of [0, 5, 6]) expect(row[i]).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
     await expect(page.locator('#row-count')).toHaveText('');
   });
 
-  test('typing 10202026 in the Auction Date filter leaves only the rows of 10/20/2026', async ({ page }) => {
+  test('typing 20261020 in the Auction Date filter leaves only the rows of 2026-10-20', async ({ page }) => {
     const input = page.locator('#tentative-thead .filter-input[data-field="auction_date"]');
-    await input.fill('10202026');
-    await expect(input).toHaveValue('10/20/2026');
+    await input.fill('20261020');
+    await expect(input).toHaveValue('2026-10-20');
     await expect(page.locator('#tentative-tbody tr')).toHaveCount(2);
     const rows = await rowTexts(page, '#tentative-tbody');
-    expect(rows.map(r => r[0])).toEqual(['10/20/2026', '10/20/2026']);
+    expect(rows.map(r => r[0])).toEqual(['2026-10-20', '2026-10-20']);
   });
 
   test('a range filter on the Auction Date leaves only the later rows', async ({ page }) => {
     const input = page.locator('#tentative-thead .filter-input[data-field="auction_date"]');
-    await input.fill('>10/20/2026');
-    await expect(input).toHaveValue('>10/20/2026');
+    await input.fill('>2026-10-20');
+    await expect(input).toHaveValue('>2026-10-20');
     await expect(page.locator('#tentative-tbody tr')).toHaveCount(3);
     const rows = await rowTexts(page, '#tentative-tbody');
-    expect(rows.map(r => r[0])).toEqual(['10/22/2026', '10/27/2026', '11/12/2026']);
+    expect(rows.map(r => r[0])).toEqual(['2026-10-22', '2026-10-27', '2026-11-12']);
   });
 
   test('a range filter works on the Settlement Date and combines with a text filter', async ({ page }) => {
-    await page.locator('#tentative-thead .filter-input[data-field="settlement_date"]').fill('<=10/15/2026');
+    await page.locator('#tentative-thead .filter-input[data-field="settlement_date"]').fill('<=2026-10-15');
     await expect(page.locator('#tentative-tbody tr')).toHaveCount(1);
     await page.locator('#tentative-thead .filter-input[data-field="settlement_date"]').fill('');
     await page.locator('#tentative-thead .filter-input[data-field="security_term"]').fill('10-year');
@@ -102,7 +102,7 @@ test.describe('Tentative Schedule date filters', () => {
     await th.click(); // ascending
     await th.click(); // descending
     const rows = await rowTexts(page, '#tentative-tbody');
-    expect(rows.map(r => r[0])).toEqual(['11/12/2026', '10/27/2026', '10/22/2026', '10/20/2026', '10/20/2026', '10/13/2026']);
+    expect(rows.map(r => r[0])).toEqual(['2026-11-12', '2026-10-27', '2026-10-22', '2026-10-20', '2026-10-20', '2026-10-13']);
   });
 });
 
@@ -136,15 +136,15 @@ test.describe('Historical date filter', () => {
     const input = page.locator('#mainThead .filter-input[data-field="issue_date"]');
     await expect(page.locator('#mainTbody tr')).toHaveCount(5);
 
-    await input.fill('10202026');
-    await expect(input).toHaveValue('10/20/2026');
+    await input.fill('20261020');
+    await expect(input).toHaveValue('2026-10-20');
     await expect(page.locator('#mainTbody tr')).toHaveCount(2);
 
-    await input.fill('>10/20/2026');
+    await input.fill('>2026-10-20');
     await expect(page.locator('#mainTbody tr')).toHaveCount(1);
     await expect(page.locator('#mainTbody tr').first()).toContainText('HIST0004');
 
-    await input.fill('<=10/15/2026');
+    await input.fill('<=2026-10-15');
     await expect(page.locator('#mainTbody tr')).toHaveCount(2);
   });
 });
@@ -175,5 +175,27 @@ test.describe('#row-count belongs to the active tab', () => {
     await page.locator('.tab-btn[data-tab="upcoming"]').click();
     await expect(page.locator('#upcoming-tbody')).toContainText('No upcoming auctions found.');
     await expect(page.locator('#row-count')).toHaveText('0 upcoming auctions');
+  });
+});
+
+test.describe('Partial date filters', () => {
+  test('a year, a month and partial-date comparisons filter the Issue Date', async ({ page }) => {
+    await openApp(page);
+    const input = page.locator('#mainThead .filter-input[data-field="issue_date"]');
+    const dates = () => page.locator('#mainTbody td[data-field="issue_date"]').allTextContents();
+    const check = async (typed, shown, expected) => {
+      await input.fill(typed);
+      await expect(input).toHaveValue(shown);
+      await expect.poll(async () => (await dates()).sort()).toEqual(expected);
+    };
+    const all = ['2026-07-31', '2026-10-15', '2026-10-20', '2026-10-20', '2026-10-31'];
+    await check('2026', '2026', all);
+    await check('202610', '2026-10', all.slice(1));
+    await check('>2025', '>2025', all);
+    await check('>2026', '>2026', []);
+    await check('<=202607', '<=2026-07', ['2026-07-31']);
+    await check('>202607', '>2026-07', all.slice(1));
+    await check('>', '>', all);
+    await check('>=20261020', '>=2026-10-20', all.slice(2));
   });
 });

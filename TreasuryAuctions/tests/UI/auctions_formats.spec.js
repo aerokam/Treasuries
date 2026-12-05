@@ -27,7 +27,7 @@ test('values format by the rules for the names of the columns of treasury_securi
   expect(await shown('med_rate')).toBe('4.100%');
   expect(await shown('accrued_int')).toBe('0.500000');
   expect(await shown('ref_cpi_on_orig_dated_date')).toBe('334.39761');
-  expect(await shown('comp_auction_close_date')).toBe('10/19/2026');
+  expect(await shown('comp_auction_close_date')).toBe('2026-10-19');
   // amounts, including the face amounts and the largest bid, read as amounts and not as rates or prices
   expect(await shown('accrued_int_per_amount')).toBe('1,000');
   expect(await shown('price_per_amt')).toBe('100');

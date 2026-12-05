@@ -79,14 +79,14 @@ function fieldLabel(f) {
   return FIELD_LABELS[f] || f.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 }
 
-// ── Auto-insert slashes as the user types digits into a date filter (mm/dd/yyyy) ──
+// ── Auto-insert hyphens as the user types digits into a date filter (yyyy-mm-dd) ──
 function autoMaskDateFilter(raw) {
   const opMatch = raw.match(/^(>=|<=|>|<)/);
   const op = opMatch ? opMatch[1] : '';
   const digits = raw.slice(op.length).replace(/\D/g, '').slice(0, 8);
   let formatted = digits;
-  if (digits.length > 4) formatted = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
-  else if (digits.length > 2) formatted = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+  if (digits.length > 6) formatted = `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6)}`;
+  else if (digits.length > 4) formatted = `${digits.slice(0, 4)}-${digits.slice(4)}`;
   return op + formatted;
 }
 
@@ -107,7 +107,7 @@ function fmtVal(v, fmt) {
   if (v === '' || v == null) return '';
   const n = parseFloat(v);
   switch (fmt) {
-    case 'date': if (v.length >= 10) { const [y,m,d] = v.substring(0,10).split('-'); return `${m}/${d}/${y}`; } return v;
+    case 'date': return v.substring(0, 10);
     case 'pct3': return isNaN(n) ? v : n.toFixed(3) + '%';
     case 'num2': return isNaN(n) ? v : n.toFixed(2);
     case 'num3': return isNaN(n) ? v : n.toFixed(3);
@@ -122,15 +122,15 @@ function fmtVal(v, fmt) {
 // ── Column filters: the one matcher and the one input wiring, used by both tables ──
 
 // True when the row satisfies every non-empty filter in the filter object (field -> filter string).
-// Plain text is a substring match against the displayed text (mm/dd/yyyy for date fields).
-// A leading >, <, >= or <= compares dates (mm/dd/yyyy target normalised to ISO) or numbers.
+// Plain text is a substring match against the displayed text (yyyy-mm-dd for date fields).
+// A leading >, <, >= or <= compares dates (to the precision of the entry: year, month or day) or numbers.
 function rowMatchesFilters(row, filterObj) {
   return Object.entries(filterObj).every(([f, v]) => {
     const filterStr = v.trim().toLowerCase();
     if (!filterStr) return true;
     const fmt = detectFmt(f);
     const rawVal = (row[f] || '').toString();
-    // Match against the displayed mm/dd/yyyy form for date fields so typed "/" isn't a dead end
+    // Match against the displayed form (a date field drops any time after the date)
     const val = (fmt === 'date' ? fmtVal(rawVal, fmt) : rawVal).toLowerCase();
 
     // Support range filters: >, <, >=, <=
@@ -141,13 +141,10 @@ function rowMatchesFilters(row, filterObj) {
       const rVal = row[f];
       if (rVal === '' || rVal == null) return false;
 
-      // Normalize mm/dd/yyyy (or m/d/yyyy) targets to ISO yyyy-mm-dd for comparison
-      const mdY = target.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-      if (mdY) target = `${mdY[3]}-${mdY[1].padStart(2, '0')}-${mdY[2].padStart(2, '0')}`;
-
       // If it's a date field or target looks like a date
       if (fmt === 'date' || /^\d{4}-\d{2}-\d{2}$/.test(target)) {
-        const rowDate = rVal.substring(0, 10);
+        if (!target) return true; // operator typed, date not yet
+        const rowDate = rVal.substring(0, Math.min(target.length, 10));
         if (op === '>') return rowDate > target;
         if (op === '<') return rowDate < target;
         if (op === '>=') return rowDate >= target;
@@ -230,7 +227,7 @@ let upcomingHeaders = [];        // columns of the Upcoming table, as drawn
 let upcomingRows = [];           // rows of the Upcoming table, as drawn
 
 let orderedColumns = { all: [], bills: [], notesbonds: [], tips: [] };
-const DEFAULT_COL_WIDTHS = { issue_date: 82, maturity_date: 82 }; // wide enough to show a fully-typed mm/dd/yyyy filter
+const DEFAULT_COL_WIDTHS = { issue_date: 82, maturity_date: 82 }; // wide enough to show a fully-typed yyyy-mm-dd filter
 
 // Per-view state, kept while the user is on another view. The calendar date ranges of the active
 // view are held by dateRangeFilter; `ranges` holds them while the view is inactive.
