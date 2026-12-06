@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { lockedRightMin } from '../src/chart-keys.js';
+import { lockedRightMin, snapYBounds } from '../src/chart-keys.js';
 
 test('lockedRightMin keeps the window width in timestamp units on a plain axis', () => {
   assert.equal(lockedRightMin(100, 400, 1000), 700);
@@ -15,4 +15,11 @@ test('lockedRightMin keeps the width in drawn units on a compact axis', () => {
   assert.equal(lockedRightMin(5, 50, 108, { toPos, fromPos }), 103);
   // half the drawn width: 2.5 back from position 18 is 15.5 = 105.5
   assert.equal(lockedRightMin(5, 50, 108, { toPos, fromPos }, 0.5), 105.5);
+});
+
+test('snapYBounds keeps a value that equals a bound inside the bounds', () => {
+  const low = snapYBounds(4.85, 5.08);
+  assert.equal(low.min, 4.85);
+  const high = snapYBounds(0.12, 0.35);
+  assert.equal(high.max, 0.35);
 });

@@ -74,6 +74,10 @@ export function handleChartKeydown(e, chart, options = {}) {
   }
 }
 
+// n steps, without the floating-point residue of the product (97 * 0.05 is 4.8500000000000005), which
+// would put a point equal to a bound outside the axis.
+const atStep = (n, step) => Math.round(n * step * 1e9) / 1e9;
+
 /**
  * Computes snapped Y-axis bounds aligned to a human-friendly step size.
  * Returns { min, max, step }.
@@ -88,7 +92,7 @@ export function snapYBounds(min, max) {
   else if (range >= 4) step = 0.50;
   if (range >= 8) step = 1.00;
   const snap = v => Math.round(v / step * 1e9) / 1e9;
-  return { min: Math.floor(snap(min)) * step, max: Math.ceil(snap(max)) * step, step };
+  return { min: atStep(Math.floor(snap(min)), step), max: atStep(Math.ceil(snap(max)), step), step };
 }
 
 /**
@@ -104,8 +108,8 @@ export function snapYAfterZoom(chart, factor) {
   const s = v => Math.round(v / step * 1e9) / 1e9;
   let min, max;
   if (factor > 1) { // zoom in: snap inward so range shrinks
-    min = Math.ceil(s(yMin)) * step;
-    max = Math.floor(s(yMax)) * step;
+    min = atStep(Math.ceil(s(yMin)), step);
+    max = atStep(Math.floor(s(yMax)), step);
     if (min >= max) { min = b.min; max = b.max; }
   } else { // zoom out: snap outward
     min = b.min;
