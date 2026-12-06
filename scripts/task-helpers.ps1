@@ -12,7 +12,8 @@ function Register-DataTask {
         [Nullable[TimeSpan]] $RestartInterval,
         [int]      $RestartCount = 0,
         [ValidateSet('S4U', 'Interactive')]
-        [string]   $LogonType = 'S4U'
+        [string]   $LogonType = 'S4U',
+        [TimeSpan] $ExecutionTimeLimit = (New-TimeSpan -Minutes 30)
     )
     if (Get-ScheduledTask -TaskName $Name -ErrorAction SilentlyContinue) {
         Unregister-ScheduledTask -TaskName $Name -Confirm:$false
@@ -30,7 +31,7 @@ function Register-DataTask {
         $hiddenArg = "--headless `"$Execute`" $Argument"
         $action    = New-ScheduledTaskAction -Execute $conhost -Argument $hiddenArg -WorkingDirectory $Cwd
     }
-    $settingsArgs = @{ ExecutionTimeLimit = (New-TimeSpan -Minutes 30); StartWhenAvailable = $true }
+    $settingsArgs = @{ ExecutionTimeLimit = $ExecutionTimeLimit; StartWhenAvailable = $true }
     if ($RestartCount -gt 0) {
         $settingsArgs.RestartInterval = $RestartInterval
         $settingsArgs.RestartCount    = $RestartCount

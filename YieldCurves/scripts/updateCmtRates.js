@@ -5,8 +5,8 @@
 // R2 keys: Treasuries/CmtRates.csv, TIPS/RCmtRates.csv
 // Run: node YieldCurves/scripts/updateCmtRates.js  [--dry]
 //
-// Treasury publishes the rates of a trading day by about 6:00 PM ET, and may be late. The job starts
-// at 6:00 PM ET and tries again every POLL_MINUTES until each series holds the rates of today's date
+// Treasury publishes the rates of a trading day in the afternoon, and may be late. The job starts
+// at 4:00 PM ET and tries again every POLL_MINUTES until each series holds the rates of today's date
 // (New York), giving up after GIVE_UP_HOURS. On a weekend or Bond Holiday no rates are expected, so it
 // reads once. --dry reads once and writes nothing.
 
@@ -20,8 +20,8 @@ import {
 
 const R2_BASE_URL = 'https://pub-ba11062b177640459f72e0a88d0261ae.r2.dev';
 const DRY = process.argv.includes('--dry');
-const POLL_MINUTES = 5;
-const GIVE_UP_HOURS = 4;
+const POLL_MINUTES = 15;
+const GIVE_UP_HOURS = 6;
 
 const SERIES = [
   { name: 'CMT', type: 'daily_treasury_yield_curve', columns: CMT_COLUMNS, firstYear: CMT_FIRST_YEAR, key: 'Treasuries/CmtRates.csv' },

@@ -170,13 +170,7 @@ Register-NodeTask "GswTipsCurve" `
     @(New-ScheduledTaskTrigger -Daily -At "7:15am") `
     "YieldCurves/scripts/updateGswTipsCurve.js"
 
-# CmtRates  -  Weekdays 3:00pm PT [ET: 6:00pm]
-# Treasury publishes the day's CMT and R-CMT rates by about 6:00pm ET, sometimes later. The job polls
-# every 5 minutes for up to 4 hours until it has the day's rates (knowledge/1.18_Fetch_CMT_Rates.md).
-Register-NodeTask "CmtRates" `
-    "Read CMT and R-CMT rates, upload Treasuries/CmtRates.csv and TIPS/RCmtRates.csv" `
-    @(New-ScheduledTaskTrigger -Weekly -DaysOfWeek $Weekdays -At "3:00pm") `
-    "YieldCurves/scripts/updateCmtRates.js"
+# CmtRates is registered without elevation, by scripts/setup-cmt-task.ps1.
 
 # MarketQuotes  -  8:05am ET [PT: 5:05am]
 # Runs before market open, when the user is often not logged on yet — S4U so it runs
