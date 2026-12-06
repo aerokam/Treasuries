@@ -15,12 +15,15 @@ export const RCMT_COLUMNS = ['5 Yr', '7 Yr', '10 Yr', '20 Yr', '30 Yr'];
 export const CMT_FIRST_YEAR = 1990;
 export const RCMT_FIRST_YEAR = 2003;
 
-const SOURCE_URL = 'https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv';
+const SOURCE_URL = 'https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rate-archives';
+const SOURCE_FILES = {
+  daily_treasury_yield_curve: 'par-yield-curve-rates',
+  daily_treasury_real_yield_curve: 'par-real-yield-curve-rates',
+};
 
 // The yearly file of a series of Treasury Par Yield Curve Rates (E16). type is
 // 'daily_treasury_yield_curve' (CMT) or 'daily_treasury_real_yield_curve' (R-CMT).
-export const sourceUrl = (type, year) =>
-  `${SOURCE_URL}/${year}/all?type=${type}&field_tdr_date_value=${year}&page&_format=csv`;
+export const sourceUrl = (type, year) => `${SOURCE_URL}/${SOURCE_FILES[type]}-${year}.csv`;
 
 // The column name of a maturity label of the source: '1 Mo' and '1.5 Month' read 'n Mo', '5 YR'
 // reads '5 Yr'. Throws on a label that is neither months nor years.

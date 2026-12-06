@@ -101,7 +101,9 @@ eq(cmtViews([], [], new Set()), { nominal: null, real: null, bei: null }, 'no ro
 eq(cmtViews([{ date: '2026-04-02', rates: { '5 Yr': 0.04 } }], [], new Set(['2026-04-03'])).nominal.settle, '2026-04-06', 'Good Friday skipped');
 
 eq(sourceUrl('daily_treasury_yield_curve', 2026),
-  'https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv', 'source URL');
+  'https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rate-archives/par-yield-curve-rates-2026.csv', 'CMT source URL');
+eq(sourceUrl('daily_treasury_real_yield_curve', 2003),
+  'https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rate-archives/par-real-yield-curve-rates-2003.csv', 'R-CMT source URL');
 
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
