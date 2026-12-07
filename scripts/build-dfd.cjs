@@ -337,7 +337,7 @@ function sharedModules(page) {
 // knowledge/SharedModules.md names the job (1.1 names its three processes there, so its Level 3
 // page keeps its own SHARED entry). stops, where the spec states it, says when the run writes nothing.
 const INGEST_STORES = {
-  fedinv: ['YieldsFromFedInvestPrices', DS('s1')], tipsref: ['TIPS reference data', DS('s2')],
+  fedinv: ['YieldsFromFedInvestPrices', DS('s1')], fedhist: ['FedInvestPriceYieldHistory', DS('s26')], tipsref: ['TIPS reference data', DS('s2')],
   refcpi: ['Ref CPI', DS('s3')],
   auctions: ['Auction results', DS('s5')], yhist: ['Yield history', DS('s6')],
   quotes: ['Market quotes', DS('s7')], cpihist: ['CPI', DS('s8')],
@@ -365,7 +365,7 @@ const INGEST_ENTITIES = {
 const INGEST_JOBS = [
   { id: '1.1', slug: 'FEDINVEST', file: '1.1_Download_FedInvest_Prices.md', title: 'Download FedInvest prices and calculate yields',
     name: ['Download', 'FedInvest prices', 'and calculate', 'yields'], data: 'FedInvest daily price list',
-    entities: ['e1'], reads: ['hol'], writes: ['fedinv'] },
+    entities: ['e1'], reads: ['hol', 'fedhist'], writes: ['fedinv', 'fedhist'] },
   { id: '1.2', slug: 'MARKETQUOTES', file: '1.2_Download_Market_Quotes.md', title: 'Download market quotes',
     name: ['Download', 'market quotes'], data: 'market quotes',
     entities: ['e6'], reads: ['hol'], writes: ['quotes'], modules: ['m1', 'm2', 'm4'],
@@ -557,6 +557,7 @@ function page({ title, h1, up, upLabel, spec, specLabel, svg, notes, maxWidth })
 function level1() {
   const stores = [
     { id: 'fedinv', name: 'YieldsFromFedInvestPrices', href: DS('s1') },
+    { id: 'fedhist', name: 'FedInvestPriceYieldHistory', href: DS('s26') },
     { id: 'tipsref', name: 'TIPS reference data', href: DS('s2') },
     { id: 'refcpi', name: 'Ref CPI', href: DS('s3') },
     { id: 'auctions', name: 'Auction results', href: DS('s5') },
@@ -679,7 +680,7 @@ function level1() {
   P.push(labelAt((AX + AR + UX) / 2, ay(0) - 34, 'app outputs', 'middle'));
   P.push(labelAt((AX + AR + UX) / 2, ay(0) + 44, 'app inputs', 'middle'));
 
-  // Three stores are read by no app. They are written for the user to pull
+  // Four stores are read by no app. They are written for the user to pull
   // into a spreadsheet, so that flow leaves the store and goes to the user.
   const DLX = SX + 30;
   P.push(`  <path class="flow" d="M ${DLX} ${mid + SH / 2 + 5} L ${DLX} ${BOTTOM} L ${UX - 5} ${BOTTOM}" marker-end="url(#a1)"/>`);
@@ -723,7 +724,7 @@ function level1() {
     notes: ['  Process 1 writes every R2 store drawn here. No app writes one: the apps read, and the scheduled jobs inside process 1 do all the writing.',
       '  Process 1 explodes at Level 2 into those jobs, one per store it writes.',
       '  The stores are drawn as one shape. Level 1 answers which app reads what rather than which file, and the shape opens the full list.',
-      '  Three of those files are read by no app: YieldCurves.csv, BreakevenInflation.csv and BidAskSpreads.csv. They are written for the user to pull into a spreadsheet, so their flow goes to the user rather than to a process.',
+      '  Four of those files are read by no app: YieldCurves.csv, BreakevenInflation.csv, BidAskSpreads.csv and FedInvestPriceYieldHistory.json. They are written for the user to pull into a spreadsheet, so their flow goes to the user rather than to a process.',
       '  External entities are not redrawn at this level. Their flows are drawn against each entity on the <a href="DFD_LEVEL0.html">context diagram</a> and enter here as one flow.',
       '  The repository data stores are drawn as one shape as well: Taxation documents (S20), Deck content (S21), Yield curves snapshot (S22) and Ref CPI NSA and SA snapshot (S23). No process writes them. Taxation of Treasuries, Portal Primer and Seasonal Adjustments read them, and Seasonal Adjustments reads nothing else.',
       '  After-Tax TIPS Ladder Calculator is developed and maintained independently. It reads no store and no external entity, so only its flows with the user are drawn, and its bubble opens the app.',
@@ -1208,19 +1209,23 @@ function level3IngestFedInvest() {
   const OBS = [...procs.map(q => ({ x: px[q.id], y: py[q.id], r: PR })), ...SM.obstacles];
   const LBL = [];
   const [vx, vy, vw, vh] = SM.viewBox(W, H);
-  const P = [`<svg viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="Level 3: ${J.id} ${J.title}, three processes from the FedInvest price list to YieldsFromFedInvestPrices (S1), plus the shared modules its processes call.">`, marker()];
+  const P = [`<svg viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="Level 3: ${J.id} ${J.title}, three processes from the FedInvest price list to YieldsFromFedInvestPrices (S1) and FedInvestPriceYieldHistory (S26), plus the shared modules its processes call.">`, marker()];
   // The price list enters from the page edge at each process that reads it.
   ['1.1.1', '1.1.2'].forEach(id => {
     P.push(flow(8, py[id], px[id] - PR - 3, py[id], { obstacles: OBS.filter(o => o.y !== py[id]) }));
     P.push(labelAt(12, py[id] - 12, J.data));
   });
   // Bond holidays above 1.1.1 are read; YieldsFromFedInvestPrices (S1), right of 1.1.3, is written.
-  const hol = { x: px['1.1.1'] - SW / 2, y: 50 }, s1 = { x: 860, y: py['1.1.3'] };
+  const hol = { x: px['1.1.1'] - SW / 2, y: 50 }, s1 = { x: 860, y: py['1.1.3'] }, s26 = { x: 860, y: 470 };
   P.push(flow(px['1.1.1'], hol.y + 25, px['1.1.1'], py['1.1.1'] - PR - 3));
   P.push(flow(px['1.1.3'] + PR + 3, s1.y, s1.x - 5, s1.y));
+  // FedInvestPriceYieldHistory (S26): 1.1.3 reads it and writes it.
+  P.push(flow(748, 366, s26.x - 5, s26.y - 10));
+  P.push(flow(s26.x - 5, s26.y + 10, 732, 381));
   P.push(internalFlows(procs, px, py, PR, OBS, LBL));
   P.push(ingestStore('hol', hol.x, hol.y, SW));
   P.push(ingestStore('fedinv', s1.x, s1.y, SW));
+  P.push(ingestStore('fedhist', s26.x, s26.y, SW));
   SM.flows(P, px, py, PR, OBS);
   procs.forEach(p => P.push(procShape(px[p.id], py[p.id], PR, p.href, p.id, p.name)));
   SM.shapes(P);
@@ -1232,7 +1237,7 @@ function level3IngestFedInvest() {
     up: 'DFD_LEVEL2_INGESTION.html', upLabel: 'Level 2 — 1 Acquire and derive reference data', svg: P.join(NL),
     notes: ['  Every process here drills to its own section of <a href="' + S() + '">' + J.id + ' ' + J.title + '</a>.',
       '  The flow entering from the edge is the FedInvest daily price list, drawn against its source on the <a href="DFD_LEVEL0.html">context diagram</a>. 1.1.1 reads the date it states, and 1.1.2 reads its rows.',
-      '  On a Bond Holiday, or when the price list does not state prices for the run date, 1.1.1 produces no settlement date and YieldsFromFedInvestPrices (S1) is not written.',
+      '  On a Bond Holiday, or when the price list does not state prices for the run date, 1.1.1 produces no settlement date, and neither YieldsFromFedInvestPrices (S1) nor FedInvestPriceYieldHistory (S26) is written.',
       SHARED_NOTE].join(NL)
   });
 }

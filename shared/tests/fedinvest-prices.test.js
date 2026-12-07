@@ -10,6 +10,7 @@
 import {
   FEDINVEST_TYPES, parseFedInvestPriceRows,
   selectPrice, selectPricedSecurity, parseFedInvestPrices, serializeS1,
+  FEDINVEST_HISTORY_COLUMNS, historyRow, historyDay, mergeHistoryDay, serializeHistory, yieldForSecurity,
 } from '../src/fedinvest-prices.js';
 
 let pass = 0, fail = 0;
@@ -64,6 +65,58 @@ ok(selectPrice({ buy: 0, sell: 0, eod: 0 }) === null, 'selectPrice is null when 
   const throws = s => { try { parseFedInvestPrices(s); return false; } catch { return true; } };
   ok(throws('cusip,price\nX,100\n'), 'parseFedInvestPrices: no header line throws');
   ok(throws('type,cusip\nTIPS,X\n'), 'parseFedInvestPrices: no Settlement Date line throws');
+}
+
+// ── FedInvestPriceYieldHistory (S26): a day, its merge and its text ────────────
+{
+  const csv = [
+    '912828AB1,TIPS,0.00125,01/15/2030,,101.500000,101.450000,101.480000',
+    '912828AB2,FRN,0.000,01/15/2027,,99.900000,99.890000,99.895000',
+    '912828AB3,MARKET BASED NOTE,0.0125,01/15/2032,,0.000000,98.400000,98.450000',
+    '912828AB4,MARKET BASED BILL,0.000,02/15/2027,,0.000000,0.000000,0.000000',
+  ].join('\n');
+  const rows = parseFedInvestPriceRows(csv);
+  const day = historyDay(rows, '2026-11-03');
+  const col = name => FEDINVEST_HISTORY_COLUMNS.indexOf(name);
+  ok(day.length === 3 && !day.some(r => r[col('type')] === 'FRN'), 'historyDay: every FEDINVEST_TYPES row and no FRN');
+  ok(day.every(r => r.length === FEDINVEST_HISTORY_COLUMNS.length), 'historyDay: one value for each column');
+
+  const tips = day[0];
+  ok(tips[col('priceBuy')] === 101.5 && tips[col('priceSell')] === 101.45 && tips[col('priceEod')] === 101.48,
+    'historyRow: the Buy, Sell and End of Day prices as E1 states them');
+  ok(tips[col('maturity')] === '2030-01-15' && tips[col('coupon')] === 0.00125, 'historyRow: maturity as YYYY-MM-DD, coupon as E1 states it');
+
+  const note = day[1];
+  ok(note[col('priceBuy')] === null && note[col('yieldBuy')] === null, 'historyRow: a zero price is null, and so is its yield');
+  ok(note[col('priceSell')] === 98.4 && note[col('yieldSell')] > 0, 'historyRow: a price has a yield');
+  const bill = day[2];
+  ok([4, 5, 6, 7, 8, 9].every(i => bill[i] === null), 'historyRow: a security with no price has no price and no yield');
+
+  // A cross-check, not a restatement: S1's price is the first of Buy, Sell and End of Day that is not null, and its
+  // yield is that of the same price at the same date, calculated here through the S1 path (selectPricedSecurity).
+  for (const [row, h] of rows.filter(r => FEDINVEST_TYPES.has(r.type)).map((r, i) => [r, day[i]])) {
+    const s1 = selectPricedSecurity(row);
+    const price = h[col('priceBuy')] ?? h[col('priceSell')] ?? h[col('priceEod')];
+    const yld = h[col('yieldBuy')] ?? h[col('yieldSell')] ?? h[col('yieldEod')];
+    const s1Yield = yieldForSecurity(s1, '2026-11-03');
+    ok(price === s1.price, `S26 and S1 select the same price for ${row.cusip}`);
+    ok((yld === null && s1Yield === null) || Math.abs(yld - s1Yield) < 1e-8, `S26 and S1 calculate the same yield for ${row.cusip}`);
+  }
+
+  const first = mergeHistoryDay(null, '2026-11-03', day);
+  ok(JSON.stringify(first.columns) === JSON.stringify(FEDINVEST_HISTORY_COLUMNS), 'mergeHistoryDay: a missing store starts with the columns');
+  const two = mergeHistoryDay(mergeHistoryDay(first, '2026-11-05', day.slice(0, 1)), '2026-11-04', day.slice(0, 2));
+  ok(Object.keys(two.days).join() === '2026-11-03,2026-11-04,2026-11-05', 'mergeHistoryDay: the days are in ascending date order');
+  ok(mergeHistoryDay(two, '2026-11-04', day).days['2026-11-04'].length === 3, 'mergeHistoryDay: a day of the same date is replaced');
+  ok(two.days['2026-11-03'].length === 3, 'mergeHistoryDay: the other days are kept');
+  let threw = false;
+  try { mergeHistoryDay({ columns: ['type'], days: {} }, '2026-11-03', day); } catch { threw = true; }
+  ok(threw, 'mergeHistoryDay: a store with other columns is not merged');
+
+  const text = serializeHistory(two);
+  const back = JSON.parse(text);
+  ok(JSON.stringify(back) === JSON.stringify(two), 'serializeHistory: the text parses back to the same store');
+  ok(text.split('\n').length > Object.keys(two.days).length + 3, 'serializeHistory: one security to a line');
 }
 
 console.log(`\n${fail === 0 ? 'PASS' : 'FAIL'} — ${pass} passed, ${fail} failed`);

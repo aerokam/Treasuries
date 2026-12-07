@@ -6,8 +6,9 @@ import { parseHolidaySet } from '../shared/src/settlement.js';
 import { parseCsv } from '../shared/src/csv.js';
 import {
   FEDINVEST_TYPES, parseFedInvestPriceRows,
-  selectPricedSecurity, yieldForSecurity, serializeS1,
+  selectPricedSecurity, yieldForSecurity, serializeS1, historyDay, mergeHistoryDay,
 } from '../shared/src/fedinvest-prices.js';
+import { readHistory, writeHistory } from './fedinvestHistoryStore.js';
 const _envPath = resolve(dirname(fileURLToPath(import.meta.url)), '../.env');
 if (existsSync(_envPath)) {
   readFileSync(_envPath, 'utf8').split('\n').forEach(line => {
@@ -175,6 +176,16 @@ async function main() {
   const content = serializeS1(settleDateStr, rows, (y) => (y != null ? y.toFixed(8) : ''));
 
   await uploadToR2('Treasuries/YieldsFromFedInvestPrices.csv', content);
+
+  // 1.1.3: add the day to FedInvestPriceYieldHistory (S26). A failure is reported and leaves the exit code
+  // alone, so YieldsFromFedInvestPrices (S1), already written, and the run that follows this one are unaffected.
+  try {
+    const history = await readHistory();
+    if (history === null) console.error('FedInvestPriceYieldHistory (S26) does not exist: the day is not added.');
+    else await writeHistory(mergeHistoryDay(history, settleDateStr, historyDay(priceRows, settleDateStr)));
+  } catch (err) {
+    console.error(`FedInvestPriceYieldHistory (S26) not updated: ${err.message}`);
+  }
 
   const typeCounts = rows.reduce((acc, r) => { acc[r.type] = (acc[r.type] || 0) + 1; return acc; }, {});
   for (const [type, count] of Object.entries(typeCounts)) console.error(`  ${type}: ${count}`);
