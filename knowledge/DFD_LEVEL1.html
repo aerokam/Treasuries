@@ -229,7 +229,7 @@
     <line x1="430" y1="958" x2="660" y2="958"/>
     <line x1="430" y1="1054" x2="660" y2="1054"/>
     <text class="s-name" x="545" y="998">R2 data stores</text>
-    <text class="s-name" x="545" y="1022" style="opacity:0.7">18 files</text>
+    <text class="s-name" x="545" y="1022" style="opacity:0.7">19 files</text>
   </a>
   <path class="flow" d="M 665 1478 L 750 1478"/>
   <path class="flow" d="M 750.0 1478.0 Q 766.8 1313.3 876.0 1189.0" marker-end="url(#a1)"/>
@@ -316,7 +316,7 @@
   Process 1 writes every R2 store drawn here. No app writes one: the apps read, and the scheduled jobs inside process 1 do all the writing.
   Process 1 explodes at Level 2 into those jobs, one per store it writes.
   The stores are drawn as one shape. Level 1 answers which app reads what rather than which file, and the shape opens the full list.
-  Three of those files are read by no app: YieldCurves.csv, BreakevenInflation.csv and BidAskSpreads.csv. They are written for the user to pull into a spreadsheet, so their flow goes to the user rather than to a process.
+  Four of those files are read by no app: YieldCurves.csv, BreakevenInflation.csv, BidAskSpreads.csv and FedInvestPriceYieldHistory.json. They are written for the user to pull into a spreadsheet, so their flow goes to the user rather than to a process.
   External entities are not redrawn at this level. Their flows are drawn against each entity on the <a href="DFD_LEVEL0.html">context diagram</a> and enter here as one flow.
   The repository data stores are drawn as one shape as well: Taxation documents (S20), Deck content (S21), Yield curves snapshot (S22) and Ref CPI NSA and SA snapshot (S23). No process writes them. Taxation of Treasuries, Portal Primer and Seasonal Adjustments read them, and Seasonal Adjustments reads nothing else.
   After-Tax TIPS Ladder Calculator is developed and maintained independently. It reads no store and no external entity, so only its flows with the user are drawn, and its bubble opens the app.

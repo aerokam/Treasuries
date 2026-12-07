@@ -82,6 +82,16 @@ export async function fetchPricesForDate(iso) {
   return { text, shown };
 }
 
+// Whether the date FedInvest's page states ("Prices For: ...") is the date asked for. A silent fallback to
+// another day's prices would label a file with a date it does not contain.
+export function shownDateMatches(shown, iso) {
+  if (!shown) return true;
+  const [yy, mm, dd] = iso.split('-').map(Number);
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const expected = new RegExp(`${yy}\\s+${MONTHS[mm - 1]}\\s+0?${dd}\\b|${MONTHS[mm - 1]}\\s+0?${dd},\\s*${yy}`);
+  return expected.test(shown);
+}
+
 async function main() {
   const iso = process.argv[2];
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) {
@@ -94,12 +104,7 @@ async function main() {
   if (got === null) { console.error(`No FedInvest prices for ${iso} (weekend, holiday, or not yet published).`); process.exit(1); }
   const { text: raw, shown } = got;
 
-  // Guard against a silent fallback to some other day's prices, which would produce a fixture
-  // labeled with a date it does not contain.
-  const [yy, mm, dd] = iso.split('-').map(Number);
-  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const expected = new RegExp(`${yy}\\s+${MONTHS[mm - 1]}\\s+0?${dd}\\b|${MONTHS[mm - 1]}\\s+0?${dd},\\s*${yy}`);
-  if (shown && !expected.test(shown)) {
+  if (!shownDateMatches(shown, iso)) {
     console.error(`FedInvest returned prices for "${shown}", not ${iso} — refusing to write.`);
     process.exit(1);
   }

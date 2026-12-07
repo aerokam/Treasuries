@@ -103,3 +103,54 @@ export function parseFedInvestPrices(text) {
   const rows = s1.rows.map(r => ({ ...r, settlementDate }));
   return { tips: rows.filter(r => r.type === 'TIPS'), nominals: rows.filter(r => r.type !== 'TIPS'), settlementDate };
 }
+
+// ── FedInvestPriceYieldHistory (S26) ─────────────────────────────────────────────
+// spec: 1.1_Download_FedInvest_Prices.md#calculate-yields
+// The columns of one security of a day, in the order of its values (DATA_DICTIONARY.md#s26).
+export const FEDINVEST_HISTORY_COLUMNS = ['type', 'cusip', 'maturity', 'coupon',
+  'priceBuy', 'priceSell', 'priceEod', 'yieldBuy', 'yieldSell', 'yieldEod'];
+
+// A yield as S26 states it: a decimal to 8 places, null where the price is missing or has no yield.
+function historyYield(price, coupon, maturityIso, settleDateStr) {
+  if (!price) return null;
+  const y = yieldForSecurity({ price, coupon, maturity: maturityIso }, settleDateStr);
+  return Number.isFinite(y) ? Number(y.toFixed(8)) : null;
+}
+
+// spec: 1.1_Download_FedInvest_Prices.md#calculate-yields
+// One parsed E1 row (parseFedInvestPriceRows) as the values of an S26 security: the Buy, Sell and End of Day
+// prices E1 states, each null where E1 states none or zero, and the Yield of each price at the Settlement Date.
+export function historyRow(row, settleDateStr) {
+  const maturity = parseFedInvestDate(row.maturity);
+  const [priceBuy, priceSell, priceEod] = [row.buy || null, row.sell || null, row.eod || null];
+  return [row.type, row.cusip, maturity, row.coupon, priceBuy, priceSell, priceEod,
+    historyYield(priceBuy, row.coupon, maturity, settleDateStr),
+    historyYield(priceSell, row.coupon, maturity, settleDateStr),
+    historyYield(priceEod, row.coupon, maturity, settleDateStr)];
+}
+
+// spec: 1.1_Download_FedInvest_Prices.md#calculate-yields
+// The S26 securities of a day: one per parsed E1 row whose type is one of FEDINVEST_TYPES.
+export function historyDay(priceRows, settleDateStr) {
+  return priceRows.filter(r => FEDINVEST_TYPES.has(r.type)).map(r => historyRow(r, settleDateStr));
+}
+
+// spec: 1.1_Download_FedInvest_Prices.md#calculate-yields
+// S26 with the day set to the given securities, replacing a day of the same date. `history` is the parsed
+// store, or null when none exists, which starts an empty one. The days are in ascending date order.
+export function mergeHistoryDay(history, settleDateStr, day) {
+  const base = history ?? { columns: FEDINVEST_HISTORY_COLUMNS, days: {} };
+  if (JSON.stringify(base.columns) !== JSON.stringify(FEDINVEST_HISTORY_COLUMNS)) {
+    throw new Error('FedInvestPriceYieldHistory (S26) has columns other than those this code writes; nothing merged.');
+  }
+  const days = { ...base.days, [settleDateStr]: day };
+  return { columns: base.columns, days: Object.fromEntries(Object.keys(days).sort().map(d => [d, days[d]])) };
+}
+
+// spec: 1.1_Download_FedInvest_Prices.md#calculate-yields
+// S26 as JSON text, one security to a line.
+export function serializeHistory(history) {
+  const days = Object.entries(history.days).map(([d, rows]) =>
+    `${JSON.stringify(d)}:[\n${rows.map(r => JSON.stringify(r)).join(',\n')}\n]`);
+  return `{"columns":${JSON.stringify(history.columns)},\n"days":{\n${days.join(',\n')}\n}}\n`;
+}

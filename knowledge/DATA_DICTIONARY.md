@@ -23,7 +23,7 @@
 
 **E** &nbsp; [End Date](#end-date) &middot; [Excess TIPS](#excess-tips) &middot; [Expected Excess](#expected-excess)
 
-**F** &nbsp; [Face Value](#face-value) &middot; [FACP](#facp) &middot; [Federal Reserve FEDS 2008-05 (E13)](#e13) &middot; [FedInvest (E1)](#e1) &middot; [FedInvest Daily Price List](#fedinvest-daily-price-list) &middot; [Fidelity Export](#fidelity-export) &middot; [FiscalData (E3)](#e3) &middot; [fminvest.com (E8)](#e8) &middot; [Forward Rate](#forward-rate) &middot; [Fund Holdings](#fund-holdings) &middot; [Fund holdings (S11)](#s11) &middot; [Funded Year](#funded-year) &middot; [Funded Year TIPS](#funded-year-tips)
+**F** &nbsp; [Face Value](#face-value) &middot; [FACP](#facp) &middot; [Federal Reserve FEDS 2008-05 (E13)](#e13) &middot; [FedInvest (E1)](#e1) &middot; [FedInvest Daily Price List](#fedinvest-daily-price-list) &middot; [FedInvestPriceYieldHistory (S26)](#s26) &middot; [Fidelity Export](#fidelity-export) &middot; [FiscalData (E3)](#e3) &middot; [fminvest.com (E8)](#e8) &middot; [Forward Rate](#forward-rate) &middot; [Fund Holdings](#fund-holdings) &middot; [Fund holdings (S11)](#s11) &middot; [Funded Year](#funded-year) &middot; [Funded Year TIPS](#funded-year-tips)
 
 **G** &nbsp; [Gap Years](#gap-years) &middot; [GSW Curve Parameters](#gsw-curve-parameters) &middot; [GSW curve parameters (S12)](#s12)
 
@@ -528,6 +528,18 @@
   |---|---|
   | `Date` | the [Trade Date](#trade-date) of the rates, `YYYY-MM-DD` |
   | `5 Yr`, `7 Yr`, `10 Yr`, `20 Yr`, `30 Yr` | the [R-CMT](#r-cmt) at a maturity of 5, 7, 10, 20 and 30 years |
+
+- <a id="s26"></a>**FedInvestPriceYieldHistory (S26)**, `FedInvestPriceYieldHistory.json` = `{ @Settlement_Date + { @cusip + type + maturity + coupon + priceBuy + priceSell + priceEod + yieldBuy + yieldSell + yieldEod } }`
+  *R2 key `Treasuries/FedInvestPriceYieldHistory.json`. One JSON object with two members. `columns` lists the column names of the table below, in the order of the values of a security. `days` is an object keyed by the [Settlement Date](#settlement-date) of the prices, `YYYY-MM-DD`, the date [FedInvest (E1)](#e1) states its prices are for (T+0), in ascending order; each key holds one list of values for each security of the four types of [YieldsFromFedInvestPrices (S1)](#s1) that E1 priced on that date. A date has one entry, and a later write of the same date replaces it. The `price` of a security in S1 is the first of `priceBuy`, `priceSell` and `priceEod` that is not `null`, and its `yield` is the yield of that price.*
+
+  | Column | Defined term |
+  |---|---|
+  | `type` | security type, as [FedInvest (E1)](#e1) states it, the same four values as `type` in [YieldsFromFedInvestPrices (S1)](#s1) |
+  | `cusip` | [CUSIP](#cusip) |
+  | `maturity` | [Maturity Date](#maturity-date), `YYYY-MM-DD` |
+  | `coupon` | [Coupon Rate](#coupon-rate), as a decimal |
+  | `priceBuy`, `priceSell`, `priceEod` | the `BUY`, `SELL` and `END OF DAY` [Price](#price) of E1; `null` where E1 states none or zero |
+  | `yieldBuy`, `yieldSell`, `yieldEod` | the [Yield](#yield) of each of those prices at the Settlement Date, as a decimal to 8 places: real for a TIPS, nominal for every other security; `null` where the price is `null` |
 
 - <a id="r2-read-access"></a>**R2 Read Access** = `{ @Allowed_Origin }`
   *Every app reads the bucket by a browser `fetch()` from `pub-ba11062b177640459f72e0a88d0261ae.r2.dev`. A browser rejects a cross-origin read from a bucket that has no CORS policy, and a bucket has none until one is configured. The policy of this bucket is set in the Cloudflare dashboard (R2, the bucket, Settings, CORS Policy), and no file in this repository manages it. It allows three origins, each matched literally:*
@@ -1152,12 +1164,12 @@ Some values are true only until Treasury issues more TIPS. Left inline as approx
 
 - <a id="source-data"></a>**Source Data** = `FedInvest_Daily_Price_List + Daily_Ref_CPI + Auction_Results + TIPS_Reference_Data + Monthly_CPI_U + Market_Yields + Market_Quotes + Fund_Holdings + GSW_Curve_Parameters + CMT_Rates + Tentative_Auction_Schedule + CPI_Release_Schedule`
   *Every flow from an external entity that process 1 reads, drawn as one flow into it at Level 1. [Live Quotes](#live-quotes) and [Upcoming Auctions](#upcoming-auctions) are not part of it: no acquisition job reads [CNBC (E5)](#e5)'s quote service or the upcoming auctions of [FiscalData (E3)](#e3). [Yields Monitor](../YieldsMonitor/knowledge/2.2_Read_Live_Quotes.md) reads the first directly and [Treasury Auctions](/knowledge/DFD_LEVEL2_TREASURYAUCTIONS) the second, and Level 1 draws each as a flow into that app rather than into process 1.*
-- <a id="reference-data"></a>**Reference Data** = `{ YieldsFromFedInvestPrices (S1) | TIPS reference data (S2) | RefCPI (S3) | Auction results (S5) | Yield history (S6) | Market quotes (S7) | CPI (S8) | Tentative auction schedule (S9) | Fund holdings (S11) | GSW curve parameters (S12) | Yield curves (S13) | Breakeven inflation (S14) | Bid and ask spreads (S15) | Bond holidays (S16) | Intraday archive (S18) | CPI release schedule (S19) | CMT rates (S24) | R-CMT rates (S25) }`
+- <a id="reference-data"></a>**Reference Data** = `{ YieldsFromFedInvestPrices (S1) | TIPS reference data (S2) | RefCPI (S3) | Auction results (S5) | Yield history (S6) | Market quotes (S7) | CPI (S8) | Tentative auction schedule (S9) | Fund holdings (S11) | GSW curve parameters (S12) | Yield curves (S13) | Breakeven inflation (S14) | Bid and ask spreads (S15) | Bond holidays (S16) | Intraday archive (S18) | CPI release schedule (S19) | CMT rates (S24) | R-CMT rates (S25) | FedInvestPriceYieldHistory (S26) }`
   *The contents of the R2 data stores.*
 - <a id="app-inputs"></a>**App Inputs** = *What a user enters or selects in an app. [View Selections](#view-selections) are the Yield Curves case.*
 - <a id="app-outputs"></a>**App Outputs** = *What an app shows a user. [Charts and Tables](#charts-and-tables) are the Yield Curves case.*
-- <a id="downloaded-data-sets"></a>**Downloaded Data Sets** = `Yield curves (S13) + Breakeven inflation (S14) + Bid and ask spreads (S15)`
-  *The three stores written by [Calculate yield curve data sets (1.3)](./1.3_Calculate_Yield_Curve_Data_Sets.md), which a user can also download into a spreadsheet.*
+- <a id="downloaded-data-sets"></a>**Downloaded Data Sets** = `Yield curves (S13) + Breakeven inflation (S14) + Bid and ask spreads (S15) + FedInvestPriceYieldHistory (S26)`
+  *The three stores written by [Calculate yield curve data sets (1.3)](./1.3_Calculate_Yield_Curve_Data_Sets.md) and the store written by [Download FedInvest prices and calculate yields (1.1)](./1.1_Download_FedInvest_Prices.md), which a user can also download into a spreadsheet.*
 
 ### 6.3 Yield Curves
 
