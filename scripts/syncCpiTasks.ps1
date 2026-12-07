@@ -61,7 +61,7 @@ function Sync-CpiTask {
     $triggers = $times | ForEach-Object { New-ScheduledTaskTrigger -Once -At $_ }
     $task = Get-ScheduledTask -TaskName $Name -ErrorAction SilentlyContinue
     if (-not $task) {
-        Register-CmdTask $Name $Description $triggers $CmdFile -RestartInterval $RestartInterval -RestartCount $RestartCount -LogonType Interactive
+        Register-CmdTask $Name $Description $triggers $CmdFile -RestartInterval $RestartInterval -RestartCount $RestartCount
         Write-Host "  [REGISTERED] $Name, $($want.Count) triggers"
         return
     }

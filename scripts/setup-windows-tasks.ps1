@@ -5,6 +5,10 @@
     Creates one scheduled task per ingestion job. Re-running is safe (idempotent  - 
     existing tasks are unregistered and re-created).
 
+    Does NOT need elevation, and must not be run elevated: a task an elevated process creates is
+    refused ("Access is denied") to a non-elevated one. Every task runs while the user is logged on;
+    StartWhenAvailable runs a missed one at the next logon.
+
     Most tasks use weekly recurring triggers. FetchCpi and RefCpiCheck have one trigger per Release
     Date of CPI release schedule (S19); CpiReleaseSchedule sets them weekly (see the CPI tasks block).
 
@@ -18,19 +22,12 @@ param(
     [string]$ProjectDir = (Split-Path $PSScriptRoot -Parent)
 )
 
-# Self-elevate via UAC if not already running as administrator.
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-$LogPath = Join-Path (Join-Path (Split-Path $PSScriptRoot -Parent) "logs") "setup-tasks.log"
-if (-not $isAdmin) {
-    # The elevated window closes on exit, taking any error with it, so the child
-    # transcribes to $LogPath and this parent waits and points at it.
-    Write-Host "Elevating. Output is transcribed to:"
-    Write-Host "  $LogPath"
-    $argList = "-ExecutionPolicy Bypass -NonInteractive -File `"$PSCommandPath`" -ProjectDir `"$ProjectDir`""
-    $proc = Start-Process powershell.exe -Verb RunAs -ArgumentList $argList -Wait -PassThru
-    Write-Host "Elevated run exited with $($proc.ExitCode). See the log above for detail."
-    exit $proc.ExitCode
+if ($isAdmin) {
+    Write-Host "Run this script without elevation: a task an elevated process creates cannot be changed without it."
+    exit 1
 }
+$LogPath = Join-Path (Join-Path (Split-Path $PSScriptRoot -Parent) "logs") "setup-tasks.log"
 
 New-Item -ItemType Directory -Force -Path (Split-Path $LogPath -Parent) | Out-Null
 Start-Transcript -Path $LogPath -Force | Out-Null
@@ -170,21 +167,27 @@ Register-NodeTask "GswTipsCurve" `
     @(New-ScheduledTaskTrigger -Daily -At "7:15am") `
     "YieldCurves/scripts/updateGswTipsCurve.js"
 
-# CmtRates is registered without elevation, by scripts/setup-cmt-task.ps1.
+# CmtRates  -  Weekdays 1:00pm PT [ET: 4:00pm]
+# The job reads every 15 minutes for up to 6 hours until it has the day's rates
+# (knowledge/1.18_Fetch_CMT_Rates.md), so the execution time limit is longer than that.
+Register-DataTask "CmtRates" `
+    "Read CMT and R-CMT rates, upload Treasuries/CmtRates.csv and TIPS/RCmtRates.csv" `
+    @(New-ScheduledTaskTrigger -Weekly -DaysOfWeek $Weekdays -At "1:00pm") `
+    $NodeExe "YieldCurves/scripts/updateCmtRates.js" `
+    -ExecutionTimeLimit (New-TimeSpan -Hours 6 -Minutes 15)
 
 # MarketQuotes  -  8:05am ET [PT: 5:05am]
-# Runs before market open, when the user is often not logged on yet — S4U so it runs
-# regardless. No visible window: if the automated MFA path (SMS code read from Phone
+# Runs before market open. If the automated MFA path (SMS code read from Phone
 # Link) needs a manual step nobody's there to do, it fails and dumps state to
-# logs/mfa-debug/; MarketQuotesCatchup below is the visible retry.
+# logs/mfa-debug/; MarketQuotesCatchup below is the retry.
 Register-CmdTask "MarketQuotes" `
     "Download broker quotes (TIPS + Treasuries) before market open, upload MarketQuotes.csv" `
     @(New-ScheduledTaskTrigger -Weekly -DaysOfWeek $Weekdays -At "5:05am") `
     "$ProjectDir\YieldCurves\scripts\run-market-quotes.cmd"
 
 # MarketQuotesDaytime  -  12:35pm ET [PT: 9:35am], 5:05pm ET [PT: 2:05pm]
-# Runs during hours the user is normally at the desk — Interactive so the Chrome window
-# is visible on their desktop, giving them something to act on if the automated MFA
+# Runs during hours the user is normally at the desk, so the Chrome window gives them
+# something to act on if the automated MFA
 # path (SMS code read from Phone Link) falls through to the manual-wait fallback.
 Register-CmdTask "MarketQuotesDaytime" `
     "Download broker quotes (TIPS + Treasuries) midday and at close, upload MarketQuotes.csv; runs visibly so a manual MFA step can be completed" `
@@ -192,45 +195,39 @@ Register-CmdTask "MarketQuotesDaytime" `
         (New-ScheduledTaskTrigger -Weekly -DaysOfWeek $Weekdays -At "9:35am"),
         (New-ScheduledTaskTrigger -Weekly -DaysOfWeek $Weekdays -At "2:05pm")
     ) `
-    "$ProjectDir\YieldCurves\scripts\run-market-quotes.cmd" `
-    -LogonType Interactive
+    "$ProjectDir\YieldCurves\scripts\run-market-quotes.cmd"
 
 # MarketQuotesCatchup  -  2 min after logon
 # Safety net for MarketQuotes (the invisible 5:05am run): if it was missed or failed
 # today (PC off, or a manual MFA step nobody was there to complete), this runs the
 # download once as soon as the user logs back on. No-ops when today's data is already
-# on R2 (see marketQuotesCatchupIfStale.js). Interactive so the just-opened desktop session
-# makes the window visible, giving the user a real shot at a manual MFA step.
+# on R2 (see marketQuotesCatchupIfStale.js). The Chrome window is visible, giving the user a real shot at a manual MFA step.
 $catchupTrigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
 $catchupTrigger.Delay = 'PT2M'
 Register-CmdTask "MarketQuotesCatchup" `
     "Logon safety net: run the broker quotes download once if today's data is still missing from R2; runs visibly so a manual MFA step can be completed" `
     @($catchupTrigger) `
-    "$ProjectDir\YieldCurves\scripts\run-market-quotes-catchup.cmd" `
-    -LogonType Interactive
+    "$ProjectDir\YieldCurves\scripts\run-market-quotes-catchup.cmd"
 
 # LocalBackup  -  daily 12:30pm PT
 # Copies the files .gitignore lists under "Local-only" into the private sibling repository
 # Treasuries-local and pushes when any changed (scripts/syncLocalBackup.js). .env is never
 # copied. Those files change rarely (when the quote source's page changes), so a daily run is
-# enough; StartWhenAvailable runs a missed one at the next logon. Interactive, so it needs no
-# elevation and runs while the user is logged on.
+# enough.
 Register-DataTask "LocalBackup" `
     "Back up the gitignored local files to the private Treasuries-local repository" `
     @(New-ScheduledTaskTrigger -Daily -At "12:30pm") `
-    $NodeExe "scripts/syncLocalBackup.js" `
-    -LogonType Interactive
+    $NodeExe "scripts/syncLocalBackup.js"
 
 # VendorUpdateCheck  -  Mondays 11:00am PT
 # Compares the libraries in shared/vendor with the latest versions npm publishes and with its
 # security advisories (scripts/checkVendorUpdates.js). Writes logs/vendor-update-report.txt
 # only when a library is behind or has an advisory; the memory index tells each session to
-# apply it. Interactive, so it needs no elevation.
+# apply it.
 Register-DataTask "VendorUpdateCheck" `
     "Check the vendored libraries for newer versions and security advisories" `
     @(New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday -At "11:00am") `
-    $NodeExe "scripts/checkVendorUpdates.js" `
-    -LogonType Interactive
+    $NodeExe "scripts/checkVendorUpdates.js"
 
 # Yield Curves fit (S13/S14/S15) is NOT independently scheduled — it has no standalone
 # trigger. It runs chained from inside run-market-quotes.cmd (called by MarketQuotes, above)
@@ -245,15 +242,11 @@ Register-DataTask "VendorUpdateCheck" `
 # CPI tasks  -  triggers set weekly by CpiReleaseSchedule, not by this script
 # ---------------------------------------------------------------------------
 # FetchCpi and RefCpiCheck run only on Release Dates of CPI release schedule (S19), one trigger per
-# date (RefCpiCheck on the day after). They are Interactive tasks created by the user's own non-elevated token, because only such
-# a token can change them: a task created by an elevated process (every S4U task, and every task
-# this script registers) is refused ("Access is denied") to a non-elevated one. So this script
-# neither registers nor changes them. CpiReleaseSchedule does, every Sunday, through
-# scripts/syncCpiTasks.ps1, and it is itself Interactive so that it runs with that same token.
+# date (RefCpiCheck on the day after). This script neither registers nor changes them:
+# CpiReleaseSchedule does, every Sunday, through scripts/syncCpiTasks.ps1.
 # BLS does not release the CPI on a Sunday, so the refresh never falls on a Release Date.
-# Interactive tasks run only while the user is logged on; StartWhenAvailable runs a missed one at
-# the next logon, and run-fetch-cpi.cmd and checkDailyRefCpi.js end at once unless that day is still
-# a Release Date (the day after one, for the check).
+# run-fetch-cpi.cmd and checkDailyRefCpi.js end at once unless that day is still a Release Date
+# (the day after one, for the check), so a missed run that starts late does nothing.
 
 # CpiReleaseSchedule  -  Sundays 6:20am PT
 # The page lists about thirteen months ahead, so a weekly run adds each new month within a week of
@@ -261,20 +254,8 @@ Register-DataTask "VendorUpdateCheck" `
 Register-CmdTask "CpiReleaseSchedule" `
     "Fetch the BLS CPI release schedule, replace bls/CpiReleaseSchedule.csv in R2, set the FetchCpi and RefCpiCheck triggers to its Release Dates" `
     @(New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At "6:20am") `
-    "$ProjectDir\scripts\run-cpi-release-schedule.cmd" `
-    -LogonType Interactive
+    "$ProjectDir\scripts\run-cpi-release-schedule.cmd"
 
-# FetchCpi and RefCpiCheck created as S4U by an earlier version of this script cannot be changed
-# without elevation, so they are removed here and recreated, Interactive, by the first run below.
-foreach ($name in 'FetchCpi', 'RefCpiCheck') {
-    $t = Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue
-    if ($t -and "$($t.Principal.LogonType)" -ne 'Interactive') {
-        Unregister-ScheduledTask -TaskName $name -Confirm:$false
-        Write-Host "  [REMOVED] $name (S4U)"
-    }
-}
-# This script is elevated, so a task started from it is not: Task Scheduler runs an Interactive
-# task as the user, with the user's non-elevated token.
 Start-ScheduledTask -TaskName "CpiReleaseSchedule"
 Write-Host "  [STARTED] CpiReleaseSchedule, which registers FetchCpi and RefCpiCheck. See logs/cpi-release-schedule.log."
 

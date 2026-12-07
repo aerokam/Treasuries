@@ -11,8 +11,6 @@ function Register-DataTask {
         [string]   $Cwd = $ProjectDir,
         [Nullable[TimeSpan]] $RestartInterval,
         [int]      $RestartCount = 0,
-        [ValidateSet('S4U', 'Interactive')]
-        [string]   $LogonType = 'S4U',
         [TimeSpan] $ExecutionTimeLimit = (New-TimeSpan -Minutes 30)
     )
     if (Get-ScheduledTask -TaskName $Name -ErrorAction SilentlyContinue) {
@@ -37,12 +35,9 @@ function Register-DataTask {
         $settingsArgs.RestartCount    = $RestartCount
     }
     $settings  = New-ScheduledTaskSettingsSet @settingsArgs
-    # S4U (not Interactive): runs whether the user is logged on or not, without storing a
-    # password. Registering with S4U requires the elevated re-run above (Interactive alone
-    # doesn't). Interactive attaches to the user's real desktop session instead, so any
-    # window the task opens (e.g. Chrome) is visible — used for tasks that may need a
-    # manual step, at the cost of not running while logged off.
-    $principal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType $LogonType -RunLevel Limited
+    # Interactive: runs while the user is logged on, and needs no elevation to register, change or
+    # delete. A task an elevated process creates is refused ("Access is denied") to a non-elevated one.
+    $principal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel Limited
     $task      = New-ScheduledTask -Action $action -Trigger $Triggers -Settings $settings -Principal $principal -Description $Description
     Register-ScheduledTask -TaskName $Name -InputObject $task | Out-Null
     Write-Host "  [OK] $Name"
@@ -58,11 +53,9 @@ function Register-CmdTask {
     param(
         [string]   $Name, [string]$Description, [object[]]$Triggers, [string]$CmdFile,
         [Nullable[TimeSpan]] $RestartInterval,
-        [int]      $RestartCount = 0,
-        [ValidateSet('S4U', 'Interactive')]
-        [string]   $LogonType = 'S4U'
+        [int]      $RestartCount = 0
     )
     Register-DataTask -Name $Name -Description $Description -Triggers $Triggers `
         -Execute "cmd.exe" -Argument "/c `"$CmdFile`"" `
-        -RestartInterval $RestartInterval -RestartCount $RestartCount -LogonType $LogonType
+        -RestartInterval $RestartInterval -RestartCount $RestartCount
 }
