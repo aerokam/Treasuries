@@ -59,6 +59,49 @@ export function easternNow(d = new Date()) {
   return { date: `${p.year}-${p.month}-${p.day}`, minutes: Number(p.hour) * 60 + Number(p.minute) };
 }
 
+// ── What a run waits for ──────────────────────────────────────────────────────
+// A term in weeks is the same term as seven times as many days (17-Week, 119-Day): S5 states a newly announced
+// Bill in days and later in weeks.
+export const termInDays = term => String(term).replace(/^(\d+)-Week$/, (_, w) => `${w * 7}-Day`);
+
+const ANNOUNCEMENT_MINUTES = 11 * 60; // 11:00 AM ET
+const WAIT_MINUTES = 60;
+const isDue = (due, minutes) => minutes >= due && minutes < due + WAIT_MINUTES;
+
+// The auctions of Tentative auction schedule (S9), from its XML.
+export function scheduledAuctions(xml) {
+  return [...xml.matchAll(/<AuctionCalendarDate>([\s\S]*?)<\/AuctionCalendarDate>/g)].map(([, block]) =>
+    Object.fromEntries([...block.matchAll(/<(\w+)>([^<]*)<\/\1>/g)].map(([, tag, value]) => [tag, value.trim()])));
+}
+
+const auctionKey = (date, type, tips, frn, term) => [date, type.toUpperCase(), tips, frn, termInDays(term)].join('|');
+const keyOfScheduled = a => auctionKey(a.AuctionDate, a.SecurityType, a.TIPS === 'Y', a.FloatingRate === 'Y', a.SecurityTermWeekYear);
+// A reopened Note or Bond states its remaining term in security_term; the schedule states the original term.
+const keyOfRow = r => auctionKey(r.comp_auction_close_date, r.security_type, r.inflation_protected === 'Yes', r.floating_rate === 'Yes',
+  r.security_type !== 'Bill' && !isNull(r.original_security_term) ? r.original_security_term : r.security_term);
+
+// The scheduled auctions announced today that S5 does not hold, while the run still waits for them.
+export function missingAnnouncements(rows, scheduled, now) {
+  if (!isDue(ANNOUNCEMENT_MINUTES, now.minutes)) return [];
+  const held = new Set(rows.map(keyOfRow));
+  return scheduled.filter(a => a.AnnouncementDate === now.date && !held.has(keyOfScheduled(a)));
+}
+
+// `11:30 AM` or `01:00 PM ET` -> minutes after midnight, or null.
+const closeMinutes = time => {
+  const m = /^(\d\d?):(\d\d) ([AP])M/.exec(time || '');
+  return m ? (Number(m[1]) % 12 + (m[3] === 'P' ? 12 : 0)) * 60 + Number(m[2]) : null;
+};
+
+// The auctions of today past their competitive close with no result in S5, while the run still waits for them.
+export function missingResults(rows, now) {
+  return rows.filter(r => {
+    const close = closeMinutes(r.comp_auction_close_time);
+    return r.comp_auction_close_date === now.date && close !== null && isDue(close, now.minutes)
+      && [r.high_rate, r.high_yield, r.high_discnt_margin].every(isNull);
+  });
+}
+
 const rowKey = r => `${r.cusip}|${r.comp_auction_close_date}`;
 
 const byAuctionDateThenTerm = (a, b) => {

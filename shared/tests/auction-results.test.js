@@ -9,7 +9,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { TD_TO_S5, S5_COLUMNS, convertOldRow, mergeAuctionRows, fillFromTreasuryDirect, isNull, easternNow } from '../src/auction-results.js';
+import { TD_TO_S5, S5_COLUMNS, convertOldRow, mergeAuctionRows, fillFromTreasuryDirect, isNull, easternNow,
+  termInDays, scheduledAuctions, missingAnnouncements, missingResults } from '../src/auction-results.js';
 
 const fixture = JSON.parse(readFileSync(new URL('./auction-results.fixture.json', import.meta.url), 'utf8'));
 const byKey = key => fixture.auctions.find(a => a.key === key);
@@ -118,4 +119,32 @@ test('easternNow gives New York time across daylight saving', () => {
   assert.deepEqual(easternNow(new Date('2026-10-22T15:35:00Z')), { date: '2026-10-22', minutes: 11 * 60 + 35 });
   assert.deepEqual(easternNow(new Date('2027-01-15T16:35:00Z')), { date: '2027-01-15', minutes: 11 * 60 + 35 });
   assert.deepEqual(easternNow(new Date('2026-10-22T03:00:00Z')), { date: '2026-10-21', minutes: 23 * 60 });
+});
+
+const SCHEDULE = `<AuctionCalendar><AuctionCalendarDate><SecurityTermWeekYear>17-Week</SecurityTermWeekYear><SecurityType>BILL</SecurityType><TIPS>N</TIPS><FloatingRate>N</FloatingRate><AnnouncementDate>2026-12-08</AnnouncementDate><AuctionDate>2026-12-09</AuctionDate></AuctionCalendarDate>
+<AuctionCalendarDate><SecurityTermWeekYear>10-Year</SecurityTermWeekYear><SecurityType>NOTE</SecurityType><TIPS>Y</TIPS><FloatingRate>N</FloatingRate><AnnouncementDate>2026-12-08</AnnouncementDate><AuctionDate>2026-12-17</AuctionDate></AuctionCalendarDate></AuctionCalendar>`;
+const bill = { comp_auction_close_date: '2026-12-09', security_type: 'Bill', security_term: '119-Day', original_security_term: 'null', comp_auction_close_time: '11:30 AM ET', high_rate: 'null', high_yield: 'null', high_discnt_margin: 'null' };
+const tips = { comp_auction_close_date: '2026-12-17', security_type: 'Note', security_term: '9-Year 10-Month', original_security_term: '10-Year', inflation_protected: 'Yes' };
+const at = (date, hour, minute = 0) => ({ date, minutes: hour * 60 + minute });
+
+test('a term in weeks is compared as days', () => {
+  assert.equal(termInDays('17-Week'), '119-Day');
+  assert.equal(termInDays('10-Year'), '10-Year');
+});
+
+test('a scheduled announcement is waited for from 11:00 AM for 1 hour, until S5 holds the auction', () => {
+  const scheduled = scheduledAuctions(SCHEDULE);
+  assert.equal(missingAnnouncements([], scheduled, at('2026-12-08', 11, 5)).length, 2);
+  assert.equal(missingAnnouncements([bill, tips], scheduled, at('2026-12-08', 11, 5)).length, 0);
+  assert.equal(missingAnnouncements([bill], scheduled, at('2026-12-08', 11, 5))[0].SecurityTermWeekYear, '10-Year');
+  assert.equal(missingAnnouncements([], scheduled, at('2026-12-08', 10, 59)).length, 0);
+  assert.equal(missingAnnouncements([], scheduled, at('2026-12-08', 12)).length, 0);
+});
+
+test('a result is waited for from the competitive close for 1 hour, until the row states it', () => {
+  assert.equal(missingResults([bill], at('2026-12-09', 11, 35)).length, 1);
+  assert.equal(missingResults([bill], at('2026-12-09', 11, 29)).length, 0);
+  assert.equal(missingResults([bill], at('2026-12-09', 12, 30)).length, 0);
+  assert.equal(missingResults([{ ...bill, high_rate: '4.100' }], at('2026-12-09', 11, 35)).length, 0);
+  assert.equal(missingResults([{ ...bill, comp_auction_close_time: '01:00 PM' }], at('2026-12-09', 13, 5)).length, 1);
 });

@@ -3,7 +3,8 @@ import { existsSync, readFileSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { parseCsv } from '../shared/src/csv.js';
-import { mergeAuctionRows, fillFromTreasuryDirect, rowFromNewTable, S5_COLUMNS } from '../shared/src/auction-results.js';
+import { mergeAuctionRows, fillFromTreasuryDirect, rowFromNewTable, S5_COLUMNS,
+  easternNow, scheduledAuctions, missingAnnouncements, missingResults } from '../shared/src/auction-results.js';
 const _envPath = resolve(dirname(fileURLToPath(import.meta.url)), '../.env');
 if (existsSync(_envPath)) {
   readFileSync(_envPath, 'utf8').split('\n').forEach(line => {
@@ -19,14 +20,16 @@ if (existsSync(_envPath)) {
 // Auctions.csv must exist and hold the columns of treasury_securities_auctions_v2; a run that finds anything else
 // ends with an error and writes nothing. Rules: knowledge/1.4_Fetch_Auction_Results.md.
 //
-// Scheduled at 11:35 AM ET and 1:05 PM ET on weekdays (after comp close at 11:30 AM and 1:00 PM ET),
-// each repeated every 10 minutes for 25 minutes.
+// Scheduled at 11:05 AM, 11:35 AM and 1:05 PM ET on weekdays; a run fetches again every 5 minutes while an
+// announcement or a result that is due is missing.
 
 const FISCALDATA_URL = 'https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/treasury_securities_auctions_v2';
 const R2_KEY = 'Treasuries/Auctions.csv';
 const R2_BASE_URL = 'https://pub-ba11062b177640459f72e0a88d0261ae.r2.dev';
 const TREASURYDIRECT_URL = 'https://www.treasurydirect.gov/TA_WS/securities/auctioned';
 const WINDOW_DAYS = 30;
+const SCHEDULE_KEY = 'Treasuries/Tentative-Auction-Schedule.xml';
+const RETRY_MS = 5 * 60 * 1000;
 
 // ── R2 upload ─────────────────────────────────────────────────────────────────
 async function uploadToR2(key, body) {
@@ -83,8 +86,8 @@ async function fetchTreasuryDirect(days) {
   return r.json();
 }
 
-// ── Main ──────────────────────────────────────────────────────────────────────
-async function main() {
+// ── One fetch ──────────────────────────────────────────────────────────────────────
+async function fetchAndWrite() {
   console.error('Reading Auctions.csv from R2...');
   const existingRes = await fetch(`${R2_BASE_URL}/${R2_KEY}`);
   if (!existingRes.ok) throw new Error(`Auctions.csv not found in R2 (HTTP ${existingRes.status}); restore it from a copy, nothing is seeded`);
@@ -122,9 +125,37 @@ async function main() {
   const csvBody = toCSV(headers, fill.rows);
   if (csvBody === existingText.replace(/\r\n/g, '\n')) {
     console.error('Auctions.csv unchanged: not uploaded');
-    return;
+    return fill.rows;
   }
   await uploadToR2(R2_KEY, csvBody);
+  return fill.rows;
+}
+
+// ── Main ──────────────────────────────────────────────────────────────────────
+async function fetchSchedule() {
+  try {
+    const r = await fetch(`${R2_BASE_URL}/${SCHEDULE_KEY}`);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return scheduledAuctions(await r.text());
+  } catch (err) {
+    console.error(`Tentative auction schedule unavailable, not waiting for announcements: ${err.message}`);
+    return [];
+  }
+}
+
+async function main() {
+  const scheduled = await fetchSchedule();
+  for (;;) {
+    const rows = await fetchAndWrite();
+    const now = easternNow();
+    const missing = [
+      ...missingAnnouncements(rows, scheduled, now).map(a => `announcement of ${a.SecurityTermWeekYear} ${a.SecurityType}, auction ${a.AuctionDate}`),
+      ...missingResults(rows, now).map(r => `result of ${r.security_term} ${r.security_type} ${r.cusip}`),
+    ];
+    if (missing.length === 0) return;
+    console.error(`${new Date().toLocaleTimeString()} waiting 5 minutes for: ${missing.join('; ')}`);
+    await new Promise(done => setTimeout(done, RETRY_MS));
+  }
 }
 
 main().catch(err => { console.error(err); process.exit(1); });
