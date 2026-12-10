@@ -103,9 +103,13 @@ Register-CmdTask "YieldsFromFedInvestPrices" `
 # 5 min after the 11:00am announcements and after the 11:30am and 1:00pm competitive closes. The job itself
 # fetches again every 5 min while a due announcement or result is missing, for up to 1 hour after it is due,
 # so the execution time limit is longer than the waiting. Log: logs\auctions.log.
+# It also runs 2 min after logon, to fetch what a start missed while nobody was logged on would have.
+$auctionLogon = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
+$auctionLogon.Delay = 'PT2M'
+$auctionTriggers = @($auctionLogon) + @(foreach ($at in "8:05am", "8:35am", "10:05am") { New-ScheduledTaskTrigger -Weekly -DaysOfWeek $Weekdays -At $at })
 Register-DataTask -Name "TreasuryAuctions" `
     -Description "Fetch Treasury auction announcements and results from FiscalData and TreasuryDirect, upload Auctions.csv" `
-    -Triggers @(foreach ($at in "8:05am", "8:35am", "10:05am") { New-ScheduledTaskTrigger -Weekly -DaysOfWeek $Weekdays -At $at }) `
+    -Triggers $auctionTriggers `
     -Execute "cmd.exe" -Argument "/c `"$ProjectDir\scripts\run-auctions.cmd`"" `
     -ExecutionTimeLimit (New-TimeSpan -Hours 3)
 
