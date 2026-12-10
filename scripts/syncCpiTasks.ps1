@@ -14,7 +14,8 @@
     Ref CPI (1.13), and the day after it a RefCpiCheck trigger at 6:30am PT (9:30am ET), which checks it
     against TreasuryDirect (1.17), each unless that time has already passed. Nothing is changed when S19
     cannot be read or lists no Release Date with a task time still ahead.
-    A task is changed only when its triggers differ from the dates.
+    FetchCpi also has a trigger 2 minutes after logon, because a run does not start while no user is
+    logged on. A task is changed only when its triggers differ from these.
 .PARAMETER ProjectDir
     Treasuries project root. Defaults to the parent of this script's directory.
 #>
@@ -53,20 +54,30 @@ if (-not ($dates | Where-Object { $_.Date.AddHours(6).AddMinutes(30) -gt $now })
 # One task: set its triggers in place when it exists and they differ, register it when it does not.
 function Sync-CpiTask {
     param([string]$Name, [int]$Hour, [int]$Minute, [string]$Description, [string]$CmdFile,
-          [Nullable[TimeSpan]]$RestartInterval, [int]$RestartCount = 0, [int]$DayOffset = 0)
+          [Nullable[TimeSpan]]$RestartInterval, [int]$RestartCount = 0, [int]$DayOffset = 0, [switch]$AtLogon)
     # A Release Date whose time for this task has already passed gets no trigger: a one-time trigger
     # in the past would run at once under StartWhenAvailable.
     $times    = @($dates | ForEach-Object { $_.Date.AddDays($DayOffset).AddHours($Hour).AddMinutes($Minute) } | Where-Object { $_ -gt $now } | Sort-Object)
     $want     = @($times | ForEach-Object { $_.ToString('yyyy-MM-ddTHH:mm:ss') })
-    $triggers = $times | ForEach-Object { New-ScheduledTaskTrigger -Once -At $_ }
+    $triggers = @($times | ForEach-Object { New-ScheduledTaskTrigger -Once -At $_ })
+    if ($AtLogon) {
+        # No run starts while no user is logged on. The .cmd skips a day that is not a Release Date.
+        $logon = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
+        $logon.Delay = 'PT2M'
+        $triggers = @($logon) + $triggers
+        $want = @('logon') + $want
+    }
     $task = Get-ScheduledTask -TaskName $Name -ErrorAction SilentlyContinue
     if (-not $task) {
         Register-CmdTask $Name $Description $triggers $CmdFile -RestartInterval $RestartInterval -RestartCount $RestartCount
         Write-Host "  [REGISTERED] $Name, $($want.Count) triggers"
         return
     }
-    $have = @($task.Triggers | ForEach-Object { ([datetime]$_.StartBoundary).ToString('yyyy-MM-ddTHH:mm:ss') } | Sort-Object)
-    if (($have -join ',') -eq ($want -join ',')) {
+    $have = @($task.Triggers | ForEach-Object {
+        if ($_.CimClass.CimClassName -eq 'MSFT_TaskLogonTrigger') { 'logon' }
+        else { ([datetime]$_.StartBoundary).ToString('yyyy-MM-ddTHH:mm:ss') }
+    } | Sort-Object)
+    if (($have -join ',') -eq (($want | Sort-Object) -join ',')) {
         Write-Host "  [UNCHANGED] $Name, $($want.Count) triggers"
         return
     }
@@ -77,7 +88,7 @@ function Sync-CpiTask {
 Sync-CpiTask "FetchCpi" 5 35 `
     "Fetch full CPI-U history from BLS on release dates, upload bls/CPI.csv, calculate the daily Ref CPI, refresh the yield curve data sets; retries if BLS has not yet published the month" `
     "$ProjectDir\scripts\run-fetch-cpi.cmd" `
-    -RestartInterval (New-TimeSpan -Minutes 30) -RestartCount 12
+    -RestartInterval (New-TimeSpan -Minutes 30) -RestartCount 12 -AtLogon
 
 # The task of this name before 2026-11-12 is FetchCpi now.
 if (Get-ScheduledTask -TaskName "CpiHistory" -ErrorAction SilentlyContinue) {
