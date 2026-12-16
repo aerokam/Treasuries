@@ -15,7 +15,8 @@ function fmtDate(isoStr) {
   return parts.length === 3 ? parts[1] + '/' + parts[2] + '/' + parts[0] : isoStr;
 }
 const pct3 = v => v != null ? (v * 100).toFixed(3) + '%' : '—';
-const fix = dp => v => v != null ? v.toFixed(dp) : '—';
+// A number of 1,000 or more has comma separators (6.3 §Columns).
+const fix = dp => v => v != null ? v.toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp }) : '—';
 
 // 6.3 §Columns. `group: 'cpn'` marks the three columns shown only while some TIPS has a coupon payment, and
 // `needsPrice` the columns shown only at the Settlement Date of the quotes.

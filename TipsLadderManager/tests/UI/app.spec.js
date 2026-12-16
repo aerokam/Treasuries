@@ -3236,12 +3236,12 @@ test('TIPS Reference popup: shows the shared table, Index Ratio to five decimals
   expect(priced, 'a TIPS with a price and accrued interest').toBeGreaterThanOrEqual(0);
   const qtyInput = page.locator('#tipsref-host tbody tr').nth(priced).locator('input.trt-qty');
   await expect(qtyInput).toHaveValue('1');
-  const accrued1 = Number(rows[priced][col('Adj Accrued')]);
+  const accrued1 = Number(rows[priced][col('Adj Accrued')].replace(/,/g, ''));
   await qtyInput.fill('10');
   const after = (await readRows())[priced];
-  expect(Math.abs(Number(after[col('Adj Accrued')]) - 10 * accrued1)).toBeLessThanOrEqual(0.06);
-  const expectedCost = 10 * 1000 * Number(after[col('Adj Price')]) / 100 + Number(after[col('Adj Accrued')]);
-  expect(Math.abs(Number(after[col('Cost')]) - expectedCost)).toBeLessThanOrEqual(0.12);
+  expect(Math.abs(Number(after[col('Adj Accrued')].replace(/,/g, '')) - 10 * accrued1)).toBeLessThanOrEqual(0.06);
+  const expectedCost = 10 * 1000 * Number(after[col('Adj Price')].replace(/,/g, '')) / 100 + Number(after[col('Adj Accrued')].replace(/,/g, ''));
+  expect(Math.abs(Number(after[col('Cost')].replace(/,/g, '')) - expectedCost)).toBeLessThanOrEqual(0.12);
   await qtyInput.fill('1');
 
   // Another Settlement Date recalculates the figures that need no price and drops the ones that do.
