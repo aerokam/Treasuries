@@ -9,10 +9,9 @@ import { initDatePicker } from './date-picker.js';
 import { createDateRangeFilter } from './date-range-filter.js';
 import { todayEt } from './settlement.js';
 
+// A date is shown as yyyy-mm-dd, so that a filter box matches it by year, month or day (6.3 §Columns).
 function fmtDate(isoStr) {
-  if (!isoStr) return '';
-  const parts = isoStr.split('-');
-  return parts.length === 3 ? parts[1] + '/' + parts[2] + '/' + parts[0] : isoStr;
+  return isoStr || '';
 }
 const pct3 = v => v != null ? (v * 100).toFixed(3) + '%' : '—';
 // A number of 1,000 or more has comma separators (6.3 §Columns).
