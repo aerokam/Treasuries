@@ -3212,7 +3212,7 @@ test('TIPS Reference popup: shows the shared table, Index Ratio to five decimals
   await expect(page.locator('#tipsref-host .trt-count-text')).toHaveText(/^[0-9]+ of [0-9]+ TIPS$/);
   const headers = await page.locator('#tipsref-host .trt-head th').allTextContents();
   const col = name => headers.findIndex(h => h.trim() === name);
-  for (const name of ['CUSIP', 'Maturity', 'Coupon', 'Dated Date', 'Dated Date Ref CPI', 'Price', 'Index Ratio', 'Adj Price', 'Yield', 'SA Yield', 'Term', 'Mac Duration', 'Mod Duration', 'Adj Accrued/$1K']) {
+  for (const name of ['CUSIP', 'Maturity', 'Coupon', 'Dated Date', 'Dated Date Ref CPI', 'Price', 'Index Ratio', 'Adj Price', 'Yield', 'SA Yield', 'Term', 'Mac Duration', 'Mod Duration', 'Adj Accrued']) {
     expect(col(name), name + ' column').toBeGreaterThanOrEqual(0);
   }
   const labels = await page.locator('#tipsref-meta .trt-meta-label').allTextContents();
@@ -3231,7 +3231,21 @@ test('TIPS Reference popup: shows the shared table, Index Ratio to five decimals
   }
   expect(checked, 'some TIPS has a Price').toBeGreaterThan(0);
 
+  // Qty defaults to 1 and scales Adj Accrued and Cost: Cost = Qty x 1,000 x Adj Price / 100 + Adj Accrued.
+  const priced = rows.findIndex(c => c[col('Adj Price')] !== '—' && c[col('Adj Accrued')] !== '—');
+  expect(priced, 'a TIPS with a price and accrued interest').toBeGreaterThanOrEqual(0);
+  const qtyInput = page.locator('#tipsref-host tbody tr').nth(priced).locator('input.trt-qty');
+  await expect(qtyInput).toHaveValue('1');
+  const accrued1 = Number(rows[priced][col('Adj Accrued')]);
+  await qtyInput.fill('10');
+  const after = (await readRows())[priced];
+  expect(Math.abs(Number(after[col('Adj Accrued')]) - 10 * accrued1)).toBeLessThanOrEqual(0.06);
+  const expectedCost = 10 * 1000 * Number(after[col('Adj Price')]) / 100 + Number(after[col('Adj Accrued')]);
+  expect(Math.abs(Number(after[col('Cost')]) - expectedCost)).toBeLessThanOrEqual(0.12);
+  await qtyInput.fill('1');
+
   // Another Settlement Date recalculates the figures that need no price and drops the ones that do.
+
   const picker = page.locator('#tipsref-meta .trt-picker');
   const settlement = await picker.inputValue();
   const earlier = new Date(settlement + 'T12:00:00Z'); earlier.setUTCDate(earlier.getUTCDate() - 20);
@@ -3241,7 +3255,7 @@ test('TIPS Reference popup: shows the shared table, Index Ratio to five decimals
   await expect(refCpi).not.toHaveText(refCpiBefore);
   const afterHeaders = (await page.locator('#tipsref-host .trt-head th').allTextContents()).map(h => h.trim());
   for (const name of ['Price', 'Adj Price', 'Yield', 'SA Yield', 'Mac Duration', 'Mod Duration']) expect(afterHeaders, name + ' column').not.toContain(name);
-  for (const name of ['Index Ratio', 'Term', 'Adj Accrued/$1K']) expect(afterHeaders, name + ' column').toContain(name);
+  for (const name of ['Index Ratio', 'Term', 'Adj Accrued']) expect(afterHeaders, name + ' column').toContain(name);
   await expect(page.locator('#tipsref-meta .trt-price-date')).toBeHidden();
   await picker.fill(settlement);
   await expect(page.locator('#tipsref-host .trt-head th:text-is("Price")')).toHaveCount(1);

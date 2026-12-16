@@ -51,6 +51,9 @@
 .trt-table tbody td.trt-cpn-clickable { cursor: pointer; color: #1a56db; }
 .trt-table tbody td.trt-cpn-clickable:hover { background: #eff6ff; text-decoration: underline; }
 
+/* The Qty cell is an input */
+.trt-qty { width: 56px; padding: 1px 4px; font-size: 11px; text-align: right; border: 1px solid var(--border-light, #cbd5e1); border-radius: 3px; font-variant-numeric: tabular-nums; }
+
 /* ── Date range popover (a child of the body, so a transformed modal does not move it) ── */
 .trt-range-popover { position: fixed; z-index: 400; background: #fff; border: 1px solid var(--border-light, #cbd5e1); border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.18); padding: 10px; display: none; flex-direction: column; gap: 6px; font-size: 11px; min-width: 170px; }
 .trt-range-title { font-weight: 700; color: var(--portal-text-main, #1e293b); margin-bottom: 2px; }

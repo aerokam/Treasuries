@@ -17,30 +17,33 @@ function fmtDate(isoStr) {
 const pct3 = v => v != null ? (v * 100).toFixed(3) + '%' : '—';
 const fix = dp => v => v != null ? v.toFixed(dp) : '—';
 
-// 6.3 §Columns. `group: 'cpn'` marks the three columns shown only while some TIPS has a known Adj Cpn/$1K, and
+// 6.3 §Columns. `group: 'cpn'` marks the three columns shown only while some TIPS has a coupon payment, and
 // `needsPrice` the columns shown only at the Settlement Date of the quotes.
 const COLS = [
   { key: 'cusip', label: 'CUSIP', align: 'left', sortType: 'str', fmt: v => v != null ? String(v) : '' },
   { key: 'maturity', label: 'Maturity', align: 'left', sortType: 'str', isDate: true, fmt: v => fmtDate(v) },
+  { key: 'term', label: 'Term', align: 'right', sortType: 'num', fmt: v => v != null ? v.toFixed(2) + 'y' : '—' },
+  { key: 'yield', needsPrice: true, label: 'Yield', align: 'right', sortType: 'num', fmt: pct3 },
+  { key: 'saYield', needsPrice: true, label: 'SA Yield', align: 'right', sortType: 'num', group: 'saYield', fmt: pct3 },
   { key: 'coupon', label: 'Coupon', align: 'right', sortType: 'num', fmt: pct3 },
-  { key: 'datedDate', label: 'Dated Date', align: 'left', sortType: 'str', isDate: true, fmt: v => fmtDate(v) },
-  { key: 'datedDateRefCpi', label: 'Dated Date Ref CPI', align: 'right', sortType: 'num', wrapHeader: true, fmt: fix(5) },
   { key: 'price', needsPrice: true, label: 'Price', align: 'right', sortType: 'num', fmt: fix(3) },
   { key: 'indexRatio', label: 'Index Ratio', align: 'right', sortType: 'num', fmt: fix(5) },
   { key: 'adjPrice', needsPrice: true, label: 'Adj Price', align: 'right', sortType: 'num', fmt: fix(3) },
-  { key: 'yield', needsPrice: true, label: 'Yield', align: 'right', sortType: 'num', fmt: pct3 },
-  { key: 'saYield', needsPrice: true, label: 'SA Yield', align: 'right', sortType: 'num', group: 'saYield', fmt: pct3 },
-  { key: 'term', label: 'Term', align: 'right', sortType: 'num', fmt: v => v != null ? v.toFixed(2) + 'y' : '—' },
+  { key: 'qty', label: 'Qty', align: 'right', sortType: 'num', isQty: true, fmt: v => v != null ? String(v) : '',
+    title: 'Number of $1,000 par; edit to change Adj Accrued, Cost and Adj Cpn' },
+  { key: 'accruedQty', label: 'Adj Accrued', align: 'right', sortType: 'num', fmt: fix(2),
+    title: 'Accrued Interest (Adjusted) for the Qty at the Settlement Date' },
+  { key: 'cost', needsPrice: true, label: 'Cost', align: 'right', sortType: 'num', fmt: fix(2),
+    title: 'Qty × 1,000 × Adj Price / 100 + Adj Accrued' },
+  { key: 'datedDate', label: 'Dated Date', align: 'left', sortType: 'str', isDate: true, fmt: v => fmtDate(v) },
+  { key: 'datedDateRefCpi', label: 'Dated Date Ref CPI', align: 'right', sortType: 'num', wrapHeader: true, fmt: fix(5) },
   { key: 'macDuration', needsPrice: true, label: 'Mac Duration', align: 'right', sortType: 'num', fmt: fix(2) },
   { key: 'modDuration', needsPrice: true, label: 'Mod Duration', align: 'right', sortType: 'num', fmt: fix(2) },
-  { key: 'accruedInterest', label: 'Adj Accrued/$1K', align: 'right', sortType: 'num', wrapHeader: true,
-    title: 'Accrued Interest (Adjusted) per 1,000 of par at the Settlement Date', fmt: fix(5) },
   { key: 'nextCoupon', label: 'Cpn Date', align: 'left', sortType: 'str', isDate: true, group: 'cpn',
     title: 'Coupon payment date on or after the Settlement Date', fmt: v => v != null ? fmtDate(v) : '—' },
   { key: 'cpnDateIR', label: 'Cpn Date IR', align: 'right', sortType: 'num', wrapHeader: true, group: 'cpn', fmt: fix(5) },
-  { key: 'cpnPayment', label: 'Adj Cpn/$1K', align: 'right', sortType: 'num', wrapHeader: true, group: 'cpn', fmt: fix(4),
-    // The export carries 6 decimal places, so that a holder multiplying it by a quantity rounds once, to the cent, on the total (6.4).
-    exportFmt: v => v != null ? v.toFixed(6) : '—' },
+  { key: 'cpnPaymentQty', label: 'Adj Cpn', align: 'right', sortType: 'num', group: 'cpn', fmt: fix(2),
+    title: 'Coupon payment for the Qty' },
 ];
 
 const POPOVER_ID = 'trt-range-popover';
@@ -74,6 +77,7 @@ export function createTipsReferenceTable(o) {
   let cpnKnown = false;
   let hasQuotes = true;
   let lastRenderedRows = [];
+  const qtyByCusip = new Map();   // the Qty of each TIPS, kept across Settlement Dates
   const cleanups = [];
 
   // ── DOM ──
@@ -141,6 +145,16 @@ export function createTipsReferenceTable(o) {
   const isShown = c => (!c.needsPrice || hasQuotes) && (c.group === 'cpn' ? cpnKnown : c.group === 'saYield' ? o.showSaYield : true);
   const visibleCols = () => COLS.filter(isShown);
   const cellDisplay = (row, col) => col.fmt(row[col.key]);
+
+  // 6.3 §Columns: the figures for the Qty, rounded once to the cent on the total.
+  const cents = v => Math.round(v * 100) / 100;
+  function applyQty(r) {
+    const q = qtyByCusip.has(r.cusip) ? qtyByCusip.get(r.cusip) : 1;
+    r.qty = q;
+    r.accruedQty = q != null && r.accruedInterest != null ? cents(q * r.accruedInterest) : null;
+    r.cost = q != null && r.adjPrice != null && r.accruedQty != null ? cents(q * 1000 * r.adjPrice / 100 + q * r.accruedInterest) : null;
+    r.cpnPaymentQty = q != null && r.cpnPayment != null ? cents(q * r.cpnPayment) : null;
+  }
 
   function getFilteredSorted() {
     let rows = allRows.slice();
@@ -243,8 +257,9 @@ export function createTipsReferenceTable(o) {
       for (const col of cols) {
         const cls = [];
         if (col.align === 'right') cls.push('trt-right');
-        if (col.key === 'cpnPayment' && r.cpnPayment != null) cls.push('trt-cpn-clickable');
-        html += '<td' + (cls.length ? ' class="' + cls.join(' ') + '"' : '') + '>' + cellDisplay(r, col) + '</td>';
+        if (col.key === 'cpnPaymentQty' && r.cpnPayment != null) cls.push('trt-cpn-clickable');
+        const inner = col.isQty ? '<input type="number" min="0" step="1" class="trt-qty" value="' + (r.qty != null ? r.qty : '') + '">' : cellDisplay(r, col);
+        html += '<td' + (cls.length ? ' class="' + cls.join(' ') + '"' : '') + '>' + inner + '</td>';
       }
       html += '</tr>';
     });
@@ -260,6 +275,7 @@ export function createTipsReferenceTable(o) {
       settlementDateStr: dateStr, quoteSettlementDateStr: o.settlementDateStr, todayStr,
     });
     allRows = result.rows;
+    allRows.forEach(applyQty);
     cpnKnown = result.cpnKnown;
     hasQuotes = result.hasQuotes;
     // A sort by a column that is no longer shown falls back to Maturity, ascending.
@@ -299,6 +315,22 @@ export function createTipsReferenceTable(o) {
     if (!isNaN(idx) && lastRenderedRows[idx]) showCpnModal(lastRenderedRows[idx]);
   });
 
+  // An edit of a Qty updates the figures of its row in place; the filters and the sort apply again on leaving the cell.
+  tbody.addEventListener('input', e => {
+    if (!e.target.classList.contains('trt-qty')) return;
+    const tr = e.target.closest('tr');
+    const row = lastRenderedRows[parseInt(tr.getAttribute('data-idx'), 10)];
+    if (!row) return;
+    const v = e.target.value.trim() === '' ? NaN : Number(e.target.value);
+    qtyByCusip.set(row.cusip, Number.isFinite(v) && v >= 0 ? v : null);
+    applyQty(row);
+    const cols = visibleCols();
+    tr.querySelectorAll('td').forEach((td, i) => {
+      if (cols[i] && !cols[i].isQty) td.textContent = cellDisplay(row, cols[i]);
+    });
+  });
+  tbody.addEventListener('change', e => { if (e.target.classList.contains('trt-qty')) renderTable(); });
+
   outstandingBtn.addEventListener('click', () => {
     showOutstanding = !showOutstanding;
     outstandingBtn.textContent = showOutstanding ? 'Show all' : 'Show outstanding';
@@ -310,7 +342,7 @@ export function createTipsReferenceTable(o) {
     const cols = visibleCols();
     const lines = [cols.map(c => c.label).join(',')].concat(getFilteredSorted().map(r =>
       cols.map(col => {
-        const v = col.exportFmt ? col.exportFmt(r[col.key]) : cellDisplay(r, col);
+        const v = cellDisplay(r, col);
         return v.indexOf(',') !== -1 ? '"' + v + '"' : v;
       }).join(',')));
     const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
