@@ -50,7 +50,12 @@ async function main() {
   }
 
   for (const ticker of ALL_TICKERS) {
-    await enrichHoldingsFile(ticker);
+    try {
+      await enrichHoldingsFile(ticker);
+    } catch (err) {
+      console.error(`${ticker} enrichment failed:`, err);
+      failures.push(`${ticker} enrichment`);
+    }
   }
 
   if (failures.length) throw new Error(`Fetch failed for: ${failures.join(", ")} (holdings for other funds still enriched/uploaded)`);

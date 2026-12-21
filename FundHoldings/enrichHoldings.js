@@ -1,11 +1,13 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import { calculateDuration, termYears, calcMktWtdAvg } from "../shared/src/bond-math.js";
+import { calculateDuration, termYears, calcMktWtdAvg, yieldFromPrice } from "../shared/src/bond-math.js";
 import { parseCsv } from "../shared/src/csv.js";
 import { marketTipsRowsFromYieldCurves } from "../shared/src/yield-curve-stores.js";
 import { parseTreasuryQuotes } from "../shared/src/market-quotes.js";
-import { toIsoDate } from "../shared/src/settlement.js";
+import { toIsoDate, parseHolidaySet } from "../shared/src/settlement.js";
+import { parseFedInvestPriceRows, selectPrice } from "../shared/src/fedinvest-prices.js";
+import { fetchPricesForDate, shownDateMatches } from "../scripts/getFedInvestPricesForDate.js";
 import { upload } from "../shared/upload.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -13,6 +15,12 @@ const DATA_DIR = path.join(__dirname, "data");
 
 const YIELD_CURVES_URL = "https://pub-ba11062b177640459f72e0a88d0261ae.r2.dev/Treasuries/YieldCurves.csv";
 const MARKET_QUOTES_URL = "https://pub-ba11062b177640459f72e0a88d0261ae.r2.dev/Treasuries/MarketQuotes.csv";
+
+const HOLIDAYS_URL = "https://pub-ba11062b177640459f72e0a88d0261ae.r2.dev/misc/BondHolidaysSifma.csv";
+
+// Funds whose Term and Duration are measured from the as-of date of the holdings, with FedInvest prices of
+// that date for a holding Market quotes has no row for (1.14 §Money Market Fund).
+const AS_OF_FUNDS = new Set(["VUSXX"]);
 
 function parseDate(isoDate) {
   const [y, m, d] = isoDate.split("-").map(Number);
@@ -41,10 +49,43 @@ async function loadYieldSources(settle) {
   return { tipsByCusip, nominalByCusip };
 }
 
+// FedInvest rows of the as-of date, by CUSIP. A date with no prices (weekend, holiday) takes the latest
+// earlier date that has them.
+async function loadFedInvest(asOf) {
+  const day = new Date(asOf);
+  for (let i = 0; i < 6; i++, day.setDate(day.getDate() - 1)) {
+    const got = await fetchPricesForDate(toIsoDate(day));
+    if (!got) continue;
+    if (!shownDateMatches(got.shown, toIsoDate(day))) throw new Error(`FedInvest returned prices for "${got.shown}", not ${toIsoDate(day)}`);
+    return new Map(parseFedInvestPriceRows(got.text).map(r => [r.cusip, r]));
+  }
+  throw new Error(`No FedInvest prices on or before ${toIsoDate(asOf)}`);
+}
+
+// The next date on which an FRN interest rate changes: the calendar day after the next 13-week bill auction,
+// which is Monday, or the next day that is not a Bond Holiday.
+function nextRateReset(asOf, holidays) {
+  const monday = new Date(asOf);
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+  for (;; monday.setDate(monday.getDate() + 7)) {
+    const reset = new Date(monday);
+    while (holidays.has(toIsoDate(reset))) reset.setDate(reset.getDate() + 1);
+    reset.setDate(reset.getDate() + 1);
+    if (reset > asOf) return reset;
+  }
+}
+
+// Bond-equivalent yield of an FRN: the interest rate (actual/360) restated on 365 days, plus the discount
+// or less the premium spread evenly over the Term, divided by the Price.
+function frnYield(price, rate, settle, maturity) {
+  const unit = price / 100;
+  return (rate * 365 / 360 + (1 - unit) / termYears(settle, maturity)) / unit;
+}
+
 // CUSIP presence among the Market TIPS rows of Yield curves (S13) is the source of truth for "is this a
 // TIPS holding" — more reliable than the holding name text or a per-fund flag,
 // and correctly handles a fund that mixes TIPS and nominal holdings.
-function enrichRow(row, settle, { tipsByCusip, nominalByCusip }) {
+function enrichRow(row, settle, { tipsByCusip, nominalByCusip }, asOfData) {
   const cusip = row.CUSIP;
 
   // MKTLIQ (Vanguard) and SSC GOVERNMENT MM GVMXX (PIMCO and Schwab share the
@@ -90,6 +131,16 @@ function enrichRow(row, settle, { tipsByCusip, nominalByCusip }) {
     enriched["Ask Yield"] = askYield;
   }
 
+  // AS_OF_FUNDS: a holding with no Market quotes row takes its yield from the FedInvest price of the as-of date.
+  const fed = !tips && !nominal && asOfData && maturity && maturity > settle ? asOfData.fedInvest.get(cusip) : null;
+  const price = fed ? selectPrice(fed) : null;
+  const isFrn = fed?.type === "MARKET BASED FRN";
+  if (price) {
+    askYield = isFrn ? frnYield(price, fed.coupon, settle, maturity) : yieldFromPrice(price, fed.coupon, settle, maturity);
+    if (askYield != null) enriched["Ask Yield"] = askYield;
+    if (!isFrn) coupon = fed.coupon;
+  }
+
   // Coupon (display, percent-scale, matching the raw fetchers' convention)
   // always comes from the matched S13/S7 row, overwriting whatever the
   // fund's own raw export reported: some providers round it in their export
@@ -98,7 +149,9 @@ function enrichRow(row, settle, { tipsByCusip, nominalByCusip }) {
   // display value uniformly.
   if (coupon != null) enriched.Coupon = coupon * 100;
 
-  if (maturity && maturity > settle && askYield != null && coupon != null && !Number.isNaN(askYield)) {
+  if (isFrn) {
+    enriched.Duration = termYears(settle, nextRateReset(settle, asOfData.holidays));
+  } else if (maturity && maturity > settle && askYield != null && coupon != null && !Number.isNaN(askYield)) {
     const duration = calculateDuration(settle, maturity, coupon, askYield);
     if (duration != null) enriched.Duration = duration;
   } else if (maturity && maturity > settle && !isCashSweep && !tips && !nominal && /\bbill\b/i.test(row["Holding Name"])) {
@@ -179,11 +232,20 @@ function buildFundCsv(ticker, enriched, meta) {
 export async function enrichHoldingsFile(ticker) {
   const filename = path.join(DATA_DIR, `${ticker}-Raw.csv`);
   const rows = parseCsv(fs.readFileSync(filename, "utf8"));
-  const settle = new Date();
-  settle.setHours(0, 0, 0, 0);
-  const sources = await loadYieldSources(settle);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const sources = await loadYieldSources(today);
 
-  const enriched = rows.map(r => enrichRow(r, settle, sources));
+  // Term and Duration are measured from the run date, or from the as-of date for AS_OF_FUNDS.
+  let settle = today;
+  let asOfData = null;
+  if (AS_OF_FUNDS.has(ticker)) {
+    settle = parseDate(isoDate(rows[0]["As of"]));
+    const [fedInvest, holidayText] = await Promise.all([loadFedInvest(settle), fetchText(HOLIDAYS_URL)]);
+    asOfData = { fedInvest, holidays: parseHolidaySet(parseCsv(holidayText, false)) };
+  }
+
+  const enriched = rows.map(r => enrichRow(r, settle, sources, asOfData));
   const meta = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "FundMeta.json"), "utf8"))[ticker] ?? {};
 
   const outFilename = path.join(DATA_DIR, `${ticker}.csv`);
