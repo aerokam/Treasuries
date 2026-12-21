@@ -150,7 +150,8 @@ function enrichRow(row, settle, { tipsByCusip, nominalByCusip }, asOfData) {
   if (coupon != null) enriched.Coupon = coupon * 100;
 
   if (isFrn) {
-    enriched.Duration = termYears(settle, nextRateReset(settle, asOfData.holidays));
+    // An FRN Term and Duration both end at the next rate reset. The Maturity Date column is unchanged.
+    enriched.Term = enriched.Duration = termYears(settle, nextRateReset(settle, asOfData.holidays));
   } else if (maturity && maturity > settle && askYield != null && coupon != null && !Number.isNaN(askYield)) {
     const duration = calculateDuration(settle, maturity, coupon, askYield);
     if (duration != null) enriched.Duration = duration;
