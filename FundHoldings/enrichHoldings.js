@@ -156,7 +156,7 @@ function buildFundCsv(ticker, enriched, meta) {
   };
 
   const lines = [];
-  lines.push(["Ticker", "Fund Name", "As of", "Expense Ratio", "", "Holdings", "30-Day SEC Yield"].map(text).join(","));
+  lines.push(["Ticker", "Fund Name", "As of", "Expense Ratio", "", "Holdings", `${meta.secYieldDays ?? 30}-Day SEC Yield`].map(text).join(","));
   lines.push([text(ticker), text(meta.fundName), text(isoDate(enriched[0]["As of"])), pct(meta.expenseRatio), "", enriched.length, pct(meta.secYield)].join(","));
   lines.push(header.map(text).join(","));
   for (const r of enriched) lines.push(cols.map(c => cell(c, r)).join(","));

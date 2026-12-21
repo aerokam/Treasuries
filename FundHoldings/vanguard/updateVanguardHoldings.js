@@ -42,7 +42,9 @@ async function getFeesAndYield(portId) {
   const yields = await yieldsRes.json();
   const expenseRatio = fees.adjustedExpenseRatio?.value != null ? Number(fees.adjustedExpenseRatio.value) : null;
   const secYield = yields.secYield?.percent != null ? Number(yields.secYield.percent) : null;
-  return { expenseRatio, secYield };
+  // Vanguard states a 7-day SEC yield for a money market fund (methodCode SEC-7-D).
+  const secYieldDays = yields.secYield?.methodCode === "SEC-7-D" ? 7 : 30;
+  return { expenseRatio, secYield, secYieldDays };
 }
 
 // Not every fund publishes a "daily" snapshot (money-market-like funds such as
@@ -148,13 +150,13 @@ export async function updateVanguardHoldings(tickers) {
 
     const { asOf, rows } = await getHoldings(portId);
     console.log(`${ticker}: ${rows.length} holdings as of ${asOf}`);
-    const { expenseRatio, secYield } = await getFeesAndYield(portId);
+    const { expenseRatio, secYield, secYieldDays } = await getFeesAndYield(portId);
 
     const csv = toCsv(rows, asOf);
     const filename = path.join(DATA_DIR, `${ticker}-Raw.csv`);
     fs.writeFileSync(filename, csv, "utf8");
 
-    saveFundMeta(ticker, { fundName, portId, expenseRatio, secYield });
+    saveFundMeta(ticker, { fundName, portId, expenseRatio, secYield, secYieldDays });
   }
 
 }

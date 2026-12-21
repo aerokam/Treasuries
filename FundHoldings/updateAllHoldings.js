@@ -18,7 +18,7 @@ import { updateBondbloxxHoldings } from "./bondbloxx/updateXhlfHoldings.js";
 import { updateIsharesHoldings } from "./ishares/updateIcpiHoldings.js";
 import { enrichHoldingsFile } from "./enrichHoldings.js";
 
-const VANGUARD_TICKERS = ["VBIL", "VTIP", "VTP"];
+const VANGUARD_TICKERS = ["VUSXX", "VBIL", "VTIP", "VTP"];
 const FMINVEST_TICKERS = ["RBIL"];
 const PIMCO_TICKERS = ["LTPZ"];
 const SCHWAB_TICKERS = ["SCHP"];

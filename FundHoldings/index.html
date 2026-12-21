@@ -51,7 +51,7 @@ import { parseCsv } from "../shared/src/csv.js";
 // once the fund's scraper (vanguard/, fminvest/, pimco/, schwab/, or
 // bondbloxx/) + enrichHoldings.js have been run for it. Ordered nominal
 // fund(s) first, then TIPS funds by increasing weighted-average duration.
-const FUNDS = ["VBIL", "XHLF", "ICPI", "RBIL", "VTIP", "SCHP", "VTP", "LTPZ"];
+const FUNDS = ["VUSXX", "VBIL", "XHLF", "ICPI", "RBIL", "VTIP", "SCHP", "VTP", "LTPZ"];
 const R2_BASE = "https://pub-ba11062b177640459f72e0a88d0261ae.r2.dev/FundHoldings";
 
 const tabGroup = document.getElementById("tabGroup");
@@ -228,7 +228,8 @@ async function loadFund(ticker) {
 
   const metaParts = [`${m.Ticker}${m["Fund Name"] ? " — " + m["Fund Name"] : ""}`];
   if (m["Expense Ratio"]) metaParts.push(`Expense Ratio ${Number(m["Expense Ratio"].replace("%", "")).toFixed(2)}%`);
-  if (m["30-Day SEC Yield"]) metaParts.push(`30-Day SEC Yield ${Number(m["30-Day SEC Yield"].replace("%", "")).toFixed(2)}%`);
+  const secKey = Object.keys(m).find(k => k.endsWith("-Day SEC Yield"));
+  if (secKey && m[secKey]) metaParts.push(`${secKey} ${Number(m[secKey].replace("%", "")).toFixed(2)}%`);
   metaParts.push(`${m.Holdings} holdings, as of ${m["As of"]}`);
   meta.textContent = metaParts.join(" — ");
 
