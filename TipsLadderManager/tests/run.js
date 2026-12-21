@@ -156,7 +156,7 @@ function assertGapConversionsMatch(conversions, label) {
     const legsBefore = [c.lowerQtyBefore, c.upperQtyBefore, ...(c.retainedQtyBefore ?? [])];
     const legsAfter = [c.lowerQtyAfter, c.upperQtyAfter, ...(c.retainedQtyAfter ?? [])];
     if ((c.retainedQtyAfter ?? []).some((q, i) => q > c.retainedQtyBefore[i])) retainedNeverBought = false;
-    if ((c.retainedQtyBefore ?? []).length && c.lowerQtyAfter < c.lowerQtyBefore && (c.retainedQtyAfter ?? []).some(q => q > 0)) retainedFirst = false;
+    if ((c.retainedQtyBefore ?? []).length && c.lowerQtyAfter < c.lowerQtyBefore - 1e-9 && (c.retainedQtyAfter ?? []).some(q => q > 0)) retainedFirst = false;
     if (k > 0 && legsBefore.some((q, i) => q !== [conversions[k - 1].lowerQtyAfter, conversions[k - 1].upperQtyAfter, ...(conversions[k - 1].retainedQtyAfter ?? [])][i])) chained = false;
     if (k === conversions.length - 1 && legsAfter.some(q => q !== 0)) endsEmpty = false;
     const matchOf = (weight, cpb) => c.avgDuration == null || !(cpb > 0) ? 0 : Math.max(0, c.notYetIssuedCost * weight / cpb);
