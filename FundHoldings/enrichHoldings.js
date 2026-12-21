@@ -18,8 +18,8 @@ const MARKET_QUOTES_URL = "https://pub-ba11062b177640459f72e0a88d0261ae.r2.dev/T
 
 const HOLIDAYS_URL = "https://pub-ba11062b177640459f72e0a88d0261ae.r2.dev/misc/BondHolidaysSifma.csv";
 
-// Funds whose Term and Duration are measured from the as-of date of the holdings, with FedInvest prices of
-// that date for a holding Market quotes has no row for (1.14 §Money Market Fund).
+// Funds whose yields, Term and Duration are all taken at the as-of date of the holdings, the yields from the
+// FedInvest prices of that date (1.14 §Money Market Fund).
 const AS_OF_FUNDS = new Set(["VUSXX"]);
 
 function parseDate(isoDate) {
@@ -131,8 +131,8 @@ function enrichRow(row, settle, { tipsByCusip, nominalByCusip }, asOfData) {
     enriched["Ask Yield"] = askYield;
   }
 
-  // AS_OF_FUNDS: a holding with no Market quotes row takes its yield from the FedInvest price of the as-of date.
-  const fed = !tips && !nominal && asOfData && maturity && maturity > settle ? asOfData.fedInvest.get(cusip) : null;
+  // AS_OF_FUNDS: the yield is that of the FedInvest price of the as-of date.
+  const fed = asOfData && maturity && maturity > settle ? asOfData.fedInvest.get(cusip) : null;
   const price = fed ? selectPrice(fed) : null;
   const isFrn = fed?.type === "MARKET BASED FRN";
   if (price) {
@@ -234,12 +234,14 @@ export async function enrichHoldingsFile(ticker) {
   const rows = parseCsv(fs.readFileSync(filename, "utf8"));
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  const sources = await loadYieldSources(today);
-
-  // Term and Duration are measured from the run date, or from the as-of date for AS_OF_FUNDS.
+  // Term and Duration are measured from the run date, or from the as-of date for AS_OF_FUNDS, which take
+  // no yields from Market quotes or Yield curves.
   let settle = today;
   let asOfData = null;
-  if (AS_OF_FUNDS.has(ticker)) {
+  let sources = { tipsByCusip: new Map(), nominalByCusip: new Map() };
+  if (!AS_OF_FUNDS.has(ticker)) {
+    sources = await loadYieldSources(today);
+  } else {
     settle = parseDate(isoDate(rows[0]["As of"]));
     const [fedInvest, holidayText] = await Promise.all([loadFedInvest(settle), fetchText(HOLIDAYS_URL)]);
     asOfData = { fedInvest, holidays: parseHolidaySet(parseCsv(holidayText, false)) };
