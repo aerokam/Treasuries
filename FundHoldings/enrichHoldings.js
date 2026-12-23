@@ -75,11 +75,11 @@ function nextRateReset(asOf, holidays) {
   }
 }
 
-// Bond-equivalent yield of an FRN: the interest rate (actual/360) restated on 365 days, plus the discount
-// or less the premium spread evenly over the Term, divided by the Price.
+// Bond-equivalent yield of an FRN: the interest rate, which FedInvest states on a 365-day year, plus the
+// discount or less the premium spread evenly over the Term, divided by the Price.
 function frnYield(price, rate, settle, maturity) {
   const unit = price / 100;
-  return (rate * 365 / 360 + (1 - unit) / termYears(settle, maturity)) / unit;
+  return (rate + (1 - unit) / termYears(settle, maturity)) / unit;
 }
 
 // CUSIP presence among the Market TIPS rows of Yield curves (S13) is the source of truth for "is this a
