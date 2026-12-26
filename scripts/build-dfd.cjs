@@ -60,7 +60,7 @@ const TERMS = {
   'auction results': 'auction-results', 'TIPS reference data': 'tips-reference-data',
   'monthly CPI-U': 'monthly-cpi-u', 'market yields': 'market-yields', 'market quotes': 'market-quotes',
   'fund holdings': 'fund-holdings', 'GSW curve parameters': 'gsw-curve-parameters',
-  'CMT rates': 'cmt-rates', 'CMT': 'cmt', 'R-CMT': 'r-cmt',
+  'CMT rates': 'cmt-rates', 'CMT': 'cmt', 'R-CMT': 'r-cmt', 'holiday recommendations': 'holiday-recommendations',
   'tentative auction schedule': 'tentative-auction-schedule', 'CPI release schedule': 'cpi-release-schedule',
   'TIPS prices': 'tips-prices', 'Treasury prices': 'treasury-prices', 'TIPS quotes': 'tips-quotes',
   'Treasury quotes': 'treasury-quotes', 'TIPS yields': 'tips-yields', 'Treasury yields': 'treasury-yields',
@@ -361,6 +361,7 @@ const INGEST_ENTITIES = {
   e13: { name: ['Federal Reserve', 'FEDS 2008-05'], href: DD + 'e13' },
   e14: { name: ['Treasury Tentative', 'Auction Schedule'], href: DD + 'e14' },
   e16: { name: ['Treasury Par', 'Yield Curve Rates'], href: DD + 'e16' },
+  e17: { name: ['SIFMA U.S. Holiday', 'Recommendations'], href: DD + 'e17' },
 };
 const INGEST_JOBS = [
   { id: '1.1', slug: 'FEDINVEST', file: '1.1_Download_FedInvest_Prices.md', title: 'Download FedInvest prices and calculate yields',
@@ -415,6 +416,10 @@ const INGEST_JOBS = [
     name: ['Fetch CMT', 'rates'], data: 'CMT rates',
     entities: ['e16'], reads: ['cmt', 'rcmt'], writes: ['cmt', 'rcmt'],
     stops: 'A series writes nothing, and the run ends with an error, when a yearly file cannot be read, has no Date column or a maturity that is not a column of the store, or has a Date that cannot be read or is repeated. A failure in one series does not stop the other.' },
+  { id: '1.19', slug: 'BONDHOLIDAYS', file: '1.19_Update_Bond_Holidays.md', title: 'Update bond holidays',
+    name: ['Update bond', 'holidays'], data: 'holiday recommendations',
+    entities: ['e17'], reads: [], writes: ['hol'],
+    stops: 'The run ends with an error and writes nothing when the dates of {hol} that SIFMA recommends and the dates the holiday rules give differ from today on, or when SIFMA states no full year through next calendar year.' },
 ];
 const ingestPageName = job => 'DFD_LEVEL3_INGEST_' + job.slug + '.html';
 const ingestSharedKey = job => 'ingest-' + job.slug.toLowerCase();
