@@ -4,7 +4,7 @@
 // What is specific to the site (where to sign in, how to answer its challenge, how to filter and
 // download) is in quoteSource.local.js, which is not in the repository.
 import { chromium } from 'playwright';
-import { spawn, spawnSync } from 'child_process';
+import { spawn } from 'child_process';
 import path from 'path';
 import os from 'os';
 import fs from 'fs/promises';
@@ -47,32 +47,13 @@ const CHROME_PROFILE = path.join(__dirname, '../.chrome-profile');
 const DOWNLOADS_DIR = path.join(os.homedir(), 'Downloads');
 const DEBUG_PORT = 9222;
 const DOWNLOAD_FILENAME = 'MarketQuotesExport.csv';
-const PHONE_LINK_OTP_SCRIPT = path.join(__dirname, 'readPhoneLinkOtp.ps1');
-const PHONE_LINK_OTP_TIMEOUT_SEC = 90;
-
-function getPhoneLinkOtpBaseline() {
-  const res = spawnSync('powershell', ['-NoProfile', '-File', PHONE_LINK_OTP_SCRIPT, '-Mode', 'baseline'], { encoding: 'utf8' });
-  return (res.stdout || '').trim();
-}
-
-function waitForPhoneLinkOtp(baseline) {
-  const res = spawnSync(
-    'powershell',
-    ['-NoProfile', '-File', PHONE_LINK_OTP_SCRIPT, '-Mode', 'wait', '-Baseline', baseline, '-TimeoutSec', String(PHONE_LINK_OTP_TIMEOUT_SEC)],
-    { encoding: 'utf8', timeout: (PHONE_LINK_OTP_TIMEOUT_SEC + 15) * 1000 }
-  );
-  const code = (res.stdout || '').trim();
-  if (res.status !== 0 || !/^\d{6}$/.test(code)) {
-    throw new Error(`Phone Link OTP read failed: ${res.stderr || 'no code received within timeout'}`);
-  }
-  return code;
-}
 
 // What the site-specific steps use from this script.
-const ctx = { getPhoneLinkOtpBaseline, waitForPhoneLinkOtp, jitter, sleep };
+// readSmsCode is not configured yet; an MFA prompt falls back to waiting for a person.
+const ctx = { jitter, sleep };
 
 // Safety net if the automated sign-in does not match what is on screen (the flow changed,
-// Phone Link unreachable, etc.) — wait for a human to finish it manually, dumping page state so
+// no SMS reader, etc.) — wait for a human to finish it manually, dumping page state so
 // the new flow can be inspected after.
 async function waitForManualLogin(page) {
   const debugDir = path.join(__dirname, '../logs/mfa-debug');

@@ -186,7 +186,7 @@ Register-CmdTask "MarketQuotes" `
 # MarketQuotesDaytime  -  12:35pm ET [PT: 9:35am], 5:05pm ET [PT: 2:05pm]
 # Runs during hours the user is normally at the desk, so the Chrome window gives them
 # something to act on if the automated MFA
-# path (SMS code read from Phone Link) falls through to the manual-wait fallback.
+# path falls through to the manual-wait fallback.
 Register-CmdTask "MarketQuotesDaytime" `
     "Download broker quotes (TIPS + Treasuries) midday and at close, upload MarketQuotes.csv; runs visibly so a manual MFA step can be completed" `
     @(

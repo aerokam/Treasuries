@@ -48,14 +48,17 @@ async function main() {
   for (const iso of todo) {
     if (!first) await sleep(MIN_WAIT_MS + Math.random() * WAIT_SPREAD_MS);
     first = false;
+    const t0 = Date.now();
     const got = await fetchPricesForDate(iso);
+    const tFetch = Date.now();
     if (got === null) throw new Error(`${iso}: FedInvest states no prices.`);
     if (!shownDateMatches(got.shown, iso)) throw new Error(`${iso}: FedInvest states "${got.shown}".`);
     const day = historyDay(parseFedInvestPriceRows(got.text), iso);
     if (!day.length) throw new Error(`${iso}: the price table has no rows of the types S26 holds.`);
     history = mergeHistoryDay(history, iso, day);
     await writeHistory(history);
-    console.error(`${iso}: ${day.length} securities.`);
+    const s = ms => (ms / 1000).toFixed(1);
+    console.error(`${iso}: ${day.length} securities (fetch ${s(tFetch - t0)} s, write ${s(Date.now() - tFetch)} s).`);
   }
 }
 
