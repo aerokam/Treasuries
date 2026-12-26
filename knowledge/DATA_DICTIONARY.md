@@ -485,7 +485,7 @@
   | `Price Spread %` | the price spread of [Bid and Ask Spreads](#bid-and-ask-spreads), as a percentage |
 
 - <a id="s16"></a>**Bond holidays (S16)**, `BondHolidaysSifma.csv` = `{ Date + Holiday_Name }`
-  *R2 key `misc/BondHolidaysSifma.csv` ([View Preview](https://pub-ba11062b177640459f72e0a88d0261ae.r2.dev/misc/BondHolidaysSifma.csv)). SIFMA's US bond-market holiday schedule, filtered to the eleven base US market holidays plus New Year's Day. No header row. `Date` is written as `"Weekday, Month D, YYYY"`. Backs the [Bond Holiday](#bond-holiday) term.*
+  *R2 key `misc/BondHolidaysSifma.csv` ([View Preview](https://pub-ba11062b177640459f72e0a88d0261ae.r2.dev/misc/BondHolidaysSifma.csv)). SIFMA's US bond-market holiday schedule: the weekday full closes it recommends, for every year it states, which is the eleven base US market holidays plus New Year's Day. A holiday SIFMA recommends only an early close for is not in it. Written by [1.19 Update bond holidays](./1.19_Update_Bond_Holidays.md). No header row. `Date` is written as `"Weekday, Month D, YYYY"`. Backs the [Bond Holiday](#bond-holiday) term.*
 - <a id="s18"></a>**Intraday archive (S18)**, `{YYYYMMDD}.json` = `@Symbol + @Date + { Feed: { TimeRange + { TradeTime + Close } } } + FetchedAtET`
   *R2 key `Treasuries/yields-history/intraday-raw/{symbol}/{YYYYMMDD}.json`. One immutable daily snapshot per symbol of the raw feeds [CNBC (E5)](#e5) &middot; [CPI (S8)](#s8) served that day, and `FetchedAtET`, the wall-clock time the snapshot was taken.*
 - <a id="s19"></a>**CPI release schedule (S19)**, `CpiReleaseSchedule.csv` = `{ Reference Month + @Release Date + Release Time }`

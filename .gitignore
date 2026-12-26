@@ -9,9 +9,6 @@ test-results/
 bls/data/
 bls/logs/
 bls/node_modules/
-BondHolidays/data/
-BondHolidays/logs/
-BondHolidays/node_modules/
 .idea/
 .vscode/
 npm-debug.log*
