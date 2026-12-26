@@ -242,19 +242,20 @@ const MODULE_NAMES = {
   m23: ['date-range-', 'filter.js'],
   m24: ['tips-reference-', 'rows.js'],
   m25: ['tips-reference-', 'table.js'],
+  m26: ['fedinvest-', 'prices.js'],
 };
 // The ingestion jobs 1.2 to 1.16 are registered below from INGEST_JOBS, with the job's own module list.
 const SHARED = {
   'ingest-fedinvest': { r: 46,
-    at: { m1: [310, 326], m2: [513, 296], m3: [644, 466] },
-    calls: { '1.1.1': ['m1', 'm2'], '1.1.3': ['m2', 'm3'] } },
+    at: { m1: [310, 326], m2: [513, 296], m3: [644, 466], m26: [800, 560] },
+    calls: { '1.1.1': ['m1', 'm2'], '1.1.2': ['m26'], '1.1.3': ['m2', 'm3', 'm26'] } },
   'ingest-yieldcurvedata': { r: 46,
     at: { m14: [546, 66], m15: [669, 46], m16: [746, 306], m3: [406, 366] },
     calls: { '1.3.2': ['m14', 'm15'], '1.3.3': ['m16'], '1.3.4': ['m3', 'm16'] } },
   'yc': { r: 46, at: {}, calls: {} },
   'ingest-yieldcurvedata-parse': { r: 46,
-    at: { m1: [271, 701], m4: [666, 486], m2: [496, 712], m3: [1046, 746] },
-    calls: { '1.3.1.1': ['m1'], '1.3.1.2': ['m4'], '1.3.1.3': ['m1'], '1.3.1.4': ['m1', 'm2'], '1.3.1.5': ['m2'], '1.3.1.6': ['m3'], '1.3.1.7': ['m3'] } },
+    at: { m1: [271, 701], m4: [666, 486], m2: [496, 712], m3: [1046, 746], m26: [640, 90] },
+    calls: { '1.3.1.1': ['m1', 'm26'], '1.3.1.2': ['m4'], '1.3.1.3': ['m1'], '1.3.1.4': ['m1', 'm2'], '1.3.1.5': ['m2'], '1.3.1.6': ['m3'], '1.3.1.7': ['m3'] } },
   'yc-render': { r: 46,
     at: { m22: [153, 246], m11: [153, 606], m12: [786, 586], m2: [806, 406], m3: [706, 6], m16: [496, 66], m14: [286, 766] },
     calls: { '3.2.1': ['m22'], '3.2.2': ['m11', 'm12'], '3.2.3': ['m2', 'm3', 'm12'], '3.2.4': ['m2', 'm16'], '3.2.6': ['m12'] },
@@ -376,7 +377,7 @@ const INGEST_JOBS = [
     entities: [], reads: ['fedinv', 'quotes', 'refcpi', 'hol'], writes: ['yc', 'bei', 'spread'] },
   { id: '1.4', slug: 'AUCTIONRESULTS', file: '1.4_Fetch_Auction_Results.md', title: 'Fetch auction results',
     name: ['Fetch auction', 'results'], data: 'auction results',
-    entities: ['e3', 'e15'], reads: ['auctions'], writes: ['auctions'], modules: ['m1'],
+    entities: ['e3', 'e15'], reads: ['auctions', 'tent'], writes: ['auctions'], modules: ['m1'],
     stops: 'The run ends with an error and writes nothing when {auctions} is missing or lacks a column of the table it reads.' },
   { id: '1.5', slug: 'AUCTIONSCHEDULE', file: '1.5_Fetch_Tentative_Auction_Schedule.md', title: 'Fetch tentative auction schedule',
     name: ['Fetch tentative', 'auction', 'schedule'], data: 'tentative auction schedule',
@@ -400,7 +401,7 @@ const INGEST_JOBS = [
     stops: '{refcpi} is not written when {cpihist} cannot be read, or when the merged series has a gap of more than one calendar day.' },
   { id: '1.14', slug: 'FUNDHOLDINGS', file: '1.14_Enrich_Fund_Holdings.md', title: 'Enrich fund holdings',
     name: ['Enrich fund', 'holdings'], data: 'fund holdings',
-    entities: ['fund'], reads: ['quotes', 'yc'], writes: ['funds'], modules: ['m1', 'm2', 'm3', 'm4'] },
+    entities: ['e1', 'fund'], entityData: { e1: 'FedInvest daily price list' }, reads: ['quotes', 'yc', 'hol'], writes: ['funds'], modules: ['m26', 'm1', 'm2', 'm3', 'm4'], moduleD: 280 },
   { id: '1.15', slug: 'GSWCURVE', file: '1.15_Fetch_GSW_Curve_Parameters.md', title: 'Fetch GSW curve parameters',
     name: ['Fetch GSW', 'curve parameters'], data: 'GSW curve parameters',
     entities: ['e13'], reads: [], writes: ['gsw'] },
@@ -414,13 +415,15 @@ const INGEST_JOBS = [
     stops: 'The run is skipped when the day before the current date, on an Eastern clock, is not a Release Date of {cpisched}. The run ends with an error and fetches nothing when {cpisched} cannot be read. The run writes no store: it reports a match, a mismatch, or a range {refcpi} holds that TreasuryDirect SecIndex has not yet published.' },
   { id: '1.18', slug: 'CMTRATES', file: '1.18_Fetch_CMT_Rates.md', title: 'Fetch CMT rates',
     name: ['Fetch CMT', 'rates'], data: 'CMT rates',
-    entities: ['e16'], reads: ['cmt', 'rcmt'], writes: ['cmt', 'rcmt'],
+    entities: ['e16'], reads: ['cmt', 'rcmt', 'hol'], writes: ['cmt', 'rcmt'],
     stops: 'A series writes nothing, and the run ends with an error, when a yearly file cannot be read, has no Date column or a maturity that is not a column of the store, or has a Date that cannot be read or is repeated. A failure in one series does not stop the other.' },
   { id: '1.19', slug: 'BONDHOLIDAYS', file: '1.19_Update_Bond_Holidays.md', title: 'Update bond holidays',
     name: ['Update bond', 'holidays'], data: 'holiday recommendations',
     entities: ['e17'], reads: [], writes: ['hol'],
     stops: 'The run ends with an error and writes nothing when the dates of {hol} that SIFMA recommends and the dates the holiday rules give differ from today on, or when SIFMA states no full year through next calendar year.' },
 ];
+// The flow an external entity sends a job: the job's data, unless the job names another for that entity.
+const entityData = (job, key) => (job.entityData && job.entityData[key]) || job.data;
 const ingestPageName = job => 'DFD_LEVEL3_INGEST_' + job.slug + '.html';
 const ingestSharedKey = job => 'ingest-' + job.slug.toLowerCase();
 const ingestJob = id => INGEST_JOBS.find(j => j.id === id);
@@ -444,7 +447,7 @@ function ingestLayout(job) {
   const mods = job.modules || [];
   const nTop = Math.ceil(mods.length / 2), nBot = mods.length - nTop;
   const dxMax = Math.max(0, (Math.max(nTop, nBot) - 1) / 2 * PITCH);
-  const D = mods.length ? Math.max(175, Math.ceil(dxMax * 0.8 / 5) * 5) : 0;
+  const D = mods.length ? (job.moduleD ?? Math.max(175, Math.ceil(dxMax * 0.8 / 5) * 5)) : 0;
   const leftHalf = ((left.length - 1) * ROW + EH) / 2, rightHalf = ((right.length - 1) * ROW + 40) / 2;
   const up = Math.max(PR, leftHalf, rightHalf, nTop ? D + MR : 0), down = Math.max(PR, leftHalf, rightHalf, nBot ? D + MR : 0);
   const cy = PAD + up, LR = PAD + SW;
@@ -1057,7 +1060,7 @@ function level2Ingestion() {
   // fan-out this diagram would need to show every entity is bounded (one box per source, some feeding
   // two jobs), not the every-app fan-out that rules entities out at Level 1. See DFD_Worklist.md §4.0.
   const jobs = INGEST_JOBS;
-  const entities = Object.entries(INGEST_ENTITIES).map(([key, e]) => ({ ...e, jobs: jobs.filter(j => j.entities.includes(key)).map(j => j.id) }));
+  const entities = Object.entries(INGEST_ENTITIES).map(([key, e]) => ({ ...e, key, jobs: jobs.filter(j => j.entities.includes(key)).map(j => j.id) }));
   const JX = 470, JR = 54, BX = JX + JR + 150, BW = 170, PAIR = 8;
   const EX = 20, EW = 190, EH = 52;
   const jy = i => 90 + i * 116;
@@ -1084,7 +1087,7 @@ function level2Ingestion() {
   const entLines = [];
   entities.forEach(e => {
     const groups = {};
-    e.jobs.forEach(jid => (groups[jobs[jobIdx[jid]].data] ||= []).push(jid));
+    e.jobs.forEach(jid => (groups[entityData(jobs[jobIdx[jid]], e.key)] ||= []).push(jid));
     const labels = Object.keys(groups);
     labels.forEach((label, gi) => {
       const jids = groups[label];
@@ -1123,7 +1126,7 @@ function level2Ingestion() {
     up: 'DFD_LEVEL1.html', upLabel: 'Level 1', svg: P.join(NL),
     notes: ['  One process per scheduled job, with the external entity it reads (if any). The <a href="' + DS() + '">Data Stores</a> shape stands for every data store: a job that writes one has an arrow to it, a job that reads one has an arrow from it, and a job that does both has both.',
       '  ' + andList(storeOnly) + ' read no external source: they calculate from what the retrieving jobs have stored. ' + andList(entityAndStore) + ' read both an external source and one or more stores.',
-      '  An entity feeding two or more jobs (FiscalData, BLS, CNBC) is drawn once, with a separately labelled flow to each — the same source, not two sources. FiscalData\'s two flows here match its two flows in the Data Dictionary; BLS\'s 1.12 reads one flow and 1.16 reads a second, <a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#cpi-release-schedule">CPI release schedule</a>; CNBC\'s two jobs read the same flow independently.',
+      '  An entity feeding two or more jobs (FedInvest, FiscalData, BLS, CNBC) is drawn once, with a separately labelled flow to each — the same source, not two sources. FiscalData\'s two flows here match its two flows in the Data Dictionary; BLS\'s 1.12 reads one flow and 1.16 reads a second, <a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#cpi-release-schedule">CPI release schedule</a>; CNBC\'s two jobs read the same flow independently, and so do FedInvest\'s 1.1 and 1.14.',
       '  1.4 reads two entities, FiscalData and TreasuryDirect, for the one flow <a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#auction-results">auction results</a>.',
       '  E7 through E12 are drawn as one box: the six fund-holdings providers, each with its own entry in the <a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md">Data Dictionary</a>, are otherwise identical in shape from this diagram\'s point of view — one job reads all six.',
       '  Each job explodes at Level 3, which draws the data stores that job reads and writes and the shared modules it calls. 1.1 decomposes into three processes; every other job is one process there, and its bubble opens the job\'s process spec, which names the script that implements it and the script that registers its schedule.'].join(NL)
@@ -1274,8 +1277,9 @@ function level3Ingest(job) {
       arrow('the flow from ' + name, x1, y1, x2, y2, name, 'the process');
       // The label sits above the start of a flow that descends to the process and below the start of one that rises to it.
       const ly = y1 > cy ? y1 + 18 : y1 - 8;
-      P.push(labelAt(x1 + 6, ly, job.data));
-      labels.push({ id: job.data, x: x1 + 6, y: ly - 12, w: job.data.length * 6.4, h: 15 });
+      const flowName = entityData(job, it.key);
+      P.push(labelAt(x1 + 6, ly, flowName));
+      labels.push({ id: flowName, x: x1 + 6, y: ly - 12, w: flowName.length * 6.4, h: 15 });
       out.push(entityShape(LR - EW, it.y, EW, EH, e.href, e.name));
     } else {
       const [name, href] = INGEST_STORES[it.key], id = name + idSuffix(href);
@@ -1321,6 +1325,7 @@ function level3Ingest(job) {
   const sources = job.entities.reduce((s, k) => s + (INGEST_ENTITIES[k].sources || 1), 0);
   const notes = ['  The process drills to <a href="' + V('knowledge/' + job.file) + '">' + job.id + ' ' + esc(job.title) + '</a>, the process spec.'];
   if (job.entities.length) notes.push('  The flow entering from the left is ' + termLink(job.data) + ', drawn against ' + ({ 1: 'its source', 2: 'its two sources', 6: 'its six sources' }[sources]) + ' on the <a href="DFD_LEVEL0.html">context diagram</a>.');
+  Object.entries(job.entityData || {}).forEach(([k, name]) => notes.push('  ' + termLink(name) + ' enters from ' + esc(entityText(INGEST_ENTITIES[k])) + ', which feeds this job a second flow.'));
   both.forEach(k => notes.push('  ' + storeRef(k) + ' has an arrow each way: the run merges what it fetches into what the store already holds.'));
   if (job.stops) notes.push('  ' + job.stops.replace(/\{(\w+)\}/g, (_, k) => storeRef(k)));
   if (job.modules) notes.push(SHARED_NOTE);

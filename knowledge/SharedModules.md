@@ -647,5 +647,7 @@ The value implied for a year with no point in the series (a structural gap year,
 **Exports used across the callers below**:
 - `parseFedInvestPriceRows(text)` — one row per CUSIP with its type, rate, maturity and three prices.
 - `selectPrice(row)` — BUY, else SELL, else END OF DAY.
+- `selectPricedSecurity(row)`, `yieldForSecurity(security, settleDateStr)`, `serializeS1(settleDateStr, rows)` — the priced securities of a day, the Yield of each and the rows of YieldsFromFedInvestPrices (S1).
+- `historyDay(priceRows, settleDateStr)`, `mergeHistoryDay(history, settleDateStr, day)`, `serializeHistory(history)` — the day added to FedInvestPriceYieldHistory (S26).
 
-**Called by**: [1.1 Download FedInvest prices](./1.1_Download_FedInvest_Prices.md#select-prices), [1.14 Enrich fund holdings](./1.14_Enrich_Fund_Holdings.md#money-market-fund) (`parseFedInvestPriceRows`, `selectPrice`), [1.3.1.1 Parse FedInvest prices](1.3.1_Parse_Sources_And_Calculate_Yields.md#parse-fedinvest-prices) (`parseFedInvestPrices`).
+**Called by**: [1.1.2 Select prices](./1.1_Download_FedInvest_Prices.md#select-prices), [1.1.3 Calculate yields](./1.1_Download_FedInvest_Prices.md#calculate-yields) (`yieldForSecurity`, `serializeS1`, `historyDay`, `mergeHistoryDay`, `serializeHistory`), [1.14 Enrich fund holdings](./1.14_Enrich_Fund_Holdings.md#money-market-fund) (`parseFedInvestPriceRows`, `selectPrice`), [1.3.1.1 Parse FedInvest prices](1.3.1_Parse_Sources_And_Calculate_Yields.md#parse-fedinvest-prices) (`parseFedInvestPrices`).
