@@ -49,8 +49,45 @@ const DEBUG_PORT = 9222;
 const DOWNLOAD_FILENAME = 'MarketQuotesExport.csv';
 
 // What the site-specific steps use from this script.
-// readSmsCode is not configured yet; an MFA prompt falls back to waiting for a person.
-const ctx = { jitter, sleep };
+// Reads a sign-in SMS code from Google Messages for web. The automation Chrome profile is paired
+// once (sign in at messages.google.com/web, pair with the phone); the pairing persists in the
+// profile. requestSms() triggers the text; the newest code in the conversation whose list entry
+// matches senderPattern that differs from the one there beforehand is returned.
+const MESSAGES_URL = 'https://messages.google.com/web/conversations';
+const SMS_TIMEOUT_MS = 90_000;
+
+async function readSmsCode(requestSms, { senderPattern, codePattern }) {
+  const msgPage = await context.newPage();
+  try {
+    await msgPage.goto(MESSAGES_URL, { waitUntil: 'domcontentloaded' });
+    const entry = msgPage.locator('mws-conversation-list-item, a[href*="/web/u/"][href*="conversations/"]')
+      .filter({ hasText: senderPattern }).first();
+    await entry.waitFor({ timeout: 30_000 });
+    await entry.click();
+
+    const newestCode = async () => {
+      const text = await msgPage.evaluate(() => document.body.innerText);
+      const all = [...text.matchAll(new RegExp(codePattern.source, 'g'))];
+      return all.length ? all[all.length - 1][1] : null;
+    };
+    await sleep(2000);
+    const before = await newestCode();
+    await requestSms();
+    console.log('Requested SMS code, reading Google Messages...');
+
+    const deadline = Date.now() + SMS_TIMEOUT_MS;
+    while (Date.now() < deadline) {
+      await sleep(3000);
+      const now = await newestCode();
+      if (now && now !== before) return now;
+    }
+    throw new Error('No new SMS code appeared in Google Messages within the timeout');
+  } finally {
+    await msgPage.close().catch(() => {});
+  }
+}
+
+const ctx = { jitter, sleep, readSmsCode };
 
 // Safety net if the automated sign-in does not match what is on screen (the flow changed,
 // no SMS reader, etc.) — wait for a human to finish it manually, dumping page state so
