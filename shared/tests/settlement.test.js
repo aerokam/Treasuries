@@ -26,25 +26,25 @@ async function main() {
   const text = await res.text();
   const holidays = parseHolidaySet(parseCsv(text, false));
 
-  // ── parseHolidaySet: real file uses unpadded days ("Friday, April 3, 2026") ──
-  ok(holidays.has('2026-04-03'), 'parseHolidaySet picks up single-digit-day "Friday, April 3, 2026" (Good Friday)');
+  // ── parseHolidaySet: real file uses unpadded days ("Friday, July 3, 2026") ──
+  ok(holidays.has('2026-07-03'), 'parseHolidaySet picks up single-digit-day "Friday, July 3, 2026" (Independence Day observed)');
   ok(holidays.has('2026-01-19'), 'parseHolidaySet picks up double-digit-day "Monday, January 19, 2026" (MLK Day)');
 
-  // ── The landmine: Good Friday 2026-04-03 (a Friday) pins all three behaviors at once ──
-  const apr2 = localDate('2026-04-02');  // Thursday, before the holiday
-  const apr3 = localDate('2026-04-03');  // Friday, IS the holiday
-  const apr6 = localDate('2026-04-06');  // Monday, next trading day after the holiday weekend
+  // ── The landmine: Independence Day observed, 2026-07-03 (a Friday) pins all three behaviors at once ──
+  const jul2 = localDate('2026-07-02');  // Thursday, before the holiday
+  const jul3 = localDate('2026-07-03');  // Friday, IS the holiday
+  const jul6 = localDate('2026-07-06');  // Monday, next trading day after the holiday weekend
 
-  ok(toIsoDate(nextBusinessDay(apr2, holidays)) === '2026-04-06',
-    'nextBusinessDay(Thu Apr 2) skips Good Friday + weekend -> Mon Apr 6');
+  ok(toIsoDate(nextBusinessDay(jul2, holidays)) === '2026-07-06',
+    'nextBusinessDay(Thu Jul 2) skips the Friday holiday + weekend -> Mon Jul 6');
 
-  ok(toIsoDate(actualPaymentDate(apr3, holidays)) === '2026-04-06',
-    'actualPaymentDate(Fri Apr 3, a holiday) rolls forward -> Mon Apr 6');
+  ok(toIsoDate(actualPaymentDate(jul3, holidays)) === '2026-07-06',
+    'actualPaymentDate(Fri Jul 3, a holiday) rolls forward -> Mon Jul 6');
 
   // This is the one that catches a regression to nextBusinessDay(d) (strictly-after):
   // a date that is ALREADY a trading day must come back unchanged, not advance another day.
-  ok(toIsoDate(actualPaymentDate(apr6, holidays)) === '2026-04-06',
-    'actualPaymentDate(Mon Apr 6, already a trading day) is UNCHANGED, not advanced to Apr 7');
+  ok(toIsoDate(actualPaymentDate(jul6, holidays)) === '2026-07-06',
+    'actualPaymentDate(Mon Jul 6, already a trading day) is UNCHANGED, not advanced to Jul 7');
 
   // ── actualPaymentDate default holiday set (weekend-only rolling for callers with no data) ──
   const sat = localDate('2026-04-04'); // Saturday
