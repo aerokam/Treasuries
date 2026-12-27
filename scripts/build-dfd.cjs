@@ -23,6 +23,25 @@ const K = 'YieldCurves/knowledge/';
 const KC = 'knowledge/';
 const F31 = KC + '1.3.1_Parse_Sources_And_Calculate_Yields.md';
 
+// ── connections ─────────────────────────────────────────────────────────────
+// Which data stores each lowest-level process reads and writes, and which external entities feed
+// it, are held in knowledge/connections.json and nowhere in this script. A higher-level process is
+// the union of the processes numbered under it.
+const CONN = JSON.parse(fs.readFileSync(path.join(ROOT, 'knowledge/connections.json'), 'utf8'));
+const under = id => {
+  const hit = Object.entries(CONN.processes).filter(([p]) => p === id || p.startsWith(id + '.'));
+  if (!hit.length) { console.error(`process ${id} is not in knowledge/connections.json`); process.exit(1); }
+  return hit;
+};
+const storesOf = (id, kind = 'reads') => [...new Set(under(id).flatMap(([, p]) => p[kind] || []))];
+const entitiesOf = id => [...new Set(under(id).flatMap(([, p]) => Object.keys(p.from || {})))];
+// The ids a page gives the stores process id reads, from the page's list of stores.
+const readsOf = (id, stores) => storesOf(id).map(sid => {
+  const s = stores.find(x => x.href && x.href.endsWith('#' + sid.toLowerCase()));
+  if (!s) { console.error(`process ${id} reads ${sid}, which its diagram does not list`); process.exit(1); }
+  return s.id;
+});
+
 // ── geometry ────────────────────────────────────────────────────────────────
 // A flow bows off its chord, as DeMarco drew them. The bow is not fixed: the
 // candidates below are tried in order and the first one taken that clears every
@@ -314,8 +333,7 @@ function sharedModules(page) {
     viewBox(W, H) {
       const x0 = Math.min(0, ...mods.map(m => Math.floor(m.x - m.r - 12))), y0 = Math.min(0, ...mods.map(m => Math.floor(m.y - m.r - 12)));
       const x1 = Math.max(W, ...mods.map(m => Math.ceil(m.x + m.r + 12))), y1 = Math.max(H, ...mods.map(m => Math.ceil(m.y + m.r + 12)));
-      return [x0, y0, x1 - x0, y1 - y0];
-    },
+      return [x0, y0, x1 - x0, y1 - y0]; },
     flows(P, px, py, PR, OBS) {
       Object.entries(spec.calls).forEach(([pid, ids]) => ids.forEach(id => {
         const m = byId[id];
@@ -324,8 +342,7 @@ function sharedModules(page) {
         const [x2, y2] = toCircle(x1, y1, px[pid], py[pid], PR);
         const others = OBS.filter(o => !(o.x === m.x && o.y === m.y) && !(o.x === px[pid] && o.y === py[pid]));
         P.push(flow(x1, y1, x2, y2, { obstacles: others, bows: (spec.bows || {})[id + '>' + pid] }));
-      }));
-    },
+      })); },
     shapes(P) { mods.forEach(m => P.push(moduleShape(m.x, m.y, m.r, V('knowledge/SharedModules.md#' + m.id), m.id.toUpperCase(), MODULE_NAMES[m.id]))); },
   };
 }
@@ -366,64 +383,66 @@ const INGEST_ENTITIES = {
 };
 const INGEST_JOBS = [
   { id: '1.1', slug: 'FEDINVEST', file: '1.1_Download_FedInvest_Prices.md', title: 'Download FedInvest prices and calculate yields',
-    name: ['Download', 'FedInvest prices', 'and calculate', 'yields'], data: 'FedInvest daily price list',
-    entities: ['e1'], reads: ['hol', 'fedhist'], writes: ['fedinv', 'fedhist'] },
+    name: ['Download', 'FedInvest prices', 'and calculate', 'yields'] },
   { id: '1.2', slug: 'MARKETQUOTES', file: '1.2_Download_Market_Quotes.md', title: 'Download market quotes',
-    name: ['Download', 'market quotes'], data: 'market quotes',
-    entities: ['e6'], reads: ['hol'], writes: ['quotes'], modules: ['m1', 'm2', 'm4'],
+    name: ['Download', 'market quotes'],
+    modules: ['m1', 'm2', 'm4'],
     stops: 'The run is skipped on a weekend or a Bond Holiday, and {quotes} is left unchanged when the capture holds fewer than 10 TIPS rows.' },
   { id: '1.3', slug: 'YIELDCURVEDATA', file: '1.3_Calculate_Yield_Curve_Data_Sets.md', title: 'Calculate yield curve data sets',
-    name: ['Calculate', 'yield curve', 'data sets'], data: null,
-    entities: [], reads: ['fedinv', 'quotes', 'refcpi', 'hol'], writes: ['yc', 'bei', 'spread'] },
+    name: ['Calculate', 'yield curve', 'data sets'] },
   { id: '1.4', slug: 'AUCTIONRESULTS', file: '1.4_Fetch_Auction_Results.md', title: 'Fetch auction results',
-    name: ['Fetch auction', 'results'], data: 'auction results',
-    entities: ['e3', 'e15'], reads: ['auctions', 'tent'], writes: ['auctions'], modules: ['m1'],
+    name: ['Fetch auction', 'results'],
+    modules: ['m1'],
     stops: 'The run ends with an error and writes nothing when {auctions} is missing or lacks a column of the table it reads.' },
   { id: '1.5', slug: 'AUCTIONSCHEDULE', file: '1.5_Fetch_Tentative_Auction_Schedule.md', title: 'Fetch tentative auction schedule',
-    name: ['Fetch tentative', 'auction', 'schedule'], data: 'tentative auction schedule',
-    entities: ['e14'], reads: [], writes: ['tent'] },
+    name: ['Fetch tentative', 'auction', 'schedule'] },
   { id: '1.6', slug: 'TIPSREFERENCE', file: '1.6_Fetch_TIPS_Reference_Data.md', title: 'Fetch TIPS reference data',
-    name: ['Fetch TIPS', 'reference data'], data: 'TIPS reference data',
-    entities: ['e3'], reads: ['tipsref'], writes: ['tipsref'], modules: ['m1'] },
+    name: ['Fetch TIPS', 'reference data'],
+    modules: ['m1'] },
   { id: '1.7', slug: 'YIELDHISTORY', file: '1.7_Update_Yield_History.md', title: 'Update yield history',
-    name: ['Update yield', 'history'], data: 'market yields',
-    entities: ['e5'], reads: ['yhist'], writes: ['yhist'] },
+    name: ['Update yield', 'history'] },
   { id: '1.8', slug: 'INTRADAYARCHIVE', file: '1.8_Archive_Intraday_Yields.md', title: 'Archive intraday yields',
-    name: ['Archive', 'intraday yields'], data: 'market yields',
-    entities: ['e5'], reads: [], writes: ['ia'] },
+    name: ['Archive', 'intraday yields'] },
   { id: '1.12', slug: 'CPIHISTORY', file: '1.12_Fetch_CPI.md', title: 'Fetch CPI',
-    name: ['Fetch CPI', 'history'], data: 'monthly CPI-U',
-    entities: ['e4'], reads: ['cpisched'], writes: ['cpihist'],
+    name: ['Fetch CPI', 'history'],
     stops: 'The run is skipped when the current date, on an Eastern clock, is not a Release Date of {cpisched}. The run ends with an error and fetches nothing when {cpisched} cannot be read.' },
   { id: '1.13', slug: 'DAILYREFCPI', file: '1.13_Calculate_Daily_Ref_CPI.md', title: 'Calculate daily Ref CPI',
-    name: ['Calculate', 'daily Ref CPI'], data: null,
-    entities: [], reads: ['cpihist', 'refcpi'], writes: ['refcpi'], modules: ['m14'],
+    name: ['Calculate', 'daily Ref CPI'],
+    modules: ['m14'],
     stops: '{refcpi} is not written when {cpihist} cannot be read, or when the merged series has a gap of more than one calendar day.' },
   { id: '1.14', slug: 'FUNDHOLDINGS', file: '1.14_Enrich_Fund_Holdings.md', title: 'Enrich fund holdings',
-    name: ['Enrich fund', 'holdings'], data: 'fund holdings',
-    entities: ['e1', 'fund'], entityData: { e1: 'FedInvest daily price list' }, reads: ['quotes', 'yc', 'hol'], writes: ['funds'], modules: ['m26', 'm1', 'm2', 'm3', 'm4'], moduleD: 280 },
+    name: ['Enrich fund', 'holdings'],
+    modules: ['m26', 'm1', 'm2', 'm3', 'm4'], moduleD: 280 },
   { id: '1.15', slug: 'GSWCURVE', file: '1.15_Fetch_GSW_Curve_Parameters.md', title: 'Fetch GSW curve parameters',
-    name: ['Fetch GSW', 'curve parameters'], data: 'GSW curve parameters',
-    entities: ['e13'], reads: [], writes: ['gsw'] },
+    name: ['Fetch GSW', 'curve parameters'] },
   { id: '1.16', slug: 'CPIRELEASESCHEDULE', file: '1.16_Fetch_CPI_Release_Schedule.md', title: 'Fetch CPI release schedule',
-    name: ['Fetch CPI', 'release', 'schedule'], data: 'CPI release schedule',
-    entities: ['e4'], reads: [], writes: ['cpisched'],
+    name: ['Fetch CPI', 'release', 'schedule'],
     stops: 'The run ends with an error and writes nothing when the release table is missing or has no rows, when a Release Date cannot be read, or when two rows share a Release Date.' },
   { id: '1.17', slug: 'CHECKREFCPI', file: '1.17_Check_Daily_Ref_CPI.md', title: 'Check daily Ref CPI',
-    name: ['Check daily', 'Ref CPI'], data: 'daily Ref CPI',
-    entities: ['e2'], reads: ['tipsref', 'cpihist', 'refcpi', 'cpisched'], writes: [],
+    name: ['Check daily', 'Ref CPI'],
     stops: 'The run is skipped when the day before the current date, on an Eastern clock, is not a Release Date of {cpisched}. The run ends with an error and fetches nothing when {cpisched} cannot be read. The run writes no store: it reports a match, a mismatch, or a range {refcpi} holds that TreasuryDirect SecIndex has not yet published.' },
   { id: '1.18', slug: 'CMTRATES', file: '1.18_Fetch_CMT_Rates.md', title: 'Fetch CMT rates',
-    name: ['Fetch CMT', 'rates'], data: 'CMT rates',
-    entities: ['e16'], reads: ['cmt', 'rcmt', 'hol'], writes: ['cmt', 'rcmt'],
+    name: ['Fetch CMT', 'rates'],
     stops: 'A series writes nothing, and the run ends with an error, when a yearly file cannot be read, has no Date column or a maturity that is not a column of the store, or has a Date that cannot be read or is repeated. A failure in one series does not stop the other.' },
   { id: '1.19', slug: 'BONDHOLIDAYS', file: '1.19_Update_Bond_Holidays.md', title: 'Update bond holidays',
-    name: ['Update bond', 'holidays'], data: 'holiday recommendations',
-    entities: ['e17'], reads: [], writes: ['hol'],
+    name: ['Update bond', 'holidays'],
     stops: 'The run ends with an error and writes nothing when the dates of {hol} that SIFMA recommends and the dates the holiday rules give differ from today on, or when SIFMA states no full year through next calendar year.' },
 ];
-// The flow an external entity sends a job: the job's data, unless the job names another for that entity.
-const entityData = (job, key) => (job.entityData && job.entityData[key]) || job.data;
+// The fund providers are drawn as one box at this level.
+const FUND_PROVIDERS = ['E7', 'E8', 'E9', 'E10', 'E11', 'E12'];
+const storeKey = sid => {
+  const k = Object.keys(INGEST_STORES).find(x => INGEST_STORES[x][1].endsWith('#' + sid.toLowerCase()));
+  if (!k) { console.error(`data store ${sid} has no entry in INGEST_STORES`); process.exit(1); }
+  return k;
+};
+const entityKey = eid => FUND_PROVIDERS.includes(eid) ? 'fund' : eid.toLowerCase();
+for (const job of INGEST_JOBS) {
+  job.reads = storesOf(job.id).map(storeKey);
+  job.writes = storesOf(job.id, 'writes').map(storeKey);
+  job.entities = [...new Set(entitiesOf(job.id).map(entityKey))];
+}
+// The flow an external entity sends a job.
+const entityData = (job, key) => under(job.id).flatMap(([, p]) => Object.entries(p.from || {})).find(([e]) => entityKey(e) === key)[1][0];
 const ingestPageName = job => 'DFD_LEVEL3_INGEST_' + job.slug + '.html';
 const ingestSharedKey = job => 'ingest-' + job.slug.toLowerCase();
 const ingestJob = id => INGEST_JOBS.find(j => j.id === id);
@@ -586,18 +605,18 @@ function level1() {
   ];
   // Each app is named as the portal names it.
   const apps = [
-    { key: 'lm', cat: 'workflow', name: ['Ladder', 'Manager'], spec: 'DFD_LEVEL2_TIPSLADDERMANAGER.html', reads: ['quotes', 'tipsref', 'refcpi', 'spot', 'hol'] },
-    { key: 'tr', cat: 'reference', name: ['TIPS', 'Reference'], spec: 'DFD_LEVEL2_TIPSREFERENCE.html', reads: ['quotes', 'tipsref', 'refcpi', 'hol'] },
-    { key: 'pr', cat: 'educational', name: ['Portal', 'Primer'], spec: 'DFD_LEVEL2_PRIMER.html', reads: ['fedinv', 'tipsref', 'refcpi'] },
-    { key: 'ce', cat: 'reference', name: ['CPI', 'Explorer'], spec: 'DFD_LEVEL2_CPIEXPLORER.html', reads: ['refcpi', 'cpihist'] },
-    { key: 'ym', cat: 'workflow', name: ['Yields', 'Monitor'], spec: 'DFD_LEVEL2_YIELDSMONITOR.html', reads: ['tipsref', 'refcpi', 'hol', 'yhist', 'ia', 'cmt', 'rcmt'] },
-    { key: 'yc', cat: 'workflow', name: ['Yield', 'Curves'], spec: 'DFD_LEVEL2_YIELDCURVES.html', reads: ['yc', 'bei', 'spread', 'gsw', 'cmt', 'rcmt', 'hol'] },
-    { key: 'sa', cat: 'educational', name: ['Seasonal', 'Adjustments'], spec: 'DFD_LEVEL2_SEASONALADJUSTMENTS.html', reads: [] },
-    { key: 'fh', cat: 'reference', name: ['Fund', 'Holdings'], spec: 'DFD_LEVEL2_FUNDHOLDINGS.html', reads: ['funds'] },
-    { key: 'ta', cat: 'reference', name: ['Treasury', 'Auctions'], spec: 'DFD_LEVEL2_TREASURYAUCTIONS.html', reads: ['auctions', 'tent'] },
-    { key: 'tx', cat: 'reference', name: ['Taxation of', 'Treasuries'], spec: 'DFD_LEVEL2_TAXATIONOFTREASURIES.html', reads: ['tipsref', 'refcpi', 'cpihist'] },
+    { key: 'lm', cat: 'workflow', name: ['Ladder', 'Manager'], spec: 'DFD_LEVEL2_TIPSLADDERMANAGER.html' },
+    { key: 'tr', cat: 'reference', name: ['TIPS', 'Reference'], spec: 'DFD_LEVEL2_TIPSREFERENCE.html' },
+    { key: 'pr', cat: 'educational', name: ['Portal', 'Primer'], spec: 'DFD_LEVEL2_PRIMER.html' },
+    { key: 'ce', cat: 'reference', name: ['CPI', 'Explorer'], spec: 'DFD_LEVEL2_CPIEXPLORER.html' },
+    { key: 'ym', cat: 'workflow', name: ['Yields', 'Monitor'], spec: 'DFD_LEVEL2_YIELDSMONITOR.html' },
+    { key: 'yc', cat: 'workflow', name: ['Yield', 'Curves'], spec: 'DFD_LEVEL2_YIELDCURVES.html' },
+    { key: 'sa', cat: 'educational', name: ['Seasonal', 'Adjustments'], spec: 'DFD_LEVEL2_SEASONALADJUSTMENTS.html' },
+    { key: 'fh', cat: 'reference', name: ['Fund', 'Holdings'], spec: 'DFD_LEVEL2_FUNDHOLDINGS.html' },
+    { key: 'ta', cat: 'reference', name: ['Treasury', 'Auctions'], spec: 'DFD_LEVEL2_TREASURYAUCTIONS.html' },
+    { key: 'tx', cat: 'reference', name: ['Taxation of', 'Treasuries'], spec: 'DFD_LEVEL2_TAXATIONOFTREASURIES.html' },
     // Developed and maintained independently: it reads none of the data stores and none of the external entities.
-    { key: 'at', cat: 'external', name: ['After-Tax TIPS', 'Ladder', 'Calculator'], spec: 'https://mweinb.github.io/after-tax-tips/', reads: [] },
+    { key: 'at', cat: 'external', name: ['After-Tax TIPS', 'Ladder', 'Calculator'], spec: 'https://mweinb.github.io/after-tax-tips/' },
   ];
   // Files held in the repository, not in R2: no job writes them, and three apps read them.
   const repoStores = [
@@ -607,6 +626,13 @@ function level1() {
     { name: 'Ref CPI NSA and SA snapshot', href: DS('s23') },
   ];
   const repoReaders = ['tx', 'pr', 'sa'];
+  // Each app is process 2 upward, in the order of the portal index.
+  const PORTAL_ORDER = ['ym', 'yc', 'lm', 'ta', 'tr', 'ce', 'tx', 'fh', 'pr', 'sa', 'at'];
+  apps.forEach(a => {
+    // The external app (at) has no process of its own in the connections file.
+    const reads = a.key === 'at' ? [] : storesOf(String(PORTAL_ORDER.indexOf(a.key) + 2));
+    a.reads = stores.filter(s => reads.some(sid => s.href.endsWith('#' + sid.toLowerCase()))).map(s => s.id);
+  });
   barycentre(stores, apps);
   // The column reproduces the portal index: the same four sections in the same
   // order, and the same apps in the same order inside each. Barycentre still
@@ -617,7 +643,6 @@ function level1() {
     { id: 'educational', label: 'Educational',    fill: '#6c4ab8' },
     { id: 'external',    label: 'External Resources', fill: '#c8920a' },
   ];
-  const PORTAL_ORDER = ['ym', 'yc', 'lm', 'ta', 'tr', 'ce', 'tx', 'fh', 'pr', 'sa', 'at'];
   for (const a of apps) {
     if (!PORTAL_ORDER.includes(a.key)) { console.error(`app ${a.key} is missing from PORTAL_ORDER`); process.exit(1); }
   }
@@ -688,8 +713,7 @@ function level1() {
   P.push(labelAt((AX + AR + UX) / 2, ay(0) - 34, 'app outputs', 'middle'));
   P.push(labelAt((AX + AR + UX) / 2, ay(0) + 44, 'app inputs', 'middle'));
 
-  // Four stores are read by no app. They are written for the user to pull
-  // into a spreadsheet, so that flow leaves the store and goes to the user.
+  // Four stores can also be downloaded into a spreadsheet, so a flow leaves the store shape for the user.
   const DLX = SX + 30;
   P.push(`  <path class="flow" d="M ${DLX} ${mid + SH / 2 + 5} L ${DLX} ${BOTTOM} L ${UX - 5} ${BOTTOM}" marker-end="url(#a1)"/>`);
   P.push(labelAt(DLX + 12, BOTTOM - 9, 'downloaded data sets'));
@@ -732,7 +756,7 @@ function level1() {
     notes: ['  Process 1 writes every R2 store drawn here. No app writes one: the apps read, and the scheduled jobs inside process 1 do all the writing.',
       '  Process 1 explodes at Level 2 into those jobs, one per store it writes.',
       '  The stores are drawn as one shape. Level 1 answers which app reads what rather than which file, and the shape opens the full list.',
-      '  Four of those files are read by no app: YieldCurves.csv, BreakevenInflation.csv, BidAskSpreads.csv and FedInvestPriceYieldHistory.json. They are written for the user to pull into a spreadsheet, so their flow goes to the user rather than to a process.',
+      '  The user can also download four of those files into a spreadsheet: YieldCurves.csv, BreakevenInflation.csv, BidAskSpreads.csv and FedInvestPriceYieldHistory.json.',
       '  External entities are not redrawn at this level. Their flows are drawn against each entity on the <a href="DFD_LEVEL0.html">context diagram</a> and enter here as one flow.',
       '  The repository data stores are drawn as one shape as well: Taxation documents (S20), Deck content (S21), Yield curves snapshot (S22) and Ref CPI NSA and SA snapshot (S23). No process writes them. Taxation of Treasuries, Portal Primer and Seasonal Adjustments read them, and Seasonal Adjustments reads nothing else.',
       '  After-Tax TIPS Ladder Calculator is developed and maintained independently. It reads no store and no external entity, so only its flows with the user are drawn, and its bubble opens the app.',
@@ -755,18 +779,18 @@ function level3IngestYieldCurveData() {
     { id: 'spread', name: 'Bid and ask spreads', href: DS('s15') },
   ];
   const procs = [
-    { id: '1.3.1', name: ['Parse sources', 'and calculate', 'yields'], href: 'DFD_LEVEL4_INGEST_YIELDCURVEDATA_PARSE.html', reads: ['fedinv', 'quotes', 'refcpi', 'hol'],
+    { id: '1.3.1', name: ['Parse sources', 'and calculate', 'yields'], href: 'DFD_LEVEL4_INGEST_YIELDCURVEDATA_PARSE.html',
       out: { '1.3.2': ['TIPS yields', 'SA factors'], '1.3.4': ['Treasury yields'], '1.3.5': ['Treasury yields'],
              '1.3.6': ['TIPS yields', 'Treasury yields'], '1.3.7': ['Treasury yields', 'download date'] } },
-    { id: '1.3.2', name: ['Adjust for', 'seasonality'], href: V(KC + '1.3.2_Adjust_For_Seasonality.md'), reads: [],
+    { id: '1.3.2', name: ['Adjust for', 'seasonality'], href: V(KC + '1.3.2_Adjust_For_Seasonality.md'),
       out: { '1.3.3': ['SA yields'], '1.3.4': ['SA yields'] } },
-    { id: '1.3.3', name: ['Adjust for', 'other effects'], href: V(KC + '1.3.3_Adjust_For_Other_Effects.md'), reads: [],
+    { id: '1.3.3', name: ['Adjust for', 'other effects'], href: V(KC + '1.3.3_Adjust_For_Other_Effects.md'),
       out: { '1.3.5': ['SAO yields'], '1.3.7': ['SAO yields'] } },
-    { id: '1.3.4', name: ['Fit spot', 'yield curves'], href: V(KC + '1.3.4_Fit_Spot_Yield_Curves.md'), reads: [],
+    { id: '1.3.4', name: ['Fit spot', 'yield curves'], href: V(KC + '1.3.4_Fit_Spot_Yield_Curves.md'),
       out: { '1.3.5': ['spot yield curves'], '1.3.7': ['spot yield curves'] } },
-    { id: '1.3.5', name: ['Calculate', 'breakeven', 'inflation'], href: V(KC + '1.3.5_Calculate_Breakeven_Inflation.md'), reads: [], out: { '1.3.7': ['breakeven inflation'] } },
-    { id: '1.3.6', name: ['Calculate', 'bid and ask', 'spreads'], href: V(KC + '1.3.6_Calculate_Bid_And_Ask_Spreads.md'), reads: [], out: { '1.3.7': ['bid and ask spreads'] } },
-    { id: '1.3.7', name: ['Write yield', 'curve data sets'], href: V(KC + '1.3.7_Write_Yield_Curve_Data_Sets.md'), reads: [], out: {} },
+    { id: '1.3.5', name: ['Calculate', 'breakeven', 'inflation'], href: V(KC + '1.3.5_Calculate_Breakeven_Inflation.md'), out: { '1.3.7': ['breakeven inflation'] } },
+    { id: '1.3.6', name: ['Calculate', 'bid and ask', 'spreads'], href: V(KC + '1.3.6_Calculate_Bid_And_Ask_Spreads.md'), out: { '1.3.7': ['bid and ask spreads'] } },
+    { id: '1.3.7', name: ['Write yield', 'curve data sets'], href: V(KC + '1.3.7_Write_Yield_Curve_Data_Sets.md'), out: {} },
   ];
   const SX = 40, SW = 215, PR = 58, TX = 1170, TW = 215;
   const sy = i => 290 + i * 118;
@@ -780,7 +804,7 @@ function level3IngestYieldCurveData() {
   const [vx, vy, vw, vh] = SM.viewBox(W, H);
   const P = [`<svg viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="Level 3 for 1.3 Calculate yield curve data sets: seven processes reading four data stores, the last writing three data stores. Amber circles are the shared modules its processes call.">`, marker()];
   const sIdx = Object.fromEntries(stores.map((s, i) => [s.id, i]));
-  procs.forEach(p => p.reads.forEach(id => {
+  procs.forEach(p => readsOf(p.id, stores).concat(p.also || []).forEach(id => {
     const y = sy(sIdx[id]), [x2, y2] = toCircle(SX + SW + 5, y, px[p.id], py[p.id], PR);
     P.push(flow(SX + SW + 5, y, x2, y2, { obstacles: OBS }));
   }));
@@ -818,13 +842,13 @@ function level4IngestYieldCurveDataParse() {
   ];
   const S = a => V(F31 + '#' + a);
   const procs = [
-    { id: '1.3.1.1', name: ['Parse FedInvest', 'prices'], href: S('parse-fedinvest-prices'), reads: ['fedinv'], out: { '1.3.1.6': ['TIPS prices', 'settlement date'], '1.3.1.7': ['Treasury prices', 'settlement date'] } },
-    { id: '1.3.1.2', name: ['Parse market', 'quotes'], href: S('parse-market-quotes'), reads: ['quotes'], out: { '1.3.1.5': ['download date'], '1.3.1.6': ['TIPS quotes'], '1.3.1.7': ['Treasury quotes'] } },
-    { id: '1.3.1.3', name: ['Parse Ref CPI', 'and SA factors'], href: S('parse-ref-cpi-and-sa-factors'), reads: ['refcpi'], out: {} },
-    { id: '1.3.1.4', name: ['Parse bond', 'holidays'], href: S('parse-bond-holidays'), reads: ['hol'], out: { '1.3.1.5': ['bond holidays'] } },
-    { id: '1.3.1.5', name: ['Determine', 'settlement date'], href: S('determine-settlement-date'), reads: [], out: { '1.3.1.6': ['settlement date'], '1.3.1.7': ['settlement date'] } },
-    { id: '1.3.1.6', name: ['Calculate', 'TIPS yields'], href: S('calculate-tips-yields'), reads: [], out: {} },
-    { id: '1.3.1.7', name: ['Calculate', 'Treasury yields'], href: S('calculate-treasury-yields'), reads: [], out: {} },
+    { id: '1.3.1.1', name: ['Parse FedInvest', 'prices'], href: S('parse-fedinvest-prices'), out: { '1.3.1.6': ['TIPS prices', 'settlement date'], '1.3.1.7': ['Treasury prices', 'settlement date'] } },
+    { id: '1.3.1.2', name: ['Parse market', 'quotes'], href: S('parse-market-quotes'), out: { '1.3.1.5': ['download date'], '1.3.1.6': ['TIPS quotes'], '1.3.1.7': ['Treasury quotes'] } },
+    { id: '1.3.1.3', name: ['Parse Ref CPI', 'and SA factors'], href: S('parse-ref-cpi-and-sa-factors'), out: {} },
+    { id: '1.3.1.4', name: ['Parse bond', 'holidays'], href: S('parse-bond-holidays'), out: { '1.3.1.5': ['bond holidays'] } },
+    { id: '1.3.1.5', name: ['Determine', 'settlement date'], href: S('determine-settlement-date'), out: { '1.3.1.6': ['settlement date'], '1.3.1.7': ['settlement date'] } },
+    { id: '1.3.1.6', name: ['Calculate', 'TIPS yields'], href: S('calculate-tips-yields'), out: {} },
+    { id: '1.3.1.7', name: ['Calculate', 'Treasury yields'], href: S('calculate-treasury-yields'), out: {} },
   ];
   const SX = 40, SW = 205, PR = 56, W = 1340, H = 900;
   const sy = i => 150 + i * 150;
@@ -836,7 +860,7 @@ function level4IngestYieldCurveDataParse() {
   const [vx, vy, vw, vh] = SM.viewBox(W, H);
   const P = [`<svg viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="Level 4: 1.3.1, one process per source parsed and three that calculate from what the parses produce, plus the shared modules its processes call.">`, marker()];
   const sIdx = Object.fromEntries(stores.map((s, i) => [s.id, i]));
-  procs.forEach(p => p.reads.forEach(id => {
+  procs.forEach(p => readsOf(p.id, stores).concat(p.also || []).forEach(id => {
     const y = sy(sIdx[id]), [x2, y2] = toCircle(SX + SW + 5, y, px[p.id], py[p.id], PR);
     P.push(flow(SX + SW + 5, y, x2, y2, { obstacles: OBS }));
   }));
@@ -875,24 +899,25 @@ function level2YieldCurves() {
     { id: 'cmt', name: 'CMT rates', href: DS('s24') },
     { id: 'rcmt', name: 'R-CMT rates', href: DS('s25') },
     { id: 'hol', name: 'Bond holidays', href: DS('s16') },
+    { id: 'gsw', name: 'GSW curve parameters', href: DS('s12') },
   ];
   const procs = [
-    { id: '3.1', name: ['Read yield curve', 'data sets'], href: V('YieldCurves/knowledge/3.1_Read_Yield_Curve_Data_Sets.md'), reads: ['yc', 'bei', 'spread', 'cmt', 'rcmt', 'hol'],
+    { id: '3.1', name: ['Read yield curve', 'data sets'], href: V('YieldCurves/knowledge/3.1_Read_Yield_Curve_Data_Sets.md'),
       out: { '3.2': ['Treasury yields', 'SAO yields', 'spot yield curves', 'CMT', 'R-CMT', 'breakeven inflation', 'bid and ask spreads', 'download date'] } },
-    { id: '3.2', name: ['Render charts', 'and tables'], href: 'DFD_LEVEL3_YC_RENDER.html', reads: [], out: {} },
+    { id: '3.2', name: ['Render charts', 'and tables'], href: 'DFD_LEVEL3_YC_RENDER.html', out: {} },
   ];
   const SX = 40, SW = 215, PR = 58, UX = 1110, UW = 145;
   const sy = i => 140 + i * 80;
   const px = { '3.1': 410, '3.2': 840 };
   const py = { '3.1': 328, '3.2': 328 };
-  const H = 560, W = 1290;
+  const H = 660, W = 1290;
   const SM = sharedModules('yc');
   const OBS = [...procs.map(q => ({ x: px[q.id], y: py[q.id], r: PR })), ...SM.obstacles];
   const LBL = [];
   const [vx, vy, vw, vh] = SM.viewBox(W, H);
-  const P = [`<svg viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="Level 2 for Yield Curves: two processes reading six data stores. No process writes a data store.">`, marker()];
+  const P = [`<svg viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="Level 2 for Yield Curves: two processes reading seven data stores. No process writes a data store.">`, marker()];
   const sIdx = Object.fromEntries(stores.map((s, i) => [s.id, i]));
-  procs.forEach(p => p.reads.forEach(id => {
+  procs.forEach(p => readsOf(p.id, stores).concat(p.also || []).forEach(id => {
     const y = sy(sIdx[id]), [x2, y2] = toCircle(SX + SW + 5, y, px[p.id], py[p.id], PR);
     P.push(flow(SX + SW + 5, y, x2, y2, { obstacles: OBS }));
   }));
@@ -915,7 +940,7 @@ function level2YieldCurves() {
     notes: ['  <b>No process here writes a data store.</b> Every flow ends at 3.2 and is gone when the page closes.',
       '  The first three stores are written by <a href="DFD_LEVEL3_INGEST_YIELDCURVEDATA.html">Level 3 of 1.3 Calculate yield curve data sets</a>, a scheduled job; the app calculates none of their values. The CMT rates and R-CMT rates are written by <a href="DFD_LEVEL3_INGEST_CMTRATES.html">Level 3 of 1.18 Fetch CMT rates</a>; 3.1 calculates the breakeven inflation of the CMT from them.',
       '  Each flow is named by the one structure it holds, defined in <a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#6.0-data-flows">Data Dictionary &sect;6.0</a>. Two structures passing between the same two processes are drawn as two flows.',
-      '  3.1 also reads the GSW curve parameters, for a reference curve drawn only on an analysis view opened with ?gsw. No view of the app uses them otherwise, so they are not drawn here.',
+      '  3.1 reads the GSW curve parameters only when the analysis view is opened with ?gsw, for a reference curve.',
       SHARED_NOTE].join(NL)
   });
 }
@@ -935,17 +960,17 @@ function level2YieldsMonitor() {
     { id: 'rcmt', name: 'R-CMT rates', href: DS('s25') },
   ];
   const procs = [
-    { id: '2.1', name: ['Assemble', 'range data'], href: 'DFD_LEVEL3_YM_ASSEMBLE.html', reads: ['yhist', 'ia', 'cmt', 'rcmt'],
+    { id: '2.1', name: ['Assemble', 'range data'], href: 'DFD_LEVEL3_YM_ASSEMBLE.html',
       out: { '2.3': ['yield series'], '2.4': ['yield series'], '2.5': ['yield series'], '2.6': ['yield series'], '2.7': ['yield series'] } },
-    { id: '2.2', name: ['Read live', 'quotes'], href: V(KYM + '2.2_Read_Live_Quotes.md'), reads: [],
+    { id: '2.2', name: ['Read live', 'quotes'], href: V(KYM + '2.2_Read_Live_Quotes.md'),
       out: { '2.3': ['live quotes'], '2.4': ['live quotes'], '2.5': ['live quotes'] } },
-    { id: '2.3', name: ['Calculate', 'day change'], href: V(KYM + '2.3_Calculate_Day_Change.md'), reads: ['hol'],
+    { id: '2.3', name: ['Calculate', 'day change'], href: V(KYM + '2.3_Calculate_Day_Change.md'),
       out: { '2.5': ['day change'] } },
-    { id: '2.4', name: ['Adjust for', 'seasonality'], href: V(KYM + '2.4_Adjust_For_Seasonality.md'), reads: ['tipsref', 'refcpi', 'hol'],
+    { id: '2.4', name: ['Adjust for', 'seasonality'], href: V(KYM + '2.4_Adjust_For_Seasonality.md'),
       out: { '2.5': ['SA yield series'], '2.6': ['SA yield series'], '2.7': ['SA yield series'] } },
-    { id: '2.5', name: ['Render time', 'series'], href: V(KYM + '2.5_Render_Time_Series.md'), reads: ['hol'], out: {} },
-    { id: '2.6', name: ['Render yield', 'curve', 'snapshots'], href: V(KYM + '2.6_Render_Yield_Curve_Snapshots.md'), reads: ['hol'], out: {} },
-    { id: '2.7', name: ['Render', 'breakeven', 'inflation'], href: V(KYM + '2.7_Render_Breakeven_Inflation.md'), reads: [], out: {} },
+    { id: '2.5', name: ['Render time', 'series'], href: V(KYM + '2.5_Render_Time_Series.md'), out: {} },
+    { id: '2.6', name: ['Render yield', 'curve', 'snapshots'], href: V(KYM + '2.6_Render_Yield_Curve_Snapshots.md'), out: {} },
+    { id: '2.7', name: ['Render', 'breakeven', 'inflation'], href: V(KYM + '2.7_Render_Breakeven_Inflation.md'), out: {} },
   ];
   const SX = 40, SW = 215, EH = 52, PR = 58, UX = 1190, UW = 145;
   const sy = i => 130 + i * 100;
@@ -958,7 +983,7 @@ function level2YieldsMonitor() {
   const [vx, vy, vw, vh] = SM.viewBox(W, H);
   const P = [`<svg viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="Level 2 for Yields Monitor: seven processes reading seven data stores and one external entity directly. No process writes a data store. Amber circles are the shared modules its processes call.">`, marker()];
   const sIdx = Object.fromEntries(stores.map((s, i) => [s.id, i]));
-  procs.forEach(p => p.reads.forEach(id => {
+  procs.forEach(p => readsOf(p.id, stores).concat(p.also || []).forEach(id => {
     const y = sy(sIdx[id]), [x2, y2] = toCircle(SX + SW + 5, y, px[p.id], py[p.id], PR);
     P.push(flow(SX + SW + 5, y, x2, y2, { obstacles: OBS }));
   }));
@@ -1010,11 +1035,11 @@ function level3YieldsMonitorAssemble() {
   ];
   const S = a => V(KYM + '2.1_Assemble_Range_Data.md' + (a ? '#' + a : ''));
   const procs = [
-    { id: '2.1.1', name: ['Assemble', '2D/10D', 'range data'], href: S('assemble-2d-10d-range-data'), reads: ['ia'], out: {} },
-    { id: '2.1.2', name: ['Assemble', '1Y/2Y/3Y', 'range data'], href: S('assemble-1y-2y-3y-range-data'), reads: ['yhist'], out: {} },
-    { id: '2.1.3', name: ['Assemble', '10Y/ALL', 'range data'], href: S('assemble-10y-all-range-data'), reads: ['yhist'], out: {} },
-    { id: '2.1.4', name: ['Assemble', 'Custom', 'range data'], href: S('assemble-custom-range-data'), reads: ['yhist', 'ia'], out: {} },
-    { id: '2.1.5', name: ['Assemble', 'CMT', 'range data'], href: S('assemble-cmt-range-data'), reads: ['cmt', 'rcmt'], out: {} },
+    { id: '2.1.1', name: ['Assemble', '2D/10D', 'range data'], href: S('assemble-2d-10d-range-data'), out: {} },
+    { id: '2.1.2', name: ['Assemble', '1Y/2Y/3Y', 'range data'], href: S('assemble-1y-2y-3y-range-data'), out: {} },
+    { id: '2.1.3', name: ['Assemble', '10Y/ALL', 'range data'], href: S('assemble-10y-all-range-data'), out: {} },
+    { id: '2.1.4', name: ['Assemble', 'Custom', 'range data'], href: S('assemble-custom-range-data'), out: {} },
+    { id: '2.1.5', name: ['Assemble', 'CMT', 'range data'], href: S('assemble-cmt-range-data'), out: {} },
   ];
   const SX = 40, SW = 205, PR = 60, W = 1150, H = 960;
   const sy = i => 130 + i * 230;
@@ -1023,7 +1048,7 @@ function level3YieldsMonitorAssemble() {
   const OBS = procs.map(q => ({ x: px[q.id], y: py[q.id], r: PR }));
   const P = [`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Level 3: Yields Monitor 2.1, one process per family of UI ranges.">`, marker()];
   const sIdx = Object.fromEntries(stores.map((s, i) => [s.id, i]));
-  procs.forEach(p => p.reads.forEach(id => {
+  procs.forEach(p => readsOf(p.id, stores).concat(p.also || []).forEach(id => {
     const y = sy(sIdx[id]), [x2, y2] = toCircle(SX + SW + 5, y, px[p.id], py[p.id], PR);
     P.push(flow(SX + SW + 5, y, x2, y2, { obstacles: OBS.filter(o => !(o.x === px[p.id] && o.y === py[p.id])) }));
   }));
@@ -1221,7 +1246,7 @@ function level3IngestFedInvest() {
   // The price list enters from the page edge at each process that reads it.
   ['1.1.1', '1.1.2'].forEach(id => {
     P.push(flow(8, py[id], px[id] - PR - 3, py[id], { obstacles: OBS.filter(o => o.y !== py[id]) }));
-    P.push(labelAt(12, py[id] - 12, J.data));
+    P.push(labelAt(12, py[id] - 12, entityData(J, 'e1')));
   });
   // Bond holidays above 1.1.1 are read; YieldsFromFedInvestPrices (S1), right of 1.1.3, is written.
   const hol = { x: px['1.1.1'] - SW / 2, y: 50 }, s1 = { x: 860, y: py['1.1.3'] }, s26 = { x: 860, y: 470 };
@@ -1324,8 +1349,8 @@ function level3Ingest(job) {
   const both = job.writes.filter(k => job.reads.includes(k));
   const sources = job.entities.reduce((s, k) => s + (INGEST_ENTITIES[k].sources || 1), 0);
   const notes = ['  The process drills to <a href="' + V('knowledge/' + job.file) + '">' + job.id + ' ' + esc(job.title) + '</a>, the process spec.'];
-  if (job.entities.length) notes.push('  The flow entering from the left is ' + termLink(job.data) + ', drawn against ' + ({ 1: 'its source', 2: 'its two sources', 6: 'its six sources' }[sources]) + ' on the <a href="DFD_LEVEL0.html">context diagram</a>.');
-  Object.entries(job.entityData || {}).forEach(([k, name]) => notes.push('  ' + termLink(name) + ' enters from ' + esc(entityText(INGEST_ENTITIES[k])) + ', which feeds this job a second flow.'));
+  if (job.entities.length) notes.push('  The flow entering from the left is ' + termLink(entityData(job, job.entities[job.entities.length - 1])) + ', drawn against ' + ({ 1: 'its source', 2: 'its two sources', 6: 'its six sources' }[sources]) + ' on the <a href="DFD_LEVEL0.html">context diagram</a>.');
+  job.entities.map(k => [k, entityData(job, k)]).filter(([, name]) => name !== entityData(job, job.entities[job.entities.length - 1])).forEach(([k, name]) => notes.push('  ' + termLink(name) + ' enters from ' + esc(entityText(INGEST_ENTITIES[k])) + ', which feeds this job a second flow.'));
   both.forEach(k => notes.push('  ' + storeRef(k) + ' has an arrow each way: the run merges what it fetches into what the store already holds.'));
   if (job.stops) notes.push('  ' + job.stops.replace(/\{(\w+)\}/g, (_, k) => storeRef(k)));
   if (job.modules) notes.push(SHARED_NOTE);
@@ -1350,14 +1375,14 @@ function level2TipsLadderManager() {
     { id: 'hol', name: 'Bond holidays', href: DS('s16') },
   ];
   const procs = [
-    { id: '4.1', name: ['Load market', 'data'], href: 'DFD_LEVEL3_TLM_LOAD.html', reads: ['quotes', 'tipsref', 'refcpi', 'yc', 'hol'],
+    { id: '4.1', name: ['Load market', 'data'], href: 'DFD_LEVEL3_TLM_LOAD.html',
       out: { '4.3': ['TIPS market data'], '4.4': ['TIPS market data'], '4.5': ['TIPS market data', 'daily Ref CPI', 'bond holidays'], '4.6': ['TIPS market data', 'TIPS reference data'] } },
-    { id: '4.2', name: ['Import holdings', 'and DARA plan'], href: 'DFD_LEVEL3_TLM_IMPORT.html', reads: [],
+    { id: '4.2', name: ['Import holdings', 'and DARA plan'], href: 'DFD_LEVEL3_TLM_IMPORT.html',
       out: { '4.3': ['DARA plan'], '4.4': ['holdings', 'DARA plan'], '4.5': ['holdings'] } },
-    { id: '4.3', name: ['Build', 'ladder'], href: 'DFD_LEVEL3_TLM_BUILD.html', reads: [], out: { '4.5': ['build result'] } },
-    { id: '4.4', name: ['Rebalance', 'ladder'], href: 'DFD_LEVEL3_TLM_REBALANCE.html', reads: [], out: { '4.5': ['before-state preview', 'rebalance result'] } },
-    { id: '4.5', name: ['Render', 'and export'], href: 'DFD_LEVEL3_TLM_RENDER.html', reads: [], out: { '4.3': ['ladder parameters'], '4.4': ['ladder parameters'] } },
-    { id: '4.6', name: ['Explore', 'past markets'], href: V('TipsLadderManager/knowledge/4.6_Explore_Past_Markets.md'), reads: ['explore'],
+    { id: '4.3', name: ['Build', 'ladder'], href: 'DFD_LEVEL3_TLM_BUILD.html', out: { '4.5': ['build result'] } },
+    { id: '4.4', name: ['Rebalance', 'ladder'], href: 'DFD_LEVEL3_TLM_REBALANCE.html', out: { '4.5': ['before-state preview', 'rebalance result'] } },
+    { id: '4.5', name: ['Render', 'and export'], href: 'DFD_LEVEL3_TLM_RENDER.html', out: { '4.3': ['ladder parameters'], '4.4': ['ladder parameters'] } },
+    { id: '4.6', name: ['Explore', 'past markets'], href: V('TipsLadderManager/knowledge/4.6_Explore_Past_Markets.md'), also: ['explore'],
       out: { '4.3': ['TIPS market data', 'ladder parameters'] } },
   ];
   const SX = 40, SW = 215, PR = 58, UX = 1240, UW = 145;
@@ -1371,7 +1396,7 @@ function level2TipsLadderManager() {
   const [vx, vy, vw, vh] = SM.viewBox(W, H);
   const P = [`<svg viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="Level 2 for TipsLadderManager: six processes reading five data stores and the Explore price files kept in the app, an imported file and typed parameters from the user. No process writes a data store. Amber circles are the shared modules its processes call.">`, marker()];
   const sIdx = Object.fromEntries(stores.map((s, i) => [s.id, i]));
-  procs.forEach(p => p.reads.forEach(id => {
+  procs.forEach(p => readsOf(p.id, stores).concat(p.also || []).forEach(id => {
     const y = sy(sIdx[id]), [x2, y2] = toCircle(SX + SW + 5, y, px[p.id], py[p.id], PR);
     P.push(flow(SX + SW + 5, y, x2, y2, { obstacles: OBS }));
   }));
@@ -1499,11 +1524,11 @@ function level3TipsLadderManagerLoadMarketData() {
   ];
   const S = a => V('TipsLadderManager/knowledge/4.1_Load_Market_Data.md' + (a ? '#' + a : ''));
   const procs = [
-    { id: '4.1.1', name: ['Fetch and parse', 'market quotes'], href: S('fetch-and-parse-market-quotes'), reads: ['quotes'],
+    { id: '4.1.1', name: ['Fetch and parse', 'market quotes'], href: S('fetch-and-parse-market-quotes'),
       out: { '4.1.4': ['TIPS yields'] } },
-    { id: '4.1.3', name: ['Fetch auxiliary', 'TIPS data'], href: S('fetch-auxiliary-tips-data'), reads: ['tipsref', 'refcpi', 'yc', 'hol'],
+    { id: '4.1.3', name: ['Fetch auxiliary', 'TIPS data'], href: S('fetch-auxiliary-tips-data'),
       out: { '4.1.1': ['TIPS reference data', 'bond holidays'], '4.1.4': ['SA yields'] } },
-    { id: '4.1.4', name: ['Build TIPS', 'market data'], href: S('build-tips-market-data'), reads: [], calls: [], out: {} },
+    { id: '4.1.4', name: ['Build TIPS', 'market data'], href: S('build-tips-market-data'), calls: [], out: {} },
   ];
   const SX = 40, SW = 210, PR = 62, W = 1420, H = 760;
   const SM = sharedModules('tlm-load');
@@ -1515,7 +1540,7 @@ function level3TipsLadderManagerLoadMarketData() {
   const [vx, vy, vw, vh] = SM.viewBox(W, H);
   const P = [`<svg viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="Level 3: TipsLadderManager 4.1, fetching market quotes and the auxiliary TIPS data they need, then building TIPS market data, plus the shared modules each calls into.">`, marker()];
   const sIdx = Object.fromEntries(stores.map((s, i) => [s.id, i]));
-  procs.forEach(p => p.reads.forEach(id => {
+  procs.forEach(p => readsOf(p.id, stores).concat(p.also || []).forEach(id => {
     const y = sy(sIdx[id]), [x2, y2] = toCircle(SX + SW + 5, y, px[p.id], py[p.id], PR);
     P.push(flow(SX + SW + 5, y, x2, y2, { obstacles: OBS }));
   }));
@@ -1720,11 +1745,11 @@ function level2TreasuryAuctions() {
     { id: 'tent', name: 'Tentative auction schedule', href: DS('s9') },
   ];
   const procs = [
-    { id: '5.1', name: ['Load', 'auction data'], href: V(KTA + '5.1_Load_Auction_Data.md'), reads: ['auctions', 'tent'],
+    { id: '5.1', name: ['Load', 'auction data'], href: V(KTA + '5.1_Load_Auction_Data.md'),
       out: { '5.2': ['auction results'], '5.3': ['upcoming auctions', 'auction results', 'tentative auction schedule'], '5.4': ['tentative auction schedule'] } },
-    { id: '5.2', name: ['Render', 'Historical', 'Auctions'], href: V(KTA + '5.2_Render_Historical_Auctions.md'), reads: [], out: {} },
-    { id: '5.3', name: ['Render', 'Upcoming', 'Auctions'], href: V(KTA + '5.3_Render_Upcoming_Auctions.md'), reads: [], out: {} },
-    { id: '5.4', name: ['Render', 'Tentative', 'Schedule'], href: V(KTA + '5.4_Render_Tentative_Schedule.md'), reads: [], out: {} },
+    { id: '5.2', name: ['Render', 'Historical', 'Auctions'], href: V(KTA + '5.2_Render_Historical_Auctions.md'), out: {} },
+    { id: '5.3', name: ['Render', 'Upcoming', 'Auctions'], href: V(KTA + '5.3_Render_Upcoming_Auctions.md'), out: {} },
+    { id: '5.4', name: ['Render', 'Tentative', 'Schedule'], href: V(KTA + '5.4_Render_Tentative_Schedule.md'), out: {} },
   ];
   const SX = 40, SW = 215, EH = 52, PR = 58, UX = 1190, UW = 145;
   const sy = i => 170 + i * 145;
@@ -1737,7 +1762,7 @@ function level2TreasuryAuctions() {
   const [vx, vy, vw, vh] = SM.viewBox(W, H);
   const P = [`<svg viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="Level 2 for Treasury Auctions: four processes reading two data stores and one external entity directly. No process writes a data store. Amber circles are the shared modules its processes call.">`, marker()];
   const sIdx = Object.fromEntries(stores.map((s, i) => [s.id, i]));
-  procs.forEach(p => p.reads.forEach(id => {
+  procs.forEach(p => readsOf(p.id, stores).concat(p.also || []).forEach(id => {
     const y = sy(sIdx[id]), [x2, y2] = toCircle(SX + SW + 5, y, px[p.id], py[p.id], PR);
     P.push(flow(SX + SW + 5, y, x2, y2, { obstacles: OBS }));
   }));
@@ -1780,8 +1805,8 @@ const KFH = 'FundHoldings/knowledge/';
 function level2FundHoldings() {
   const stores = [{ id: 'funds', name: 'Fund holdings', href: DS('s11') }];
   const procs = [
-    { id: '9.1', name: ['Load fund', 'holdings'], href: V(KFH + '9.1_Load_Fund_Holdings.md'), reads: ['funds'], out: { '9.2': ['fund holdings'] } },
-    { id: '9.2', name: ['Render fund', 'holdings'], href: V(KFH + '9.2_Render_Fund_Holdings.md'), reads: [], out: {} },
+    { id: '9.1', name: ['Load fund', 'holdings'], href: V(KFH + '9.1_Load_Fund_Holdings.md'), out: { '9.2': ['fund holdings'] } },
+    { id: '9.2', name: ['Render fund', 'holdings'], href: V(KFH + '9.2_Render_Fund_Holdings.md'), out: {} },
   ];
   const SX = 40, SW = 215, PR = 58, UX = 1190, UW = 145;
   const sy = () => 400;
@@ -1793,7 +1818,7 @@ function level2FundHoldings() {
   const LBL = [];
   const [vx, vy, vw, vh] = SM.viewBox(W, H);
   const P = [`<svg viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="Level 2 for Fund Holdings: two processes reading one data store. No process writes a data store. Amber circles are the shared modules its processes call.">`, marker()];
-  procs.forEach(p => p.reads.forEach(() => {
+  procs.forEach(p => readsOf(p.id, stores).forEach(() => {
     const [x2, y2] = toCircle(SX + SW + 5, sy(), px[p.id], py[p.id], PR);
     P.push(flow(SX + SW + 5, sy(), x2, y2, { obstacles: OBS }));
   }));
@@ -1833,10 +1858,10 @@ function level2CpiExplorer() {
     { id: 'refcpi', name: 'Ref CPI', href: DS('s3') },
   ];
   const procs = [
-    { id: '7.1', name: ['Load CPI', 'data'], href: V(KCE + '7.1_Load_CPI_Data.md'), reads: ['cpihist', 'refcpi'],
+    { id: '7.1', name: ['Load CPI', 'data'], href: V(KCE + '7.1_Load_CPI_Data.md'),
       out: { '7.2': ['monthly CPI-U', 'daily Ref CPI'], '7.3': ['monthly CPI-U', 'daily Ref CPI'] } },
-    { id: '7.2', name: ['Calculate', 'CPI series'], href: V(KCE + '7.2_Calculate_CPI_Series.md'), reads: [], out: { '7.3': ['CPI series'] } },
-    { id: '7.3', name: ['Render CPI', 'chart'], href: V(KCE + '7.3_Render_CPI_Chart.md'), reads: [], out: {} },
+    { id: '7.2', name: ['Calculate', 'CPI series'], href: V(KCE + '7.2_Calculate_CPI_Series.md'), out: { '7.3': ['CPI series'] } },
+    { id: '7.3', name: ['Render CPI', 'chart'], href: V(KCE + '7.3_Render_CPI_Chart.md'), out: {} },
   ];
   const SX = 40, SW = 215, PR = 58, UX = 1190, UW = 145;
   const sy = i => 250 + i * 130;
@@ -1849,7 +1874,7 @@ function level2CpiExplorer() {
   const [vx, vy, vw, vh] = SM.viewBox(W, H);
   const P = [`<svg viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="Level 2 for CPI Explorer: three processes reading two data stores. No process writes a data store. Amber circles are the shared modules its processes call.">`, marker()];
   const sIdx = Object.fromEntries(stores.map((s, i) => [s.id, i]));
-  procs.forEach(p => p.reads.forEach(id => {
+  procs.forEach(p => readsOf(p.id, stores).concat(p.also || []).forEach(id => {
     const y = sy(sIdx[id]), [x2, y2] = toCircle(SX + SW + 5, y, px[p.id], py[p.id], PR);
     P.push(flow(SX + SW + 5, y, x2, y2, { obstacles: OBS }));
   }));
@@ -1892,12 +1917,12 @@ function level2TipsReference() {
     { id: 'yc13', name: 'Yield curves', href: DS('s13') },
   ];
   const procs = [
-    { id: '6.1', name: ['Load', 'TIPS data'], href: V(KTR + '6.1_Load_TIPS_Data.md'), reads: ['tipsref', 'quotes', 'refcpi', 'hol', 'yc13'],
+    { id: '6.1', name: ['Load', 'TIPS data'], href: V(KTR + '6.1_Load_TIPS_Data.md'),
       out: { '6.2': ['TIPS reference rows', 'daily Ref CPI', 'bond holidays', 'settlement date'], '6.3': ['download date', 'settlement date'] } },
-    { id: '6.2', name: ['Calculate', 'index ratios', 'and coupons'], href: V(KTR + '6.2_Calculate_Index_Ratios_And_Coupons.md'), reads: [],
+    { id: '6.2', name: ['Calculate', 'index ratios', 'and coupons'], href: V(KTR + '6.2_Calculate_Index_Ratios_And_Coupons.md'),
       out: { '6.3': ['TIPS reference rows'] } },
-    { id: '6.3', name: ['Render', 'TIPS table'], href: V(KTR + '6.3_Render_TIPS_Table.md'), reads: [], out: { '6.4': ['TIPS reference rows'] } },
-    { id: '6.4', name: ['Export', 'TIPS table'], href: V(KTR + '6.4_Export_TIPS_Table.md'), reads: [], out: {} },
+    { id: '6.3', name: ['Render', 'TIPS table'], href: V(KTR + '6.3_Render_TIPS_Table.md'), out: { '6.4': ['TIPS reference rows'] } },
+    { id: '6.4', name: ['Export', 'TIPS table'], href: V(KTR + '6.4_Export_TIPS_Table.md'), out: {} },
   ];
   const SX = 40, SW = 215, PR = 58, UX = 1190, UW = 145;
   const sy = i => 160 + i * 130;
@@ -1910,7 +1935,7 @@ function level2TipsReference() {
   const [vx, vy, vw, vh] = SM.viewBox(W, H);
   const P = [`<svg viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="Level 2 for TIPS Reference: four processes reading five data stores. No process writes a data store. Amber circles are the shared modules its processes call.">`, marker()];
   const sIdx = Object.fromEntries(stores.map((s, i) => [s.id, i]));
-  procs.forEach(p => p.reads.forEach(id => {
+  procs.forEach(p => readsOf(p.id, stores).concat(p.also || []).forEach(id => {
     const y = sy(sIdx[id]), [x2, y2] = toCircle(SX + SW + 5, y, px[p.id], py[p.id], PR);
     P.push(flow(SX + SW + 5, y, x2, y2, { obstacles: OBS }));
   }));
@@ -1955,11 +1980,11 @@ function level2Primer() {
     { id: 'refcpi', name: 'Ref CPI', href: DS('s3') },
   ];
   const procs = [
-    { id: '10.1', name: ['Load', 'deck'], href: V(KPR + '10.1_Load_Deck.md'), reads: ['deck'], out: { '10.4': ['deck pages'] } },
-    { id: '10.2', name: ['Load', 'market data'], href: V(KPR + '10.2_Load_Market_Data.md'), reads: ['fedinv', 'tipsref', 'refcpi'],
+    { id: '10.1', name: ['Load', 'deck'], href: V(KPR + '10.1_Load_Deck.md'), out: { '10.4': ['deck pages'] } },
+    { id: '10.2', name: ['Load', 'market data'], href: V(KPR + '10.2_Load_Market_Data.md'),
       out: { '10.3': ['TIPS prices', 'Treasury prices', 'daily Ref CPI', 'TIPS reference data', 'settlement date'] } },
-    { id: '10.3', name: ['Run', 'calculators'], href: V(KPR + '10.3_Run_Calculators.md'), reads: [], out: {} },
-    { id: '10.4', name: ['Render', 'deck pages'], href: V(KPR + '10.4_Render_Deck_Pages.md'), reads: [], out: {} },
+    { id: '10.3', name: ['Run', 'calculators'], href: V(KPR + '10.3_Run_Calculators.md'), out: {} },
+    { id: '10.4', name: ['Render', 'deck pages'], href: V(KPR + '10.4_Render_Deck_Pages.md'), out: {} },
   ];
   const SX = 40, SW = 215, PR = 58, UX = 1190, UW = 145;
   const sy = i => [190, 380, 510, 640][i];
@@ -1972,7 +1997,7 @@ function level2Primer() {
   const [vx, vy, vw, vh] = SM.viewBox(W, H);
   const P = [`<svg viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="Level 2 for Portal Primer: four processes reading three data stores and the deck content kept in the app. No process writes a data store. Amber circles are the shared modules its processes call.">`, marker()];
   const sIdx = Object.fromEntries(stores.map((s, i) => [s.id, i]));
-  procs.forEach(p => p.reads.forEach(id => {
+  procs.forEach(p => readsOf(p.id, stores).concat(p.also || []).forEach(id => {
     const y = sy(sIdx[id]), [x2, y2] = toCircle(SX + SW + 5, y, px[p.id], py[p.id], PR);
     P.push(flow(SX + SW + 5, y, x2, y2, { obstacles: OBS }));
   }));
@@ -2013,8 +2038,8 @@ function level2SeasonalAdjustments() {
     { id: 'rcpi', name: 'Ref CPI NSA and SA snapshot', href: DS('s23') },
   ];
   const procs = [
-    { id: '11.1', name: ['Load', 'snapshot'], href: V(KSA + '11.1_Load_Snapshot.md'), reads: ['ycsnap', 'rcpi'], out: { '11.2': ['SAO yields', 'SA factors'] } },
-    { id: '11.2', name: ['Render', 'pages'], href: V(KSA + '11.2_Render_Pages.md'), reads: [], out: {} },
+    { id: '11.1', name: ['Load', 'snapshot'], href: V(KSA + '11.1_Load_Snapshot.md'), out: { '11.2': ['SAO yields', 'SA factors'] } },
+    { id: '11.2', name: ['Render', 'pages'], href: V(KSA + '11.2_Render_Pages.md'), out: {} },
   ];
   const SX = 40, SW = 215, PR = 58, UX = 1190, UW = 145;
   const sy = i => 290 + i * 130;
@@ -2027,7 +2052,7 @@ function level2SeasonalAdjustments() {
   const [vx, vy, vw, vh] = SM.viewBox(W, H);
   const P = [`<svg viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="Level 2 for Seasonal Adjustments: two processes reading two snapshot files held in the repository. No process writes a data store. Amber circles are the shared modules its processes call.">`, marker()];
   const sIdx = Object.fromEntries(stores.map((s, i) => [s.id, i]));
-  procs.forEach(p => p.reads.forEach(id => {
+  procs.forEach(p => readsOf(p.id, stores).concat(p.also || []).forEach(id => {
     const y = sy(sIdx[id]), [x2, y2] = toCircle(SX + SW + 5, y, px[p.id], py[p.id], PR);
     P.push(flow(SX + SW + 5, y, x2, y2, { obstacles: OBS }));
   }));
@@ -2067,12 +2092,12 @@ function level2TaxationOfTreasuries() {
     { id: 'taxdocs', name: 'Taxation documents', href: DS('s20') },
   ];
   const procs = [
-    { id: '8.1', name: ['Load OID', 'inputs'], href: V(KTX + '8.1_Load_Oid_Inputs.md'), reads: ['tipsref', 'refcpi', 'cpihist'],
+    { id: '8.1', name: ['Load OID', 'inputs'], href: V(KTX + '8.1_Load_Oid_Inputs.md'),
       out: { '8.2': ['TIPS reference rows', 'daily Ref CPI', 'monthly CPI-U'], '8.3': ['TIPS reference rows', 'daily Ref CPI'] } },
-    { id: '8.2', name: ['Calculate', 'TIPS OID'], href: V(KTX + '8.2_Calculate_Tips_Oid.md'), reads: [], out: { '8.3': ['OID'] } },
-    { id: '8.3', name: ['Render OID', 'calculator'], href: V(KTX + '8.3_Render_Oid_Calculator.md'), reads: [], out: { '8.2': ['OID Calculator User Selections'] } },
-    { id: '8.4', name: ['Load', 'documents'], href: V(KTX + '8.4_Load_Documents.md'), reads: ['taxdocs'], out: { '8.5': ['Document Text'] } },
-    { id: '8.5', name: ['Render', 'documents'], href: V(KTX + '8.5_Render_Documents.md'), reads: [], out: {} },
+    { id: '8.2', name: ['Calculate', 'TIPS OID'], href: V(KTX + '8.2_Calculate_Tips_Oid.md'), out: { '8.3': ['OID'] } },
+    { id: '8.3', name: ['Render OID', 'calculator'], href: V(KTX + '8.3_Render_Oid_Calculator.md'), out: { '8.2': ['OID Calculator User Selections'] } },
+    { id: '8.4', name: ['Load', 'documents'], href: V(KTX + '8.4_Load_Documents.md'), out: { '8.5': ['Document Text'] } },
+    { id: '8.5', name: ['Render', 'documents'], href: V(KTX + '8.5_Render_Documents.md'), out: {} },
   ];
   const SX = 40, SW = 215, PR = 58, UX = 1190, UW = 145;
   const sy = i => [250, 380, 510, 740][i];
@@ -2085,7 +2110,7 @@ function level2TaxationOfTreasuries() {
   const [vx, vy, vw, vh] = SM.viewBox(W, H);
   const P = [`<svg viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="Level 2 for Taxation of Treasuries: five processes reading four data stores. No process writes a data store. Amber circles are the shared modules its processes call.">`, marker()];
   const sIdx = Object.fromEntries(stores.map((s, i) => [s.id, i]));
-  procs.forEach(p => p.reads.forEach(id => {
+  procs.forEach(p => readsOf(p.id, stores).concat(p.also || []).forEach(id => {
     const y = sy(sIdx[id]), [x2, y2] = toCircle(SX + SW + 5, y, px[p.id], py[p.id], PR);
     P.push(flow(SX + SW + 5, y, x2, y2, { obstacles: OBS }));
   }));
@@ -2152,6 +2177,69 @@ const outputs = [
   ['knowledge/DFD_LEVEL2_SEASONALADJUSTMENTS.html', level2SeasonalAdjustments()],
   ['knowledge/DFD_LEVEL2_TAXATIONOFTREASURIES.html', level2TaxationOfTreasuries()],
 ];
+// ── store views ─────────────────────────────────────────────────────────────
+// One page per data store: the processes that write it on the left and the processes that read it on
+// the right. A store on any other diagram opens its view; the store on its view opens its definition.
+const DICT = fs.readFileSync(path.join(ROOT, 'knowledge/DATA_DICTIONARY.md'), 'utf8');
+const titleOf = id => {
+  const m = new RegExp(`<a id="${id.toLowerCase()}"></a>[^\\n]*?\\*\\*(.+?) \\(${id}\\)\\*\\*`).exec(DICT);
+  if (!m) { console.error(`${id} has no entry in DATA_DICTIONARY.md`); process.exit(1); }
+  return m[1];
+};
+// Each process as the lowest diagram that draws it names it.
+const drawn = {};
+const depth = rel => Number(/DFD_LEVEL(\d)/.exec(rel)[1]);
+for (const [rel, html] of outputs) {
+  for (const m of html.matchAll(/<a class="process" href="[^"]*">[\s\S]*?<\/a>/g)) {
+    const id = /class="p-id"[^>]*>([^<]+)</.exec(m[0])[1];
+    const lines = [...m[0].matchAll(/class="p-name"[^>]*>([^<]*)</g)].map(x => x[1]);
+    if (!drawn[id] || depth(rel) > depth(drawn[id].rel)) drawn[id] = { rel, lines };
+  }
+}
+for (const id of Object.keys(CONN.processes)) if (!drawn[id]) { console.error(`process ${id} is in connections.json and on no diagram`); process.exit(1); }
+
+function storeView(sid) {
+  const name = titleOf(sid), label = `${name} (${sid})`;
+  const ids = kind => Object.keys(CONN.processes).filter(p => (CONN.processes[p][kind] || []).includes(sid));
+  const writers = ids('writes').map(id => ({ id }));
+  const readers = ids('reads').map(id => ({ id }));
+  if (CONN.userDownloads.includes(sid)) readers.push({ user: true });
+  const PR = 56, ROW = 132, SW = 260, W = 1100;
+  const rows = Math.max(writers.length, readers.length, 1), H = rows * ROW + 80;
+  const cy = H / 2, LX = 140, RX = W - 140, SX = W / 2 - SW / 2;
+  const y = (i, n) => cy + (i - (n - 1) / 2) * ROW + 10;
+  const P = [`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}: the processes that write it and the processes that read it.">`, marker()];
+  writers.forEach((p, i) => P.push(flow(LX + PR + 3, y(i, writers.length), SX - 5, cy, { bows: [0] })));
+  readers.forEach((p, i) => P.push(flow(SX + SW + 5, cy, p.user ? RX - 85 : RX - PR - 3, y(i, readers.length), { bows: [0] })));
+  P.push(`  <text class="flow-label" x="${LX}" y="30" text-anchor="middle">${writers.length ? 'written by' : 'no process writes it'}</text>`);
+  P.push(`  <text class="flow-label" x="${RX}" y="30" text-anchor="middle">${readers.length ? 'read by' : 'no process reads it'}</text>`);
+  P.push(storeShape(SX, cy, SW, DS(sid.toLowerCase()), name));
+  const proc = (p, x, py) => p.user
+    ? `  <g class="entity"><rect x="${x - 80}" y="${py - 26}" width="160" height="52" rx="3"/><text class="e-name" x="${x}" y="${py + 5}">User download</text></g>`
+    : procShape(x, py, PR, path.basename(drawn[p.id].rel), p.id, drawn[p.id].lines);
+  writers.forEach((p, i) => P.push(proc(p, LX, y(i, writers.length))));
+  readers.forEach((p, i) => P.push(proc(p, RX, y(i, readers.length))));
+  P.push('</svg>');
+  return page({
+    title: label, h1: esc(label), maxWidth: W, up: 'javascript:history.back()', upLabel: 'Back', svg: P.join(NL),
+    notes: ['  The store opens <a href="' + DS(sid.toLowerCase()) + '">its Data Dictionary entry</a>. A process opens the diagram that draws it.'].join(NL)
+  });
+}
+const STORE_IDS = [...new Set(Object.values(CONN.processes).flatMap(p => [...(p.reads || []), ...(p.writes || [])]))]
+  .sort((a, b) => a.slice(1) - b.slice(1));
+const toView = html => html.replace(/(<a class="store" href=")viewer\.html#\/md\/knowledge\/DATA_DICTIONARY\.md#s(\d+)"/g,
+  (m, a, n) => STORE_IDS.includes('S' + n) ? `${a}DFD_STORE_S${n}.html"` : m);
+outputs.forEach(o => { o[1] = toView(o[1]); });
+STORE_IDS.forEach(sid => outputs.push([`knowledge/DFD_STORE_${sid}.html`, storeView(sid)]));
+
+// Level 0 is hand-written, so the build fails when it lacks a flow an external entity sends.
+for (const [id, p] of Object.entries(CONN.processes)) {
+  for (const [eid, flows] of Object.entries(p.from || {})) {
+    titleOf(eid);
+    for (const f of flows) if (!mapHtml.includes(`>${f}</tspan>`)) { console.error(`Level 0 has no "${f}" flow (${eid} to ${id})`); process.exit(1); }
+  }
+}
+
 if (unlinked.size) {
   console.log(String.fromCharCode(10) + "flow labels with no Data Dictionary entry:");
   [...unlinked].sort().forEach(u => console.log('  ' + u));

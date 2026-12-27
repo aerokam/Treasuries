@@ -8,6 +8,8 @@ State of the levelled data flow diagrams and the spec rewrite that goes with the
 
 **The diagrams are generated.** `scripts/build-dfd.cjs` holds one model and emits every level below the context diagram, so a diagram cannot drift from what it describes. Run `node scripts/build-dfd.cjs` after any model change and commit the regenerated HTML with it.
 
+**Which processes read and write each data store, and which external entities feed each process, are held in [connections.json](./connections.json)** and nowhere else in the model. The diagrams draw those connections from it, and a higher-level process is the union of the processes numbered under it. A data store on any diagram opens its view, `DFD_STORE_S<n>.html`, which shows the processes that write it and read it; the store on that view opens its Data Dictionary entry. Flows between processes, user flows and shared-module calls are still in the script. Level 0 is hand-written, and the build fails when it lacks a flow an external entity sends.
+
 | Level | File | Generated |
 |---|---|---|
 | 0, context | `knowledge/DFD_LEVEL0.html` | no, hand-written |
