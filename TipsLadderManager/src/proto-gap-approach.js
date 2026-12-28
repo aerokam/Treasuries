@@ -2,15 +2,16 @@
 // Three approaches to the gap years. A year before the Upper Bracket Year that holds more than its
 // DARA is an Excess TIPS year in all three (the engine's `retention` option):
 //   match  - Duration matching: the engine sizes the excess (2.0 §Retained Bracket Excess).
-//   retain - Retain current excess: the excess held is kept and no more is bought. It is sold, earliest
-//            maturity year first, only to pay for a funded year that a new issue has filled.
+//   use    - Use current excess: the excess held stays where it is, up to the gap total cost. What the gap
+//            years do not need is sold, earliest maturity year first. A shortfall is bought at the Active
+//            Lower Bracket.
 //   none   - No gap coverage: the gap years get a DARA of 0.
 import { runFundedRebalance, computePortfolioARAByYear, getGapYears, calculatePIPerBond } from './rebalance-lib.js';
 import { UPPER_BRACKET_YEAR } from './before-state-lib.js';
 import { bondCalcs, calculateMDuration } from '../../shared/src/bond-math.js';
 
 export const APPROACHES = [
-  ['retain', 'Retain current excess'],
+  ['use', 'Use current excess'],
   ['match', 'Duration matching'],
   ['none', 'No gap coverage'],
 ];
@@ -48,7 +49,7 @@ export function runGapApproach(approach, args) {
   const unstated = args.daraPlanUnedited && !args.daraPlanIsStated;
   if (approach === 'match' && unstated) return runFundedRebalance(args);
   if (unstated) throw new Error('Load or set a DARA Plan first: without one, no year holds more than its DARA.');
-  const { holdings, tipsMarketData, refCPI } = args;
+  const { tipsMarketData, refCPI } = args;
   const dara = statedDara(args);
   const years = excessYears(args, dara);
   const run = extra => runFundedRebalance({ ...args, daraByYear: dara, daraPlanIsStated: true, daraPlanUnedited: false, ...extra });
@@ -58,28 +59,23 @@ export function runGapApproach(approach, args) {
     return run({ retention: { years } });
   }
 
-  const sell = new Map();   // cusip -> quantity of excess to sell
+  const sell = new Map();   // cusip -> quantity of excess to sell (negative: to buy)
   const hold = () => run({ bracketMode: '3bracket', retention: { years, hold: true, sell } });
   const first = hold();
 
-  // Funded years above the latest excess year that hold nothing: a new issue has filled a gap year.
-  if (!years.length) return first;
-  const latest = years[years.length - 1];
-  const heldYears = new Set(holdings.map(h => tipsMarketData.get(h.cusip)?.maturity.getFullYear()));
-  let need = 0;
-  for (const d of first.details) {
-    if (d.fundedYear <= latest || d.fundedYear >= UPPER_BRACKET_YEAR || heldYears.has(d.fundedYear)) continue;
-    const b = tipsMarketData.get(d.cusip);
-    if (b) need += qtyAfter(d) * bondCalcs(b, refCPI).costPerBond;
-  }
-  if (need <= 0) return first;
-  for (const d of [...first.details].sort((a, b) => a.fundedYear - b.fundedYear)) {
-    if (!years.includes(d.fundedYear) || !(d.excessQtyAfter > 0)) continue;
-    const cpb = bondCalcs(tipsMarketData.get(d.cusip), refCPI).costPerBond;
-    const n = Math.min(d.excessQtyAfter, Math.max(0, Math.round(need / cpb)));
-    if (!n) continue;
-    sell.set(d.cusip, n);
-    need -= n * cpb;
+  const costOf = cusip => bondCalcs(tipsMarketData.get(cusip), refCPI).costPerBond;
+  const excess = first.details.filter(d => d.isGapBracket && d.excessQtyAfter > 0).sort((a, b) => a.fundedYear - b.fundedYear);
+  let surplus = excess.reduce((s, d) => s + d.excessQtyAfter * costOf(d.cusip), 0) - (first.summary.gapParams?.totalCost ?? 0);
+  if (surplus > 0) {
+    for (const d of excess) {
+      const n = Math.min(d.excessQtyAfter, Math.floor(surplus / costOf(d.cusip)));
+      if (!n) continue;
+      sell.set(d.cusip, n);
+      surplus -= n * costOf(d.cusip);
+    }
+  } else if (first.summary.newLowerCUSIP) {
+    const n = Math.round(-surplus / costOf(first.summary.newLowerCUSIP));
+    if (n) sell.set(first.summary.newLowerCUSIP, -n);
   }
   return sell.size ? hold() : first;
 }

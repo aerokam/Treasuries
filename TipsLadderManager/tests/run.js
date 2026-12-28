@@ -4175,14 +4175,18 @@ console.log('\nIndex Ratio decimals in drills — nine where it feeds Cost per T
   const daraByYear = new Map();
   for (let y = FIRST_YEAR; y <= lastYear; y++) daraByYear.set(y, DARA);
   const args = { dara: DARA, bracketMode: '3bracket', holdings, tipsMarketData: tmd, refCPI, settlementDate, bondHolidays, daraByYear, daraPlanIsStated: true, firstYearOverride: FIRST_YEAR, lastYearOverride: lastYear };
-  const retained = runGapApproach('retain', args);
-  const inExcessYears = retained.details.filter(d => excessYears.includes(d.fundedYear));
-  assert('Prototype: Retain current excess shows Excess TIPS in all three years that hold more than DARA', new Set(inExcessYears.filter(d => d.excessQtyAfter > 0).map(d => d.fundedYear)).size, 3);
-  assert('Prototype: Retain current excess trades nothing in the years holding the excess', inExcessYears.filter(d => (d.fundedYearQtyDelta || 0) + (d.excessQtyDelta || 0) !== 0).length, 0);
-  assert('Prototype: Retain current excess keeps the Excess TIPS quantities', inExcessYears.filter(d => d.excessQtyAfter !== d.excessQtyBefore).length, 0);
-  assert('Prototype: with no trades, Retain current excess leaves every funded year amount unchanged', retained.details.filter(d => d.araBeforeTotal != null && Math.round(d.araBeforeTotal) !== Math.round(d.araAfterTotal) && !retained.details.some(r => (r.fundedYearQtyDelta || 0) + (r.excessQtyDelta || 0) !== 0)).length, 0);
+  const used = runGapApproach('use', args);
+  const inExcessYears = used.details.filter(d => excessYears.includes(d.fundedYear));
+  const costOf = d => d.excessQtyAfter * d.costPerBond;
+  const kept = used.details.filter(d => d.isGapBracket && d.excessQtyAfter > 0).reduce((s, d) => s + costOf(d), 0);
+  const gapCost = used.summary.gapParams.totalCost;
+  assert('Prototype: Use current excess keeps at least the gap total cost', kept >= gapCost, true);
+  assert('Prototype: Use current excess keeps less than one TIPS more than the gap total cost', kept - gapCost < Math.max(...inExcessYears.map(d => d.costPerBond)), true);
+  assert('Prototype: Use current excess buys no Excess TIPS', used.details.filter(d => d.excessQtyAfter > d.excessQtyBefore).length, 0);
+  const lastSold = Math.max(0, ...inExcessYears.filter(d => d.excessQtyAfter < d.excessQtyBefore).map(d => d.fundedYear));
+  assert('Prototype: Use current excess sells the earliest maturity year first', inExcessYears.filter(d => d.fundedYear < lastSold && d.excessQtyAfter > 0).length, 0);
   const columns = compareApproaches(args);
-  assert('Prototype: Retain current excess buys no more TIPS than Duration matching', columns[0].bought <= columns[1].bought, true);
+  assert('Prototype: Use current excess buys no more TIPS than Duration matching', columns[0].bought <= columns[1].bought, true);
   assert('Prototype: No gap coverage holds no Excess TIPS', columns[2].excessCost, 0);
 }
 

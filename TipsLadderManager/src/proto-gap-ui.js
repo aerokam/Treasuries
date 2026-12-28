@@ -1,16 +1,16 @@
 // PROTOTYPE, not yet specified. Does nothing unless the page address carries ?proto=gap.
 import { runFundedRebalance } from './rebalance-lib.js';
-import { APPROACHES, runGapApproach, compareApproaches } from './proto-gap-approach.js';
+import { runGapApproach, compareApproaches } from './proto-gap-approach.js';
 
 const active = new URLSearchParams(globalThis.location?.search ?? '').get('proto') === 'gap';
 
 const GROUPS = [
-  ['Gap years', ['field-proto-approach', 'field-bracket-mode']],
+  ['Gap years', ['field-bracket-mode']],
   ['Which TIPS to buy', ['field-build-maturity', 'field-build-coupon', 'field-alloc-policy']],
   ['Coupons and cash counted', ['field-pre-ladder']],
 ];
 
-let approachSelect = null, resultsBox = null;
+let chosen = 'use', resultsBox = null, resultsToggle = null;
 
 // The holdings file (with its DARA Plan) the page loads at start in place of the sample files.
 export const everyExcessYear = active;
@@ -18,7 +18,7 @@ export const startupHoldingsFile = active ? 'ProtoGapHoldings.csv' : null;
 
 export function rebalanceForApproach(args) {
   if (!active) return runFundedRebalance(args);
-  const result = runGapApproach(approachSelect.value, args);
+  const result = runGapApproach(chosen, args);
   showComparison(args);
   return result;
 }
@@ -34,13 +34,13 @@ function showComparison(args) {
     ['Average modified duration of Excess TIPS', c => years(c.excessDuration)],
     ['Average duration of gap years', c => years(c.gapDuration)],
   ];
-  const chosen = approachSelect.value;
   resultsBox.innerHTML = '<table class="proto-compare"><thead><tr><th>Results</th>'
     + columns.map(c => `<th data-approach="${c.key}" class="${c.key === chosen ? 'on' : ''}">${c.label}</th>`).join('')
     + '</tr></thead><tbody>'
     + rows.map(([name, value]) => '<tr><td>' + name + '</td>'
       + columns.map(c => `<td class="${c.key === chosen ? 'on' : ''}">${c.error ? '–' : value(c)}</td>`).join('') + '</tr>').join('')
     + '</tbody></table>';
+  resultsToggle.hidden = false;
 }
 
 function setUp() {
@@ -50,23 +50,18 @@ function setUp() {
   const style = document.createElement('style');
   style.textContent = `
     #proto-settings { display:flex; flex-wrap:wrap; gap:10px; margin-top:8px; }
-    #proto-settings[hidden] { display:none; }
+    #proto-settings[hidden], #proto-results[hidden], #proto-results-btn[hidden] { display:none; }
+    #proto-settings-btn, #proto-results-btn { align-self:flex-end; }
     #proto-settings fieldset { border:1px solid var(--tab-inactive-bg); border-radius:6px; margin:0; padding:4px 10px 8px; display:flex; flex-wrap:wrap; gap:8px 16px; }
     #proto-settings legend { font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.08em; padding:0 4px; }
     .proto-compare { border-collapse:collapse; background:#fff; color:var(--portal-text-main); font-size:12px; margin-top:8px; }
     .proto-compare th { background:var(--portal-text-main); color:var(--portal-text-on-dark); padding:5px 12px; cursor:pointer; }
+    .proto-compare th[data-approach]:hover { text-decoration:underline; }
     .proto-compare th.on { background:var(--tab-active-bg); }
     .proto-compare td { padding:4px 12px; border-bottom:1px solid #eee; text-align:right; }
     .proto-compare td:first-child { text-align:left; }
     .proto-compare td.on { background:#e2f3f3; font-weight:700; }`;
   document.head.appendChild(style);
-
-  const field = document.createElement('div');
-  field.className = 'field';
-  field.id = 'field-proto-approach';
-  field.innerHTML = '<label for="proto-approach">Approach</label><select id="proto-approach">'
-    + APPROACHES.map(([key, label]) => `<option value="${key}">${label}</option>`).join('') + '</select>';
-  approachSelect = field.querySelector('select');
 
   const panel = document.createElement('div');
   panel.id = 'proto-settings';
@@ -75,7 +70,7 @@ function setUp() {
     const group = document.createElement('fieldset');
     group.innerHTML = `<legend>${title}</legend>`;
     for (const id of ids) {
-      const el = id === field.id ? field : document.getElementById(id);
+      const el = document.getElementById(id);
       if (el) group.appendChild(el);
     }
     panel.appendChild(group);
@@ -90,18 +85,27 @@ function setUp() {
     panel.hidden = !panel.hidden;
     toggle.textContent = 'Settings ' + (panel.hidden ? '▾' : '▴');
   });
-  runRow.appendChild(toggle);
-  card.insertBefore(panel, runRow);
-
+  resultsToggle = document.createElement('button');
+  resultsToggle.type = 'button';
+  resultsToggle.id = 'proto-results-btn';
+  resultsToggle.className = 'menu-select';
+  resultsToggle.textContent = 'Hide results';
+  resultsToggle.hidden = true;
   resultsBox = document.createElement('div');
   resultsBox.id = 'proto-results';
-  card.insertBefore(resultsBox, runRow.nextSibling);
-  const run = () => { const btn = document.getElementById('run-btn'); if (!btn.disabled) btn.click(); };
+  resultsToggle.addEventListener('click', () => {
+    resultsBox.hidden = !resultsBox.hidden;
+    resultsToggle.textContent = resultsBox.hidden ? 'Show results' : 'Hide results';
+  });
+
+  // Both buttons sit beside Run, ahead of the buttons a run adds, so that neither moves; what they open is below the row.
+  document.getElementById('run-btn').after(toggle, resultsToggle);
+  runRow.after(panel, resultsBox);
   resultsBox.addEventListener('click', e => {
     const key = e.target.dataset.approach;
-    if (key) { approachSelect.value = key; run(); }
+    const btn = document.getElementById('run-btn');
+    if (key && !btn.disabled) { chosen = key; btn.click(); }
   });
-  approachSelect.addEventListener('change', run);
 }
 
 if (active) setUp();
