@@ -12,6 +12,7 @@ import { findSpikes, smoothCurve } from '../src/shape-math.js';
 import { buildDurationPopupRows, buildBracketWeightDrill, buildFuture30yDurationPopupRows, buildFuture30yLMIDrill, buildSyntheticPIDrill, buildDrillHTML, buildIndexRatioDrill, buildCashFlowEventDrill, buildTradeTicketCostDrill } from '../src/drill.js';
 import { rankForYear, levelValues } from '../src/allocation-policy.js';
 import { runBuild } from '../src/build-lib.js';
+import { runGapApproach, compareApproaches } from '../src/proto-gap-approach.js';
 import { parseBrokerCSV } from '../src/broker-import.js';
 import { detectHoldingsFormat, parseHoldingsFile, maturedOnOrBefore } from '../src/holdings-import.js';
 import { loadMarketData, nextBondTradingDay, lookupRefCpi } from '../../shared/src/market-data.js';
@@ -4163,6 +4164,22 @@ console.log('\nIndex Ratio decimals in drills — nine where it feeds Cost per T
   const ev = buildCashFlowEventDrill({ refCPI: 337.123456789, datedDateRefCpi: 250, indexRatio: bc.indexRatio, paymentIndexRatio: bc.paymentIndexRatio, principalPerBond: bc.principalPerBond, coupon: 0.01, qty: 1, amount: 1, type: 'principal' });
   assert('Index Ratio drills: a Cash Flow Calendar event shows the payment Index Ratio to five decimals', ev.find(r => r.label === 'Index ratio').value, bc.paymentIndexRatio.toFixed(5));
   assert('Index Ratio drills: the Inflation-Adjusted Principal per TIPS of the event is 1,000 x the ratio shown', ev.find(r => r.label === 'Inflation-Adjusted Principal per TIPS').value, '$' + (1000 * Number(bc.paymentIndexRatio.toFixed(5))).toLocaleString('en-US', { minimumFractionDigits: 2 }));
+}
+
+// ── Prototype: approaches to the gap years (src/proto-gap-approach.js) ───────
+{
+  const tmd = tipsMarketData, lastYear = 2056, DARA = 10000, gap = getGapYears(tmd);
+  const built = runBuild({ dara: DARA, firstYear: FIRST_YEAR, lastYear, tipsMarketData: tmd, refCPI, settlementDate, bondHolidays });
+  const excessYears = [gap[0] - 3, gap[0] - 2, gap[0] - 1];
+  const holdings = built.details.filter(d => d.fundedYearQty).map(d => ({ cusip: d.cusip, qty: excessYears.includes(d.fundedYear) ? Math.round(d.fundedYearQty * 2.5) : d.fundedYearQty }));
+  const daraByYear = new Map();
+  for (let y = FIRST_YEAR; y <= lastYear; y++) daraByYear.set(y, DARA);
+  const args = { dara: DARA, bracketMode: '3bracket', holdings, tipsMarketData: tmd, refCPI, settlementDate, bondHolidays, daraByYear, daraPlanIsStated: true, firstYearOverride: FIRST_YEAR, lastYearOverride: lastYear };
+  const trades = result => result.details.filter(d => excessYears.includes(d.fundedYear) && ((d.fundedYearQtyDelta || 0) + (d.excessQtyDelta || 0)) !== 0).length;
+  assert('Prototype: Retain current excess trades nothing in the years holding the excess', trades(runGapApproach('retain', args)), 0);
+  const columns = compareApproaches(args);
+  assert('Prototype: Retain current excess buys no more TIPS than Duration matching', columns[0].bought <= columns[1].bought, true);
+  assert('Prototype: No gap coverage covers no gap cost', columns[2].gapCostCovered, 0);
 }
 
 console.log(`\n${passed + failed} tests: ${passed} passed, ${failed} failed`);

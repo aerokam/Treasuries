@@ -732,6 +732,7 @@ import { runBuild } from './src/build-lib.js';
 import { maxLastYear, tipsMaturingAfterExclusion, defaultFirstYear, simulatedPayments } from './src/ladder-core.js';
 import { SYNTHETIC_INDEX_RATIO } from './src/gap-math.js';
 import { renderTable, COLS } from './src/render.js';
+import { rebalanceForApproach } from './src/proto-gap-ui.js';
 import { buildDrillHTML, buildDurationPopupRows, buildWeightedDurationPopupRows, buildWeightedYieldPopupRows, buildWeightedSaYieldPopupRows, buildFuture30yDurationPopupRows, buildIndexRatioDrill, buildRefCpiDrill, buildPIPerBondDrill, buildPreLadderPoolDrill, buildTradeTicketCostDrill, buildTradeTicketAccruedDrill, buildTradeTicketTotalDrill, buildCashFlowDateDrill, buildCashFlowEventDrill, cashFlowEventLabel, simulatedTipsName, fm2, buildGapYearDurationDrill, buildFuture30yYearDurationDrill, buildBracketWeightDrill, buildSyntheticPIDrill, buildSyntheticLMIDrill, buildFuture30yLMIDrill } from './src/drill.js';
 import { showPopup, hidePopup } from './src/popup.js';
 import { makeDraggableResizable } from './src/modal.js';
@@ -4133,7 +4134,7 @@ document.getElementById('run-btn').addEventListener('click', async () => {
       // Written to the store too, so the per-year DARA fields show the 0.
       if (picked) for (const year of _pickerYears()) if (!_yearMaturityOverrides.get(year)?.length) _daraByYearStore.set(year, 0);
       const _runDaraByYear = getDaraByYear();
-      const result = runFundedRebalance({
+      const result = rebalanceForApproach({
         dara: finalDara,
         bracketMode: document.getElementById('bracket-mode').value,
         holdings: currentHoldingsArray, tipsMarketData, refCPI, settlementDate,
