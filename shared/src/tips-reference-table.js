@@ -340,7 +340,10 @@ export function createTipsReferenceTable(o) {
   // 6.4: the rows the table shows, in its sort order, with the columns it shows.
   function exportCsv() {
     const cols = visibleCols();
-    const lines = [cols.map(c => c.label).join(',')].concat(getFilteredSorted().map(r =>
+    // The header figures, each label in the first column and its value in the Maturity column (6.4).
+    const figures = [['Settlement Date', settlementDateStr], ['Settlement Ref CPI', settlementRefCpiEl.textContent]];
+    if (hasQuotes) figures.unshift(['Price Date', o.tradeDateStr]);
+    const lines = figures.map(f => f.join(',')).concat(cols.map(c => c.label).join(','), getFilteredSorted().map(r =>
       cols.map(col => {
         const v = cellDisplay(r, col);
         return v.indexOf(',') !== -1 ? '"' + v + '"' : v;

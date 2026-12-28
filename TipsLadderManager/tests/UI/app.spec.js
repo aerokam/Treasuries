@@ -3244,6 +3244,17 @@ test('TIPS Reference popup: shows the shared table, Index Ratio to five decimals
   expect(Math.abs(Number(after[col('Cost')].replace(/,/g, '')) - expectedCost)).toBeLessThanOrEqual(0.12);
   await qtyInput.fill('1');
 
+  // The export states the header figures above the column headers, each value in the Maturity column (6.4).
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#tipsref-export').click()]);
+  const csv = (readFileSync(await download.path(), 'utf8')).split('\n');
+  const meta = page.locator('#tipsref-meta');
+  expect(csv.slice(0, 3)).toEqual([
+    'Price Date,' + await meta.locator('.trt-price-date .trt-meta-val').textContent(),
+    'Settlement Date,' + await meta.locator('.trt-picker').inputValue(),
+    'Settlement Ref CPI,' + await meta.locator('.trt-settlement-ref-cpi').textContent(),
+  ]);
+  expect(csv[3].split(',').slice(0, 2)).toEqual(['CUSIP', 'Maturity']);
+
   // Another Settlement Date recalculates the figures that need no price and drops the ones that do.
 
   const picker = page.locator('#tipsref-meta .trt-picker');
