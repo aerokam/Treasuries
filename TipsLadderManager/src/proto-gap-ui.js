@@ -32,7 +32,7 @@ function showComparison(args) {
     ['TIPS sold', c => c.sold], ['TIPS bought', c => c.bought], ['Net Cash', c => money(c.netCash)],
     ['Cost of Excess TIPS', c => money(c.excessCost)], ['Gap total cost', c => money(c.gapCost)],
     ['Average modified duration of Excess TIPS', c => years(c.excessDuration)],
-    ['Average duration of gap years', c => years(c.gapDuration)],
+    ['Average duration of gap years', c => years(c.gapCost ? c.gapDuration : null)],
   ];
   resultsBox.innerHTML = '<table class="proto-compare"><thead><tr><th>Results</th>'
     + columns.map(c => `<th data-approach="${c.key}" class="${c.key === chosen ? 'on' : ''}">${c.label}</th>`).join('')

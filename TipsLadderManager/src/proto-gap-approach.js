@@ -1,19 +1,17 @@
 // PROTOTYPE, not yet specified. Active in the app only with ?proto=gap (proto-gap-ui.js).
-// Three approaches to the gap years. A year before the Upper Bracket Year that holds more than its
-// DARA is an Excess TIPS year in all three (the engine's `retention` option):
+// Two approaches to the gap years; a gap year with a DARA of 0 gets no coverage in either. A year before the Upper Bracket Year that holds more than its
+// DARA is an Excess TIPS year in both (the engine's `retention` option):
 //   match  - Duration matching: the engine sizes the excess (2.0 §Retained Bracket Excess).
 //   use    - Use current excess: the excess held stays where it is, up to the gap total cost. What the gap
 //            years do not need is sold, earliest maturity year first. A shortfall is bought at the Active
 //            Lower Bracket.
-//   none   - No gap coverage: the gap years get a DARA of 0.
-import { runFundedRebalance, computePortfolioARAByYear, getGapYears, calculatePIPerBond } from './rebalance-lib.js';
+import { runFundedRebalance, computePortfolioARAByYear, calculatePIPerBond } from './rebalance-lib.js';
 import { UPPER_BRACKET_YEAR } from './before-state-lib.js';
 import { bondCalcs, calculateMDuration } from '../../shared/src/bond-math.js';
 
 export const APPROACHES = [
   ['use', 'Use current excess'],
   ['match', 'Duration matching'],
-  ['none', 'No gap coverage'],
 ];
 
 const LOWEST_EXCESS_YEAR = 2032;
@@ -54,10 +52,6 @@ export function runGapApproach(approach, args) {
   const years = excessYears(args, dara);
   const run = extra => runFundedRebalance({ ...args, daraByYear: dara, daraPlanIsStated: true, daraPlanUnedited: false, ...extra });
   if (approach === 'match') return run({ retention: { years } });
-  if (approach === 'none') {
-    for (const y of getGapYears(tipsMarketData)) if (dara.has(y)) dara.set(y, 0);
-    return run({ retention: { years } });
-  }
 
   const sell = new Map();   // cusip -> quantity of excess to sell (negative: to buy)
   const hold = () => run({ bracketMode: '3bracket', retention: { years, hold: true, sell } });
@@ -80,7 +74,7 @@ export function runGapApproach(approach, args) {
   return sell.size ? hold() : first;
 }
 
-// The results of all three approaches side by side.
+// The results of both approaches side by side.
 export function compareApproaches(args) {
   const { tipsMarketData, refCPI, settlementDate } = args;
   const match = runGapApproach('match', args);

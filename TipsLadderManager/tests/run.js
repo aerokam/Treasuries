@@ -4187,7 +4187,12 @@ console.log('\nIndex Ratio decimals in drills — nine where it feeds Cost per T
   assert('Prototype: Use current excess sells the earliest maturity year first', inExcessYears.filter(d => d.fundedYear < lastSold && d.excessQtyAfter > 0).length, 0);
   const columns = compareApproaches(args);
   assert('Prototype: Use current excess buys no more TIPS than Duration matching', columns[0].bought <= columns[1].bought, true);
-  assert('Prototype: No gap coverage holds no Excess TIPS', columns[2].excessCost, 0);
+  const noGap = new Map(args.daraByYear);
+  for (const y of gap) noGap.set(y, 0);
+  for (const approach of ['use', 'match']) {
+    assert(`Prototype: gap years with a DARA of 0 leave no Excess TIPS (${approach})`,
+      runGapApproach(approach, { ...args, daraByYear: noGap }).details.reduce((s, d) => s + (d.excessQtyAfter || 0), 0), 0);
+  }
 }
 
 console.log(`\n${passed + failed} tests: ${passed} passed, ${failed} failed`);
