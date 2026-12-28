@@ -907,7 +907,13 @@ export function sizeLadder({
     // around them (2.0 §Retained Bracket Excess); otherwise it is the plain two-bracket match.
     const retainedLegs = gapRetained?.retained ?? [];
     let wL, wU, exL, exU, retainedQty0 = [];
-    if (!retainedLegs.length) {
+    if (gapRetained?.hold) {
+      // PROTOTYPE: the excess is the quantity kept, with no duration match solved.
+      exL = gapRetained.activeHeldQty; exU = gapRetained.upperHeldQty;
+      retainedQty0 = retainedLegs.map(r => r.heldQty);
+      wL = params.totalCost > 0 ? exL * lowerCPB / params.totalCost : 0;
+      wU = params.totalCost > 0 ? exU * upperCPB / params.totalCost : 0;
+    } else if (!retainedLegs.length) {
       ({ lowerWeight: wL, upperWeight: wU } = bracketWeights(lowerDur, upperDur, params.avgDuration));
       ({ lowerExQty: exL, upperExQty: exU } = bracketExcessQtys(params.totalCost, wL, wU, lowerCPB, upperCPB));
     } else {

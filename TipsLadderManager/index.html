@@ -732,7 +732,7 @@ import { runBuild } from './src/build-lib.js';
 import { maxLastYear, tipsMaturingAfterExclusion, defaultFirstYear, simulatedPayments } from './src/ladder-core.js';
 import { SYNTHETIC_INDEX_RATIO } from './src/gap-math.js';
 import { renderTable, COLS } from './src/render.js';
-import { rebalanceForApproach } from './src/proto-gap-ui.js';
+import { rebalanceForApproach, startupHoldingsFile, everyExcessYear } from './src/proto-gap-ui.js';
 import { buildDrillHTML, buildDurationPopupRows, buildWeightedDurationPopupRows, buildWeightedYieldPopupRows, buildWeightedSaYieldPopupRows, buildFuture30yDurationPopupRows, buildIndexRatioDrill, buildRefCpiDrill, buildPIPerBondDrill, buildPreLadderPoolDrill, buildTradeTicketCostDrill, buildTradeTicketAccruedDrill, buildTradeTicketTotalDrill, buildCashFlowDateDrill, buildCashFlowEventDrill, cashFlowEventLabel, simulatedTipsName, fm2, buildGapYearDurationDrill, buildFuture30yYearDurationDrill, buildBracketWeightDrill, buildSyntheticPIDrill, buildSyntheticLMIDrill, buildFuture30yLMIDrill } from './src/drill.js';
 import { showPopup, hidePopup } from './src/popup.js';
 import { makeDraggableResizable } from './src/modal.js';
@@ -956,12 +956,11 @@ async function loadData() {
     const fileInput = document.getElementById('holdings-file');
     if (!fileInput.files.length) {
       try {
-        let samplePath = './data/SampleHoldings.csv';
-        let sampleRes = await fetch(samplePath);
-        if (!sampleRes.ok) { samplePath = 'data/SampleHoldings.csv'; sampleRes = await fetch(samplePath); }
+        const sampleName = startupHoldingsFile ?? 'SampleHoldings.csv';
+        const sampleRes = await fetch('./data/' + sampleName);
         if (sampleRes.ok) {
           const blob = await sampleRes.blob();
-          const file = new File([blob], 'SampleHoldings.csv', { type: 'text/csv' });
+          const file = new File([blob], sampleName, { type: 'text/csv' });
           const dt = new DataTransfer(); dt.items.add(file);
           fileInput.files = dt.files;
           fileInput.dispatchEvent(new Event('change'));
@@ -972,7 +971,7 @@ async function loadData() {
           // setting up the per-year panel (_panelYearRange) -- the 'change' handler above is async
           // and dispatchEvent doesn't wait for it, so poll briefly rather than race it.
           for (let i = 0; i < 100 && !_panelYearRange; i++) await new Promise(r => setTimeout(r, 50));
-          if (_panelYearRange && _holdingsLoadToken === preloadToken) {
+          if (!startupHoldingsFile && _panelYearRange && _holdingsLoadToken === preloadToken) {
             let planPath = './data/SampleDaraPlan.csv';
             let planRes = await fetch(planPath);
             if (!planRes.ok) { planPath = 'data/SampleDaraPlan.csv'; planRes = await fetch(planPath); }
@@ -2957,7 +2956,7 @@ function _renderBeforeStatePreview() {
   if (rebalanceRendered) return;
 
   const { rows, gapYears, future30yYears } = computeBeforeState({
-    holdings: currentHoldingsArray, tipsMarketData, refCPI: rc, firstYear, lastYear, daraByYear: _daraByYearStore, settlementDate,
+    holdings: currentHoldingsArray, tipsMarketData, refCPI: rc, firstYear, lastYear, daraByYear: _daraByYearStore, settlementDate, everyLowerYear: everyExcessYear,
   });
 
   const summary = { firstYear, lastYear, gapYears, future30yYears, brackets: {}, bracketMode: document.getElementById('bracket-mode')?.value ?? '2bracket',

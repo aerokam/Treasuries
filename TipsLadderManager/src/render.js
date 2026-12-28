@@ -160,6 +160,7 @@ function bracketRoleLabel(fy, groupRows, mode, summary) {
       if (fy === b.lowerYear)        return 'Retained lower bracket year';
       if (fy === summary.newLowerYear) return 'Active lower bracket year';
       if (fy === b.upperYear)        return 'Upper bracket year';
+      if ((summary.retainedLegs ?? []).some(r => r.year === fy)) return 'Retained lower bracket year';
     } else {
       if (fy === b.lowerYear) return 'Lower bracket year';
       if (fy === b.upperYear) return 'Upper bracket year';

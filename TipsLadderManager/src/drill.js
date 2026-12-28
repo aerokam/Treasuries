@@ -1144,19 +1144,24 @@ export function buildDurationPopupRows(summary, mode) {
 
     const dv = (d, w) => d.toFixed(2) + '  \u00b7  ' + w.toFixed(4);
     rows.push({ heading: 'Bracket Years (modified duration \u00b7 weight)' });
+    // PROTOTYPE: retained legs carry a maturity only with Excess TIPS declared in several years; each gets a row.
+    const several = (summary.retainedLegs?.length ?? 0) > 1 && summary.retainedLegs[0].maturity
+      ? summary.retainedLegs.map(r => ({ dur: r.duration, weight: r.weight, label: MONTHS[r.maturity.getMonth()] + ' ' + r.maturity.getFullYear() }))
+      : null;
+    const retainedBuckets = several ?? [{ dur: lowerDuration, weight: w1, label: lowerLabel }];
     rows.push(
-      { label: wtLink('retained', 'retained lower: ' + lowerLabel),
-        value: dv(lowerDuration, w1) },
+      ...(several ? several.map(b => ({ label: 'retained lower: ' + b.label, value: dv(b.dur, b.weight) }))
+        : [{ label: wtLink('retained', 'retained lower: ' + lowerLabel), value: dv(lowerDuration, w1) }]),
       { label: wtLink('active', 'active lower: ' + activeLabel),
         value: dv(newLowerDuration, w2) },
       { label: wtLink('upper', 'upper: ' + upperLabel),
         value: dv(upperDuration, w3) }
     );
-    buckets.push({ dur: lowerDuration, weight: w1, label: lowerLabel });
+    buckets.push(...retainedBuckets);
     buckets.push({ dur: newLowerDuration, weight: w2, label: activeLabel });
     buckets.push({ dur: upperDuration, weight: w3, label: upperLabel });
 
-    rows.push({ sep: true }, ...durationMatchRows([w1, w2, w3], [lowerDuration, newLowerDuration, upperDuration], avg, 'bracket'));
+    rows.push({ sep: true }, ...durationMatchRows(buckets.map(b => b.weight), buckets.map(b => b.dur), avg, 'bracket'));
 
     // bracketWeightsN reports which condition blocked the solve; each is a different thing to tell
     // the reader, and only the first leaves the mean above short of the gap average.

@@ -99,7 +99,7 @@ export function getLowerBracketCandidateYears(tipsMarketData) {
 // years only). `lastYear` gates lower/upper candidates the same way
 // rebalance-lib.js's getGapYearBracketCandidates does — a ladder that hasn't reached the
 // structural gap yet has no candidates at all.
-export function detectBracketFlags({ heldARAByYear, tipsMarketData, lastYear, settlementDate = new Date() }) {
+export function detectBracketFlags({ heldARAByYear, tipsMarketData, lastYear, settlementDate = new Date(), everyLowerYear = false }) {
   const flags = new Map();
   const heldYears = new Set(Object.keys(heldARAByYear).map(Number));
   const gapYears = getGapYears(tipsMarketData);
@@ -149,7 +149,9 @@ export function detectBracketFlags({ heldARAByYear, tipsMarketData, lastYear, se
   if (minGap != null && lastYear >= minGap) {
     const lowerCandidates = getLowerBracketCandidateYears(tipsMarketData).filter(y => heldYears.has(y));
     const exceeding = lowerCandidates.filter(y => spikeByYear.has(y)).map(y => ({ year: y, ...spikeByYear.get(y) }));
-    if (exceeding.length > 0) {
+    // PROTOTYPE (everyLowerYear): the engine's `retention` option acts on every such year, so each is flagged.
+    if (everyLowerYear) for (const e of exceeding) flags.set(e.year, { value: e.value, excess: e.excess });
+    else if (exceeding.length > 0) {
       const chosen = exceeding.reduce((a, b) =>
         b.excess > a.excess ? b : (b.excess === a.excess && b.year > a.year ? b : a));
       flags.set(chosen.year, { value: chosen.value, excess: chosen.excess });
@@ -207,7 +209,7 @@ function heldQtyCostByYear(holdings, tipsMarketData, refCPI) {
 // year the user has already edited recalculates its excess against the entered value instead of
 // the median (3.0: "If the user edits a flagged year's DARA input ... the excess recalculates
 // immediately — raw ARA − entered DARA").
-export function computeBeforeState({ holdings, tipsMarketData, refCPI, firstYear, lastYear, daraByYear = null, settlementDate = new Date() }) {
+export function computeBeforeState({ holdings, tipsMarketData, refCPI, firstYear, lastYear, daraByYear = null, settlementDate = new Date(), everyLowerYear = false }) {
   const heldARAByYear = computePortfolioARAByYear(holdings, tipsMarketData, refCPI);
   const rangeARAByYear = computePortfolioARAByYear(holdings, tipsMarketData, refCPI, { firstYear, lastYear });
   const qtyCostByYear = heldQtyCostByYear(holdings, tipsMarketData, refCPI);
@@ -217,7 +219,7 @@ export function computeBeforeState({ holdings, tipsMarketData, refCPI, firstYear
   const future30yYears = [];
   for (let y = maxTipsYear + 1; y <= lastYear; y++) future30yYears.push(y);
 
-  const flags = detectBracketFlags({ heldARAByYear, tipsMarketData, lastYear, settlementDate });
+  const flags = detectBracketFlags({ heldARAByYear, tipsMarketData, lastYear, settlementDate, everyLowerYear });
 
   // Group held CUSIPs by funded year (consolidated qty across accounts/rows sharing a CUSIP).
   const byYearCusip = new Map(); // year -> Map(cusip -> qty)

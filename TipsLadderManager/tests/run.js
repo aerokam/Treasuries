@@ -4175,8 +4175,10 @@ console.log('\nIndex Ratio decimals in drills — nine where it feeds Cost per T
   const daraByYear = new Map();
   for (let y = FIRST_YEAR; y <= lastYear; y++) daraByYear.set(y, DARA);
   const args = { dara: DARA, bracketMode: '3bracket', holdings, tipsMarketData: tmd, refCPI, settlementDate, bondHolidays, daraByYear, daraPlanIsStated: true, firstYearOverride: FIRST_YEAR, lastYearOverride: lastYear };
-  const trades = result => result.details.filter(d => excessYears.includes(d.fundedYear) && ((d.fundedYearQtyDelta || 0) + (d.excessQtyDelta || 0)) !== 0).length;
-  assert('Prototype: Retain current excess trades nothing in the years holding the excess', trades(runGapApproach('retain', args)), 0);
+  const retained = runGapApproach('retain', args);
+  const inExcessYears = retained.details.filter(d => excessYears.includes(d.fundedYear));
+  assert('Prototype: Retain current excess shows Excess TIPS in all three years that hold more than DARA', new Set(inExcessYears.filter(d => d.excessQtyAfter > 0).map(d => d.fundedYear)).size, 3);
+  assert('Prototype: Retain current excess keeps the Excess TIPS quantities', inExcessYears.filter(d => d.excessQtyAfter !== d.excessQtyBefore).length, 0);
   const columns = compareApproaches(args);
   assert('Prototype: Retain current excess buys no more TIPS than Duration matching', columns[0].bought <= columns[1].bought, true);
   assert('Prototype: No gap coverage covers no gap cost', columns[2].gapCostCovered, 0);

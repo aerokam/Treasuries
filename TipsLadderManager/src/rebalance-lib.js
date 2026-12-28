@@ -859,7 +859,7 @@ export function inferScaledDARAFromPortfolio({ daraMap, median: _median, holding
   return { scaledMedian: foundDARA, scaledMap };
 }
 
-export function runRebalance({ dara, bracketMode = '2bracket', holdings: holdingsRaw, tipsMarketData, refCPI, settlementDate, daraByYear = null, lastYearOverride = null, preLadderInterest = false, firstYearOverride = null, maturityPref = 'last', couponPref = 'higher', allocationPolicy = 'equal', yearRankOverrides = null, yearOverrides = null, bondHolidays = new Set(), availableCash = 0, rmdCouponMode = 'all', tradeDate = settlementDate }) {
+export function runRebalance({ dara, bracketMode = '2bracket', holdings: holdingsRaw, tipsMarketData, refCPI, settlementDate, daraByYear = null, lastYearOverride = null, preLadderInterest = false, firstYearOverride = null, maturityPref = 'last', couponPref = 'higher', allocationPolicy = 'equal', yearRankOverrides = null, yearOverrides = null, bondHolidays = new Set(), availableCash = 0, rmdCouponMode = 'all', tradeDate = settlementDate, retention = null }) {
   const settleDateStr  = toDateStr(settlementDate);
   const settleDateDisp = fmtDate(settlementDate);
 
@@ -1221,12 +1221,26 @@ export function runRebalance({ dara, bracketMode = '2bracket', holdings: holding
     crossYearRetained = newLowerCUSIP !== brackets.lowerCUSIP;
   }
 
+  // PROTOTYPE (retention, set only by proto-gap-approach.js): further maturity years older than the active lower bracket
+  // whose Excess TIPS are retained bracket excess, beyond the one identifyBrackets picks. year -> the TIPS held most.
+  const extraRetained = new Map();
+  if (retention && is3Bracket && gapYears.length > 0) {
+    for (const y of retention.years) {
+      if (y >= newLowerYear || (crossYearRetained && y === brackets.lowerYear)) continue;
+      const h = [...(yearInfo[y]?.holdings ?? [])].sort((a, b) => b.qty - a.qty)[0];
+      if (h && tipsMarketData.get(h.cusip)?.maturity) extraRetained.set(y, { cusip: h.cusip, maturity: tipsMarketData.get(h.cusip).maturity });
+    }
+  }
+  const isGapBracketYear = y => gapYears.length > 0
+    && (y === brackets.lowerYear || y === brackets.upperYear || (is3Bracket && y === newLowerYear) || extraRetained.has(y));
+
   const future30yCoverYearSet = future30yYears.length > 0 ? new Set([future30yLowerYear, future30yUpperYear]) : new Set();
   const bracketYearSet = gapYears.length === 0 ? new Set()
     : is3Bracket
       ? new Set([brackets.lowerYear, brackets.upperYear, newLowerYear].filter(y => y != null))
       : new Set([brackets.lowerYear, brackets.upperYear].filter(y => y != null));
   for (const y of future30yCoverYearSet) bracketYearSet.add(y);
+  for (const y of extraRetained.keys()) bracketYearSet.add(y);
   const gapYearSet    = new Set(gapYears);
   const future30yYearSet = new Set(future30yYears);
   // The Excess TIPS and the Cover Excess are sold before they mature, so a bracket or cover year's
@@ -1249,6 +1263,7 @@ export function runRebalance({ dara, bracketMode = '2bracket', holdings: holding
     if (gapYears.length > 0 && bYear === brackets.lowerYear) { bCUSIP = brackets.lowerCUSIP; bMat = brackets.lowerMaturity; }
     else if (gapYears.length > 0 && bYear === brackets.upperYear) { bCUSIP = brackets.upperCUSIP; bMat = brackets.upperMaturity; }
     else if (is3Bracket && bYear === newLowerYear) { bCUSIP = newLowerCUSIP; bMat = newLowerMaturity; }
+    else if (extraRetained.has(bYear)) { bCUSIP = extraRetained.get(bYear).cusip; bMat = extraRetained.get(bYear).maturity; }
     else if (future30yYears.length > 0 && bYear === future30yLowerYear) { bCUSIP = future30yLowerCoverBond.cusip; bMat = future30yLowerCoverBond.maturity; }
     else if (future30yYears.length > 0 && bYear === future30yUpperYear) { bCUSIP = future30yUpperCoverBond.cusip; bMat = future30yUpperCoverBond.maturity; }
     if (!bCUSIP) continue;
@@ -1332,6 +1347,7 @@ export function runRebalance({ dara, bracketMode = '2bracket', holdings: holding
   // The retained maturities the gap conversions start from (oldest first, each with the excess it holds)
   // and the excess the active lower bracket holds; null without Retained Bracket Excess.
   let gapRetainedInput = null;
+  let holdTargets = null;   // PROTOTYPE: the excess kept when retention.hold
   let bracketFellBack3to2 = false, bracketSolveReason = null;
   let retainedExcessCostBefore = null, retainedBracketSold = false;
   const bracketExcessTargetCost = {};   // keyed by CUSIP, never by year — a year can hold two roles
@@ -1370,6 +1386,8 @@ export function runRebalance({ dara, bracketMode = '2bracket', holdings: holding
         ...(crossYearRetained
           ? [{ year: brackets.lowerYear, cusip: brackets.lowerCUSIP, maturity: brackets.lowerMaturity, duration: lowerDuration }]
           : []),
+        ...[...extraRetained].map(([year, r]) => ({ year, cusip: r.cusip, maturity: r.maturity,
+          duration: calculateMDuration(settlementDate, r.maturity, tipsMarketData.get(r.cusip).coupon ?? 0, tipsMarketData.get(r.cusip).yield ?? 0) })),
         ...sameYearRetained,
       ]
         .filter(r => r.year != null && r.cusip != null)
@@ -1419,7 +1437,31 @@ export function runRebalance({ dara, bracketMode = '2bracket', holdings: holding
       // Effective weights for summary reporting.
       origLowerWeight = wN.retainedWeights[0] ?? 0;
       newLowerWeight3 = wN.activeWeight;
-      retainedLegs = retainedList.map((r, i) => ({ cusip: r.cusip, year: r.year, duration: r.duration, weight: wN.retainedWeights[i] ?? 0 }));
+      retainedLegs = retainedList.map((r, i) => ({ cusip: r.cusip, year: r.year, duration: r.duration, weight: wN.retainedWeights[i] ?? 0, ...(retention ? { maturity: r.maturity } : {}) }));
+
+      // PROTOTYPE: keep the excess held, buying no more of it; retention.sell takes quantities off it.
+      if (retention?.hold) {
+        const cpbOf = cusip => { const b = tipsMarketData.get(cusip); return (b?.price ?? 0) / 100 * calcIndexRatio(refCPI, b?.datedDateRefCpi ?? refCPI, NO_ROUNDING) * 1000; };
+        const keep = (cusip, qty) => Math.max(0, qty - (retention.sell?.get(cusip) ?? 0));
+        const heldQtyOf = (cusip, cost) => cpbOf(cusip) > 0 ? Math.round(cost / cpbOf(cusip)) : 0;
+        const retainedQty = retainedList.map(r => keep(r.cusip, heldQtyOf(r.cusip, r.excessCost)));
+        const activeQty = keep(newLowerCUSIP, heldQtyOf(newLowerCUSIP, activeFloorCost));
+        const upperQty = keep(brackets.upperCUSIP, heldQtyOf(brackets.upperCUSIP, _excessCostOf(brackets.upperYear, brackets.upperCUSIP)));
+        const share = (cusip, qty) => gapParams.totalCost > 0 ? qty * cpbOf(cusip) / gapParams.totalCost : 0;
+        retainedList.forEach((r, i) => { bracketExcessTargetCost[r.cusip] = retainedQty[i] * cpbOf(r.cusip); });
+        bracketExcessTargetCost[newLowerCUSIP] = activeQty * cpbOf(newLowerCUSIP);
+        bracketExcessTargetCost[brackets.upperCUSIP] = upperQty * cpbOf(brackets.upperCUSIP);
+        lowerWeight = newLowerWeight3 = share(newLowerCUSIP, activeQty);
+        upperWeight = upperWeight3 = share(brackets.upperCUSIP, upperQty);
+        origLowerWeight = retainedList.length ? share(retainedList[0].cusip, retainedQty[0]) : 0;
+        retainedLegs = retainedList.map((r, i) => ({ cusip: r.cusip, year: r.year, duration: r.duration, weight: share(r.cusip, retainedQty[i]), maturity: r.maturity }));
+        retainedBracketSold = retainedList.some((r, i) => retainedQty[i] < heldQtyOf(r.cusip, r.excessCost));
+        bracketFellBack3to2 = false; bracketSolveReason = null;
+        holdTargets = {
+          retained: retainedList.map((r, i) => ({ cusip: r.cusip, year: r.year, bond: tipsMarketData.get(r.cusip), heldQty: retainedQty[i] })),
+          activeHeldQty: activeQty, upperHeldQty: upperQty, hold: true,
+        };
+      }
 
       // Resolve each same-maturity-year retained leg's final quantity now (frozen funded
       // contribution, capped at what's held, plus its solved — never increased — excess share),
@@ -1446,13 +1488,16 @@ export function runRebalance({ dara, bracketMode = '2bracket', holdings: holding
   // retained maturity, the active lower bracket and the upper bracket, so the gap amounts are worked out
   // again with them (ladder-core.js sizeLadder, gapRetained).
   if (gapRetainedInput) {
-    const _slR = sizeLadder({ ..._slArgs, gapRetained: gapRetainedInput });
+    const _slR = sizeLadder({ ..._slArgs, gapRetained: holdTargets ?? gapRetainedInput });
     gapSimulatedInterestByYear = _slR.gapSimulatedInterestByYear;
     gapExcessInterestByYear = _slR.gapExcessInterestByYear;
     gapNetCashByYear = _slR.gapNetCashByYear;
     preLadderGapPool = _slR.preLadderGapPool;
     gapRebalancesAfter = _slR.gapRebalances;
   }
+
+  // PROTOTYPE: excess that is kept is not sold into Net Cash.
+  if (retention?.hold) gapNetCashByYear = new Map();
 
   let rebalYearSet = new Set();
   for (let y = firstYear; y <= lastYear; y++) {
@@ -1521,6 +1566,7 @@ export function runRebalance({ dara, bracketMode = '2bracket', holdings: holding
       if (gapYears.length > 0 && year === brackets.lowerYear) targetCUSIP = brackets.lowerCUSIP;
       else if (gapYears.length > 0 && year === brackets.upperYear) targetCUSIP = brackets.upperCUSIP;
       else if (is3Bracket && year === newLowerYear) targetCUSIP = newLowerCUSIP;
+      else if (extraRetained.has(year)) targetCUSIP = extraRetained.get(year).cusip;
       else if (future30yYears.length > 0 && year === future30yLowerYear) targetCUSIP = future30yLowerCoverBond.cusip;
       else if (future30yYears.length > 0 && year === future30yUpperYear) targetCUSIP = future30yUpperCoverBond.cusip;
       // A bracket year sells every held TIPS outside the picks in full, apart from its excess CUSIP and its
@@ -2036,7 +2082,7 @@ export function runRebalance({ dara, bracketMode = '2bracket', holdings: holding
       gapRebalancesBefore = _gapRebalancesOf(gapParamsBefore);
     }
   }
-  const { simulated: gapSimulatedInterestBefore, excess: gapExcessInterestBefore, netCash: gapNetCashBefore } = gapRebalancesBefore
+  let { simulated: gapSimulatedInterestBefore, excess: gapExcessInterestBefore, netCash: gapNetCashBefore } = gapRebalancesBefore
     ? gapInterestByYear({
         rebalances: gapRebalancesBefore,
         lowerBracketBond: tipsMarketData.get(gapActiveCusip), upperBracketBond: tipsMarketData.get(brackets.upperCUSIP),
@@ -2045,6 +2091,8 @@ export function runRebalance({ dara, bracketMode = '2bracket', holdings: holding
         bondHolidays, rmdCouponMode, tradeDate, rmdLastDate: _rmdLastDateBefore,
       })
     : { simulated: new Map(), excess: new Map(), netCash: new Map() };
+  // PROTOTYPE: with Excess TIPS declared in several years, what is held now pays no Net Cash.
+  if (retention) gapNetCashBefore = new Map();
   const heldCoverCouponAbove = (year, remainingOnly) => {
     let s = 0;
     const soldExcess = [
@@ -2393,7 +2441,7 @@ export function runRebalance({ dara, bracketMode = '2bracket', holdings: holding
       fundedYearQtyBefore: reallocFundedBefore,
       fundedYearQtyAfter: tFundedYearQty,
       isBracketTarget: isBT, isFuture30yCover: isBT && future30yCoverYearSet.has(h.year),
-      isGapBracket: gapYears.length > 0 && (h.year === brackets.lowerYear || h.year === brackets.upperYear || (is3Bracket && h.year === newLowerYear)),
+      isGapBracket: isGapBracketYear(h.year),
       excessQtyBefore: reallocExcessBefore, excessQtyAfter: exA,
       reallocFundedBefore, reallocExcessBefore, fundedYearQtyDelta, excessQtyDelta,
       excessLMI_Before: excessLMI_B, excessLMI_After: excessLMI_A,
@@ -2477,7 +2525,7 @@ export function runRebalance({ dara, bracketMode = '2bracket', holdings: holding
       qtyBefore: 0, qtyAfter: bst.targetQty,
       fundedYearQtyBefore: 0, fundedYearQtyAfter: bst.targetFundedYearQty,
       isBracketTarget: bst.isBracket, isFuture30yCover: bst.isBracket && future30yCoverYearSet.has(bYear),
-      isGapBracket: gapYears.length > 0 && (bYear === brackets.lowerYear || bYear === brackets.upperYear || (is3Bracket && bYear === newLowerYear)),
+      isGapBracket: isGapBracketYear(bYear),
       excessQtyBefore: 0, excessQtyAfter: exA,
       // Nothing held yet, so there is nothing to reallocate — the whole target is a straight buy.
       reallocFundedBefore: 0, reallocExcessBefore: 0,
@@ -2558,7 +2606,7 @@ export function runRebalance({ dara, bracketMode = '2bracket', holdings: holding
       qtyBefore: 0, qtyAfter: ns.newQty,
       fundedYearQtyBefore: 0, fundedYearQtyAfter: ns.newQty,
       isBracketTarget: false, isFuture30yCover: false,
-      isGapBracket: gapYears.length > 0 && (bYear === brackets.lowerYear || bYear === brackets.upperYear || (is3Bracket && bYear === newLowerYear)),
+      isGapBracket: isGapBracketYear(bYear),
       excessQtyBefore: 0, excessQtyAfter: 0,
       reallocFundedBefore: 0, reallocExcessBefore: 0,
       fundedYearQtyDelta: ns.newQty, excessQtyDelta: 0,
@@ -2692,7 +2740,7 @@ export function runRebalance({ dara, bracketMode = '2bracket', holdings: holding
         principalPerBond: 1000 * pir, paymentIndexRatio: pir, costPerBond: cpb, DARA: rowDARA,
         qtyBefore: 0, qtyAfter: 0, fundedYearQtyBefore: 0, fundedYearQtyAfter: 0,
         isBracketTarget: false, isFuture30yCover: false,
-        isGapBracket: gapYears.length > 0 && (year === brackets.lowerYear || year === brackets.upperYear || (is3Bracket && year === newLowerYear)),
+        isGapBracket: isGapBracketYear(year),
         excessQtyBefore: 0, excessQtyAfter: 0,
         reallocFundedBefore: 0, reallocExcessBefore: 0, fundedYearQtyDelta: 0, excessQtyDelta: 0,
         excessLMI_Before: 0, excessLMI_After: 0,
@@ -2802,9 +2850,9 @@ export function runFundedRebalance({
   daraByYear = null, daraPlanUnedited = false, daraPlanIsStated = false,
   lastYearOverride = null, firstYearOverride = null, preLadderInterest = false, maturityPref = 'last', couponPref = 'higher',
   allocationPolicy = 'equal', yearRankOverrides = null, yearOverrides = null, bondHolidays = new Set(),
-  availableCash = 0, rmdCouponMode = 'all', tradeDate = settlementDate,
+  availableCash = 0, rmdCouponMode = 'all', tradeDate = settlementDate, retention = null,
 }) {
-  const base = { dara, bracketMode, holdings, tipsMarketData, refCPI, settlementDate,
+  const base = { retention, dara, bracketMode, holdings, tipsMarketData, refCPI, settlementDate,
     lastYearOverride, firstYearOverride, preLadderInterest, maturityPref, couponPref,
     allocationPolicy, yearRankOverrides, yearOverrides, bondHolidays, availableCash, rmdCouponMode, tradeDate };
   let result = runRebalance({ ...base, daraByYear });

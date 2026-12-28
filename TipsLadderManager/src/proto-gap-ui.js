@@ -12,6 +12,10 @@ const GROUPS = [
 
 let approachSelect = null, resultsBox = null;
 
+// The holdings file (with its DARA Plan) the page loads at start in place of the sample files.
+export const everyExcessYear = active;
+export const startupHoldingsFile = active ? 'ProtoGapHoldings.csv' : null;
+
 export function rebalanceForApproach(args) {
   if (!active) return runFundedRebalance(args);
   const result = runGapApproach(approachSelect.value, args);
