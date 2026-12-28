@@ -34,7 +34,7 @@ function showComparison(args) {
     ['Average modified duration of Excess TIPS', c => years(c.excessDuration)],
     ['Average duration of gap years', c => years(c.gapCost ? c.gapDuration : null)],
   ];
-  resultsBox.innerHTML = '<table class="proto-compare"><thead><tr><th>Results</th>'
+  resultsBox.innerHTML = '<table class="proto-compare"><thead><tr><th>Gap coverage</th>'
     + columns.map(c => `<th data-approach="${c.key}" class="${c.key === chosen ? 'on' : ''}">${c.label}</th>`).join('')
     + '</tr></thead><tbody>'
     + rows.map(([name, value]) => '<tr><td>' + name + '</td>'
@@ -89,13 +89,13 @@ function setUp() {
   resultsToggle.type = 'button';
   resultsToggle.id = 'proto-results-btn';
   resultsToggle.className = 'menu-select';
-  resultsToggle.textContent = 'Hide results';
+  resultsToggle.textContent = 'Gap coverage ▴';
   resultsToggle.hidden = true;
   resultsBox = document.createElement('div');
   resultsBox.id = 'proto-results';
   resultsToggle.addEventListener('click', () => {
     resultsBox.hidden = !resultsBox.hidden;
-    resultsToggle.textContent = resultsBox.hidden ? 'Show results' : 'Hide results';
+    resultsToggle.textContent = 'Gap coverage ' + (resultsBox.hidden ? '▾' : '▴');
   });
 
   // Both buttons sit beside Run, ahead of the buttons a run adds, so that neither moves; what they open is below the row.
