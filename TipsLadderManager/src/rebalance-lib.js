@@ -1887,6 +1887,11 @@ export function runRebalance({ dara, bracketMode = '2bracket', holdings: holding
       // above) plus its excess -- true whether or not fundedCUSIP diverged, since a redirect only
       // ever adds a shortfall elsewhere, never zeroes out what targetCUSIP already legitimately funds.
       postQ = tFundedYearQty + excessQtyTarget;
+      // PROTOTYPE: keeping the excess means the quantity held in a gap bracket year does not change (less what is
+      // sold). How it splits between the funded year and the excess is accounting, never a trade.
+      if (retention?.hold && isBracket && !future30yCoverYearSet.has(year)) {
+        postQ = Math.max(tFundedYearQty, targetCurrentQty - (retention.sell?.get(targetCUSIP) ?? 0));
+      }
       buySellTargets[year] = { targetCUSIP, targetFundedYearQty: tFundedYearQty, targetQty: postQ, postRebalQty: postQ, qtyDelta: postQ - targetCurrentQty, targetCost: tFundedYearQty * costPerBond, costDelta: -((postQ - targetCurrentQty) * costPerBond), costPerBond, isBracket };
     } else if (year > lastYear && year <= derivedLastYear && yi.holdings.length > 0) {
       // Year is held but now above lastYearOverride — sell all
@@ -2093,6 +2098,24 @@ export function runRebalance({ dara, bracketMode = '2bracket', holdings: holding
     : { simulated: new Map(), excess: new Map(), netCash: new Map() };
   // PROTOTYPE: with Excess TIPS declared in several years, what is held now pays no Net Cash.
   if (retention) gapNetCashBefore = new Map();
+  // PROTOTYPE: with the excess kept, Before reads the holdings the way After does, so that an amount with no trade behind
+  // it does not change: the same split of each gap bracket year, and the same gap year interest.
+  if (retention?.hold) {
+    for (const y of bracketYearSet) {
+      const bst = buySellTargets[y];
+      if (bst && !future30yCoverYearSet.has(y)) bracketTargetFundedYearQtyBefore[y] = bst.targetFundedYearQty;
+    }
+    for (const l of heldGapLegs) {
+      const bst = buySellTargets[l.year];
+      if (!bst || bst.targetCUSIP !== l.cusip) continue;
+      const held = yearInfo[l.year]?.holdings?.find(h => h.cusip === l.cusip)?.qty ?? 0;
+      heldGapExcessByYear[l.year] += Math.max(0, held - bst.targetFundedYearQty) - l.qty;
+      l.qty = Math.max(0, held - bst.targetFundedYearQty);
+    }
+    gapSimulatedInterestBefore = gapSimulatedInterestByYear;
+    gapExcessInterestBefore = gapExcessInterestByYear;
+  }
+
   const heldCoverCouponAbove = (year, remainingOnly) => {
     let s = 0;
     const soldExcess = [

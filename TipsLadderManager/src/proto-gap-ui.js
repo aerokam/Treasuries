@@ -24,13 +24,15 @@ export function rebalanceForApproach(args) {
 }
 
 const money = v => (v < 0 ? '−$' : '$') + Math.abs(Math.round(v)).toLocaleString('en-US');
-const percent = v => v == null ? '–' : Math.round(v * 100) + '%';
+const years = v => v ? v.toFixed(2) : '–';
 
 function showComparison(args) {
   const columns = compareApproaches(args);
   const rows = [
     ['TIPS sold', c => c.sold], ['TIPS bought', c => c.bought], ['Net Cash', c => money(c.netCash)],
-    ['Gap cost covered', c => percent(c.gapCostCovered)], ['Duration match', c => percent(c.durationMatch)],
+    ['Cost of Excess TIPS', c => money(c.excessCost)], ['Gap total cost', c => money(c.gapCost)],
+    ['Average modified duration of Excess TIPS', c => years(c.excessDuration)],
+    ['Average duration of gap years', c => years(c.gapDuration)],
   ];
   const chosen = approachSelect.value;
   resultsBox.innerHTML = '<table class="proto-compare"><thead><tr><th>Results</th>'

@@ -4178,10 +4178,12 @@ console.log('\nIndex Ratio decimals in drills — nine where it feeds Cost per T
   const retained = runGapApproach('retain', args);
   const inExcessYears = retained.details.filter(d => excessYears.includes(d.fundedYear));
   assert('Prototype: Retain current excess shows Excess TIPS in all three years that hold more than DARA', new Set(inExcessYears.filter(d => d.excessQtyAfter > 0).map(d => d.fundedYear)).size, 3);
+  assert('Prototype: Retain current excess trades nothing in the years holding the excess', inExcessYears.filter(d => (d.fundedYearQtyDelta || 0) + (d.excessQtyDelta || 0) !== 0).length, 0);
   assert('Prototype: Retain current excess keeps the Excess TIPS quantities', inExcessYears.filter(d => d.excessQtyAfter !== d.excessQtyBefore).length, 0);
+  assert('Prototype: with no trades, Retain current excess leaves every funded year amount unchanged', retained.details.filter(d => d.araBeforeTotal != null && Math.round(d.araBeforeTotal) !== Math.round(d.araAfterTotal) && !retained.details.some(r => (r.fundedYearQtyDelta || 0) + (r.excessQtyDelta || 0) !== 0)).length, 0);
   const columns = compareApproaches(args);
   assert('Prototype: Retain current excess buys no more TIPS than Duration matching', columns[0].bought <= columns[1].bought, true);
-  assert('Prototype: No gap coverage covers no gap cost', columns[2].gapCostCovered, 0);
+  assert('Prototype: No gap coverage holds no Excess TIPS', columns[2].excessCost, 0);
 }
 
 console.log(`\n${passed + failed} tests: ${passed} passed, ${failed} failed`);

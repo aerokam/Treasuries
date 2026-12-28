@@ -95,7 +95,7 @@ export function compareApproaches(args) {
     let result;
     try { result = key === 'match' ? match : runGapApproach(key, args); }
     catch (error) { return { key, label, error: error.message }; }
-    let sold = 0, bought = 0, value = 0, sensitivity = 0;
+    let sold = 0, bought = 0, excessCost = 0, sensitivity = 0;
     for (const d of result.details) {
       const delta = (d.fundedYearQtyDelta || 0) + (d.excessQtyDelta || 0);
       if (delta < 0) sold -= delta; else bought += delta;
@@ -103,14 +103,15 @@ export function compareApproaches(args) {
       const b = tipsMarketData.get(d.cusip);
       if (!b) continue;
       const cost = d.excessQtyAfter * bondCalcs(b, refCPI).costPerBond;
-      value += cost;
+      excessCost += cost;
       sensitivity += cost * calculateMDuration(settlementDate, b.maturity, b.coupon ?? 0, b.yield ?? 0);
     }
     return {
       key, label, sold, bought,
       netCash: result.summary.costDeltaSum,
-      gapCostCovered: gapCost ? value / gapCost : null,
-      durationMatch: gapCost && gapDuration ? sensitivity / (gapCost * gapDuration) : null,
+      excessCost, gapCost,
+      excessDuration: excessCost ? sensitivity / excessCost : null,
+      gapDuration,
     };
   });
 }
