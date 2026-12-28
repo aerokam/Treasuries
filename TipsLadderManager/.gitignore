@@ -11,6 +11,7 @@ data/*
 !data/SampleHoldings.csv
 !data/SampleDaraPlan.csv
 !data/ProtoGapHoldings.csv
+!data/ProtoGapDaraPlan.csv
 !data/explore/
 # Wrangler local state
 .wrangler/
