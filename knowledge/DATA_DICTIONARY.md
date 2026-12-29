@@ -1026,7 +1026,7 @@ coverExcessCost_c = Future 30Y total cost × coverWeight_c
 
 <a id="trade-ticket"></a>
 ### Trade Ticket
-`Trade_Ticket` = *The list of trades required to construct the ladder shown, in either Build or Rebalance. Build and Rebalance generate a model of a ladder; executing the trades in the trade ticket is what constructs it.*
+`Trade_Ticket` = *The list of trades required to construct the ladder shown, in either Build or Rebalance. Build and Rebalance generate a model of a ladder; executing the trades in the trade ticket is what constructs it. The **Simulated Trade Ticket** lists the trades of the preview of the next January TIPS (4.6), which is not yet issued, and is not an order.*
 
 <a id="cash-flow-calendar"></a>
 ### Cash Flow Calendar
@@ -1213,7 +1213,7 @@ Some values are true only until Treasury issues more TIPS. Left inline as approx
   - *Portal Primer: `Page + { Calculator_Entry }` — the page of the deck shown; and the entries of the calculator on it.*
   - *Seasonal Adjustments: `Page` — the page of the deck shown.*
   - *Taxation of Treasuries: none as one term. Its inputs are the [OID Calculator User Selections](#oid-calculator-user-selections) and the [Document Selection](#document-selection).*
-  - *Ladder Manager: `Tab + { Expanded_Year } + { Selected_Year } + ( Popup_Request ) + ( Explore_Date )` — the tab; the funded years expanded in the ladder table; the rungs selected; the cell or button clicked to open a drill popup, the trade ticket, the cash flow calendar or an export; and the date chosen in Explore.*
+  - *Ladder Manager: `Tab + { Expanded_Year } + { Selected_Year } + ( Popup_Request ) + ( Explore_Date )` — the tab; the funded years expanded in the ladder table; the rungs selected; the cell or button clicked to open a drill popup, the trade ticket, the cash flow calendar or an export; and the date or preview chosen in Explore.*
 - <a id="axis-scales"></a>**Axis Scales** = `Horizontal_Axis_Range + Vertical_Axis_Range`
   *The ranges of the two chart axes: the horizontal axis in calendar dates or in [Term](#term), and the vertical axis in yield, bounded by any [IQR Clip](#iqr-clip).*
 - <a id="drill-request"></a>**Drill Request** = `@CUSIP + Figure`

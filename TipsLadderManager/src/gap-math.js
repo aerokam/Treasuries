@@ -171,12 +171,9 @@ export function scaleSimulatedParams(params, f) {
   return { ...params, breakdown, ...('totalCost' in params ? { totalCost } : {}), ...('future30yTotalCost' in params ? { future30yTotalCost: totalCost } : {}) };
 }
 
-export function gapParamsCore({ gapYears, tipsMarketData, settlementDate, dara, daraByYear = null, lmiAboveByYear = {}, pliCreditByGapYear = {} }) {
-  if (!gapYears || gapYears.length === 0) return { avgDuration: 0, totalCost: 0, breakdown: [] };
-  const minGapYear = Math.min(...gapYears);
-  const maxGapYear = Math.max(...gapYears);
-
-  // Anchors: latest-maturing TIPS below the gap (the most recently issued 10-year); nearest Feb TIPS above.
+// The two TIPS the yields of the gap years are interpolated between: the latest-maturing TIPS below the gap (the most recently issued 10-year) and
+// the nearest February TIPS above it.
+export function gapAnchors(tipsMarketData, minGapYear, maxGapYear) {
   let anchorBefore = null, anchorAfter = null;
   for (const bond of tipsMarketData.values()) {
     if (!bond.maturity || !bond.yield) continue;
@@ -188,6 +185,15 @@ export function gapParamsCore({ gapYears, tipsMarketData, settlementDate, dara, 
   }
   if (!anchorBefore || !anchorAfter)
     throw new Error('Could not find yield interpolation anchors for gap years');
+  return { anchorBefore, anchorAfter };
+}
+
+export function gapParamsCore({ gapYears, tipsMarketData, settlementDate, dara, daraByYear = null, lmiAboveByYear = {}, pliCreditByGapYear = {} }) {
+  if (!gapYears || gapYears.length === 0) return { avgDuration: 0, totalCost: 0, breakdown: [] };
+  const minGapYear = Math.min(...gapYears);
+  const maxGapYear = Math.max(...gapYears);
+
+  const { anchorBefore, anchorAfter } = gapAnchors(tipsMarketData, minGapYear, maxGapYear);
 
   let totalDuration = 0, totalCost = 0, count = 0;
   const breakdown = [];

@@ -308,6 +308,7 @@
     <p><b>5. Click Rebalance Ladder.</b> The app runs the rebalancing calculations and populates the <b>After</b> and <b>Delta</b> columns with the results; <b>Net Cash</b> (sells minus buys — negative means a net purchase) and average yield/duration stats also appear in the form card's bottom rows.</p>
     <ul style="margin:0 0 10px 20px;padding:0">
       <li><a href="../knowledge/viewer.html#/md/TipsLadderManager/knowledge/4.5.3_Show_Trade_Ticket.md#trade-ticket" target="_blank" style="color:#2563eb;text-decoration:none;"><b>Trade Ticket</b></a> lists the buys and sells the rebalance recommends, with cost and accrued interest per CUSIP.</li>
+      <li><a href="../knowledge/viewer.html#/md/TipsLadderManager/knowledge/4.6_Explore_Past_Markets.md#preview-january" target="_blank" style="color:#2563eb;text-decoration:none;"><b>Explore</b></a> also previews your rebalance as if the next January TIPS were issued, with a Simulated Trade Ticket.</li>
       <li><a href="../knowledge/viewer.html#/md/TipsLadderManager/knowledge/4.5.4_Show_Cash_Flow_Calendar.md#cash-flow-calendar" target="_blank" style="color:#2563eb;text-decoration:none;"><b>Cash Flow</b></a> shows when your held TIPS actually pay you, and how much, by date.</li>
       <li><b>Gap Dur</b> (and <b>Future 30Y Dur</b>, once the ladder extends past the longest issued maturity year) shows the duration match with your ladder's own numbers.</li>
       <li><b>Avg Mod Dur</b>, <b>Avg Yld</b>, and <b>Avg SA Yld</b> each show the market-value-weighted breakdown behind the portfolio figure: every holding's own value and market value, and the total.</li>
@@ -736,6 +737,7 @@ import { maxLastYear, tipsMaturingAfterExclusion, defaultFirstYear, simulatedPay
 import { SYNTHETIC_INDEX_RATIO } from './src/gap-math.js';
 import { renderTable, COLS } from './src/render.js';
 import { rebalanceForApproach, resetGapCoverage } from './src/gap-coverage-ui.js';
+import { previewDates, previewMarket } from './src/preview-market.js';
 import { buildDrillHTML, buildDurationPopupRows, buildWeightedDurationPopupRows, buildWeightedYieldPopupRows, buildWeightedSaYieldPopupRows, buildFuture30yDurationPopupRows, buildIndexRatioDrill, buildRefCpiDrill, buildPIPerBondDrill, buildPreLadderPoolDrill, buildTradeTicketCostDrill, buildTradeTicketAccruedDrill, buildTradeTicketTotalDrill, buildCashFlowDateDrill, buildCashFlowEventDrill, cashFlowEventLabel, simulatedTipsName, fm2, buildGapYearDurationDrill, buildFuture30yYearDurationDrill, buildBracketWeightDrill, buildSyntheticPIDrill, buildSyntheticLMIDrill, buildFuture30yLMIDrill } from './src/drill.js';
 import { showPopup, hidePopup } from './src/popup.js';
 import { makeDraggableResizable } from './src/modal.js';
@@ -2049,7 +2051,10 @@ document.getElementById('trade-ticket-btn').addEventListener('click', () => {
         ? `Build · ${summary.firstYear}–${summary.lastYear}`
         : `Rebalance · ${summary.firstYear}–${summary.lastYear}`)
     : '';
-  document.getElementById('trade-ticket-subtitle').textContent = subtitle;
+  document.getElementById('trade-ticket-title').textContent = _preview ? 'Simulated Trade Ticket' : 'Trade Ticket';
+  document.getElementById('trade-ticket-copy').style.display = _preview ? 'none' : '';
+  document.getElementById('trade-ticket-subtitle').textContent = !_preview ? subtitle
+    : subtitle + ' · Not an order: the Jan ' + _preview.market.year + ' TIPS is not issued. Settles ' + _fmtMDY(_preview.market.issueDateStr) + ', at today’s prices and yields.';
   document.getElementById('trade-ticket-content').innerHTML = html;
   document.getElementById('trade-ticket-overlay').style.display = 'block';
 });
@@ -4524,13 +4529,108 @@ function _renderExplorePicker() {
     return '<button type="button" class="explore-chip' + (m.key === _exploreSelected ? ' selected' : '') + '" data-key="' + m.key + '">' +
       '<div class="chip-head"><span class="swatch" style="background:' + EXPLORE_COLORS[i] + '"></span>' + (m.key === 'today' ? 'Today' : m.label) + '</div>' +
       '<table><tr>' + EXPLORE_TERMS.map(t => '<th>' + t + 'y</th>').join('') + '</tr><tr>' + cells + '</tr></table></button>';
-  }).join('');
+  }).join('') + _previewChip();
 }
 
 document.getElementById('explore-chips').addEventListener('click', e => {
   const chip = e.target.closest('.explore-chip');
-  if (chip) _selectExploreMarket(chip.dataset.key);
+  if (!chip) return;
+  if (chip.dataset.key === 'preview') { if (!_preview) _enterPreview(); return; }
+  if (_preview) { _exitPreview(); document.querySelector('.tab-btn[data-mode="explore"]').click(); }
+  _selectExploreMarket(chip.dataset.key);
 });
+
+// ─── Preview of the next January TIPS (4.6 §Preview of the next January TIPS) ─
+// The Rebalance of the loaded holdings in the market of the day the next January TIPS is issued. It runs on the Rebalance side of the app, with the
+// Explore picker on screen; what the Rebalance side holds is put back when the preview is left.
+let _preview = null;   // { saved, market }
+
+function _previewChip() {
+  const d = _marketToday && previewDates(_marketToday.tipsMarketData, _bondHolidays);
+  return d ? '<button type="button" class="explore-chip' + (_preview ? ' selected' : '') + '" data-key="preview">' +
+    '<div class="chip-head">Jan ' + d.year + ' issued</div><div>Your rebalance, settling ' + _fmtMDY(d.issueDateStr) + '</div></button>' +
+    (_preview ? '<label style="align-self:center;white-space:nowrap">Jan ' + d.year + ' yield <input type="number" id="preview-yield" step="0.01" style="width:70px" value="' +
+      (_preview.market.yield * 100).toFixed(3) + '"> %</label>' : '') : '';
+}
+
+function _showTabActive(mode) {
+  document.querySelectorAll('.tab-bar .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+}
+
+function _enterPreview() {
+  if (!currentHoldingsArray) { setStatus('Load a holdings file on the Rebalance tab first.', true); return; }
+  document.querySelector('.tab-btn[data-mode="rebalance"]').click();
+  if (!_daraIsConfirmed()) { setStatus('Confirm the DARA on the Rebalance tab first.', true); return; }
+  _preview = { saved: {
+    holdings: currentHoldingsArray, store: new Map(_daraByYearStore), rendered: rebalanceRendered,
+    cash: _availableCash, cashAuto: _availableCashAuto, cashUserSet: _availableCashUserSet,
+  }, market: null };
+  _applyPreview(null);
+}
+
+// Runs the preview with the new TIPS at yield yld (a fraction), or at the interpolated yield.
+function _applyPreview(yld) {
+  const saved = _preview.saved;
+  const market = previewMarket({ tipsMarketData: _marketToday.tipsMarketData, refCpiRows, bondHolidays: _bondHolidays, todaySettlementDate: _marketToday.settlementDate, yld });
+  if (!market) { setStatus('The Ref CPI of the issue date is not yet published.', true); _exitPreview(); return; }
+  _preview.market = market;
+  tipsMarketData = market.tipsMarketData; settlementDate = localDate(market.issueDateStr);
+  _settleDateStr = market.issueDateStr; _tradeDateStr = market.tradeDateStr; _defaultRefCpiDateStr = market.issueDateStr;
+  _staticInfoSuffix = 'Simulated: Jan ' + market.year + ' issued';
+  _buildRows();
+  // The payments made in the settlement year up to the issue date count toward that year's DARA.
+  _availableCash = _settlementYearCashReceivedSince(saved.holdings, null).total;
+  _availableCashAuto = false; _availableCashUserSet = true;
+  _syncAvailableCashInput();
+  currentHoldingsArray = saved.holdings.filter(h => tipsMarketData.has(h.cusip));
+  // The DARA values are stated at today's Ref CPI date; the same real amounts at the issue date.
+  _daraByYearStore = _restateDaraToActiveBasis(new Map(saved.store), _marketToday.refCpiDateStr).map;
+  rebalanceRendered = false;
+  resetGapCoverage();
+  document.getElementById('explore-picker').style.display = 'flex';
+  _showTabActive('explore');
+  document.getElementById('export-menu-btn').disabled = true;
+  _exploreSelected = 'preview';
+  _renderExplorePicker();
+  renderDaraByYearPanel();
+  setStatus('');
+  document.getElementById('run-btn').click();
+}
+
+function _exitPreview() {
+  if (!_preview) return;
+  const { saved } = _preview;
+  _preview = null;
+  const m = _marketToday;
+  tipsMarketData = m.tipsMarketData; settlementDate = m.settlementDate;
+  _settleDateStr = m.settleDateStr; _tradeDateStr = m.tradeDateStr; _defaultRefCpiDateStr = m.refCpiDateStr;
+  _staticInfoSuffix = m.staticInfoSuffix;
+  _buildRows();
+  currentHoldingsArray = saved.holdings;
+  _daraByYearStore = saved.store;
+  _availableCash = saved.cash; _availableCashAuto = saved.cashAuto; _availableCashUserSet = saved.cashUserSet;
+  _syncAvailableCashInput();
+  _exploreSelected = 'today';
+  document.getElementById('explore-picker').style.display = 'none';
+  document.getElementById('export-menu-btn').disabled = false;
+  document.getElementById('trade-ticket-overlay').style.display = 'none';
+  _showTabActive('rebalance');
+  rebalanceRendered = false; rebalDetails = null; rebalSummary = null;
+  document.getElementById('net-cash-inline').style.display = 'none';
+  resetGapCoverage();
+  renderDaraByYearPanel();
+  _renderBeforeStatePreview();
+  if (saved.rendered) document.getElementById('run-btn').click();
+}
+
+document.getElementById('explore-chips').addEventListener('change', e => {
+  if (e.target.id !== 'preview-yield') return;
+  const v = parseFloat(e.target.value);
+  if (_preview) _applyPreview(Number.isFinite(v) ? v / 100 : null);
+});
+// Another tab, or a file loaded, leaves the preview first.
+document.querySelector('.tab-bar').addEventListener('click', e => { if (e.target.closest('.tab-btn')) _exitPreview(); }, true);
+['holdings-file', 'dara-plan-import-file'].forEach(id => document.getElementById(id).addEventListener('change', _exitPreview, true));
 
 // Points the app's market globals at one market and re-derives what hangs off them.
 function _useMarket(m) {
@@ -4663,7 +4763,7 @@ function _rebalanceHasLoadedFiles() {
 }
 
 function _noteRun() {
-  if (exploreActive) return;
+  if (exploreActive || _preview) return;
   if (currentMode === 'rebalance' && !_rebalanceHasLoadedFiles()) return;
   _lastRun = { mode: currentMode, snap: _captureForm(), seq: ++_runSeq };
 }

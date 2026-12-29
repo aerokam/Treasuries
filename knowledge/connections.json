@@ -69,7 +69,7 @@
     "4.5.4": { "in": { "4.2.1": ["holdings"], "4.3.2": ["build result"], "4.4.3": ["rebalance result"], "4.1.4": ["TIPS market data"], "4.1.3": ["daily Ref CPI", "bond holidays"], "user": ["view selections"] }, "toUser": ["cash flow calendar"], "calls": { "m2": "`actualPaymentDate`", "m3": "`bondCalcs`, `couponSchedule`", "m5": "`simulatedPayments`", "m6": "", "m7": "", "m8": "", "m9": "`SYNTHETIC_INDEX_RATIO`", "m14": "`lookupRefCpi`, `indexRatio`" } },
     "4.5.5": { "in": { "4.3.2": ["build result"], "4.4.3": ["rebalance result"], "user": ["view selections"] }, "toUser": ["ladder export"] },
     "4.5.6": { "in": { "4.3.2": ["build result"], "4.4.3": ["rebalance result"], "4.2.2": ["per-year DARA", "construction parameters"], "user": ["view selections"] }, "toUser": ["ladder export"] },
-    "4.6": { "in": { "4.1.4": ["TIPS market data"], "4.1.3": ["TIPS reference data"], "user": ["view selections"] }, "toUser": ["charts and tables"], "calls": { "m3": "`termYears`", "m13": "`parseFedInvestTipsRows`" } },
+    "4.6": { "in": { "4.1.4": ["TIPS market data"], "4.1.3": ["TIPS reference data", "daily Ref CPI", "bond holidays"], "user": ["view selections"] }, "toUser": ["charts and tables"], "calls": { "m2": "`nextBondTradingDay`", "m3": "`termYears`, `priceFromYield`", "m5": "`getGapYears`, `gapIssueDate`", "m9": "`gapAnchors`, `interpolateYield`, `syntheticCoupon`", "m13": "`parseFedInvestTipsRows`", "m14": "`lookupRefCpi`" } },
 
     "5.1": { "reads": ["S5", "S9"], "from": { "E3": ["upcoming auctions"] } },
     "5.2": { "in": { "5.1": ["auction results"], "user": ["view selections"] }, "toUser": ["charts and tables"], "calls": { "m23": "" }, "listed": { "m22": "through date-range-filter.js (M23)" } },

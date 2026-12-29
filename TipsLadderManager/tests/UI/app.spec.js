@@ -3307,3 +3307,23 @@ test('Rebalance waits for the DARA of holdings with no DARA Plan to be confirmed
   await page.locator('#run-btn').click();
   await expect(page.locator('#net-cash-inline')).toBeVisible({ timeout: wait(4_000) });
 });
+
+test('Explore: the preview of the next January TIPS rebalances the holdings on its issue date and gives a Simulated Trade Ticket', { tag: '@SampleHoldings' }, async ({ page }) => {
+  await loadSample(page);
+  const today = await page.locator('#info-source').innerText();
+  const year = (await gapYears(page))[0];
+  await page.locator('.tab-btn[data-mode="explore"]').click();
+  const chip = page.locator('.explore-chip[data-key="preview"]');
+  await expect(chip).toContainText(`Jan ${year} issued`);
+  await chip.click();
+  await expect(page.locator('#info-source')).toContainText(`/${year - 10}`);
+  await expect(page.locator('#output')).toContainText('NOT ISSUED');
+  await page.locator('#trade-ticket-btn').click();
+  await expect(page.locator('#trade-ticket-title')).toHaveText('Simulated Trade Ticket');
+  await expect(page.locator('#trade-ticket-content')).toContainText('NOT ISSUED');
+  await expect(page.locator('#trade-ticket-copy')).toBeHidden();
+  await page.locator('#trade-ticket-close').click();
+  await page.locator('.tab-btn[data-mode="rebalance"]').click();
+  await expect(page.locator('#info-source')).toHaveText(today);
+  await expect(page.locator('#output')).not.toContainText('NOT ISSUED');
+});
