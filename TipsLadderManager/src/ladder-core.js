@@ -908,7 +908,7 @@ export function sizeLadder({
     const retainedLegs = gapRetained?.retained ?? [];
     let wL, wU, exL, exU, retainedQty0 = [];
     if (gapRetained?.hold) {
-      // Use current excess: the excess is the quantity kept, with no duration match solved.
+      // Cost matching: the excess is the quantity kept, with no duration match solved.
       exL = gapRetained.activeHeldQty; exU = gapRetained.upperHeldQty;
       retainedQty0 = retainedLegs.map(r => r.heldQty);
       wL = params.totalCost > 0 ? exL * lowerCPB / params.totalCost : 0;

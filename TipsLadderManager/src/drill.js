@@ -950,7 +950,7 @@ function durationMatchRows(ws, ds, avg, kind, excessHeld = false) {
       note: terms, value: mean.toFixed(2), total: true,
     },
     { prose: excessHeld
-        ? 'The ' + of + ' weights sum to ' + wSum.toFixed(4) + '. Use current excess keeps the Excess TIPS held, so the'
+        ? 'The ' + of + ' weights sum to ' + wSum.toFixed(4) + '. Cost matching keeps the Excess TIPS held, so the'
           + ' weights are not solved, and this mean can differ from the average duration of ' + avgOf + ', ' + avg.toFixed(2) + '.'
         : 'The ' + of + ' weights sum to ' + wSum.toFixed(4) + ', and are solved so that this mean'
           + ' equals the average duration of ' + avgOf + ', ' + avg.toFixed(2) + '.' },
@@ -1147,7 +1147,7 @@ export function buildDurationPopupRows(summary, mode) {
 
     const dv = (d, w) => d.toFixed(2) + '  \u00b7  ' + w.toFixed(4);
     rows.push({ heading: 'Bracket Years (modified duration \u00b7 weight)' });
-    // Retained legs carry a maturity only under Use current excess; with several, each gets a row.
+    // Retained legs carry a maturity only under Cost matching; with several, each gets a row.
     const link = (which, text) => summary.excessHeld ? text : wtLink(which, text);
     const several = (summary.retainedLegs?.length ?? 0) > 1 && summary.retainedLegs[0].maturity
       ? summary.retainedLegs.map(r => ({ dur: r.duration, weight: r.weight, label: MONTHS[r.maturity.getMonth()] + ' ' + r.maturity.getFullYear() }))

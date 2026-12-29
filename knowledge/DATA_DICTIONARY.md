@@ -17,7 +17,7 @@
 
 **B** &nbsp; [Before-State Preview](#before-state-preview) &middot; [bei](#breakeven-inflation) *(see Breakeven Inflation (BEI))* &middot; [bid](#ask) *(see Ask / Bid)* &middot; [Bid and Ask Spreads](#bid-and-ask-spreads) &middot; [Bid and ask spreads (S15)](#s15) &middot; [BlackRock iShares (E12)](#e12) &middot; [BLS (E4)](#e4) &middot; [Bond Holiday](#bond-holiday) &middot; [Bond holidays (S16)](#s16) &middot; [Bond Ladder](#bond-ladder) &middot; [BondBloxx product-page holdings table (E11)](#e11) &middot; [bracket maturity](#bracket-year-tips) *(see Bracket Year TIPS)* &middot; [Bracket Weight](#bracket-weight) &middot; [Bracket Year](#bracket-year) &middot; [Bracket Year TIPS](#bracket-year-tips) &middot; [Breakeven Inflation (BEI)](#breakeven-inflation) &middot; [Breakeven inflation (S14)](#s14) &middot; [Broker Positions Export](#broker-positions-export) &middot; [Build Result](#build-result)
 
-**C** &nbsp; [Cash Flow Calendar](#cash-flow-calendar) &middot; [Charts and Tables](#charts-and-tables) &middot; [clean price](#price) *(see Price)* &middot; [CMT Rates](#cmt-rates) &middot; [CMT rates (S24)](#s24) &middot; [CNBC (E5)](#e5) &middot; [constant maturity treasury](#cmt) *(see Constant Maturity Treasury (CMT))* &middot; [Constant Maturity Treasury (CMT)](#cmt) &middot; [Construction Parameters](#construction-parameters) &middot; [Cost per TIPS](#cost-per-tips) &middot; [Coupon Rate](#coupon-rate) &middot; [Cover Excess](#cover-excess) &middot; [cover maturity](#cover-year-tips) *(see Cover Year TIPS)* &middot; [Cover Weight](#cover-weight) &middot; [Cover Year](#cover-year) &middot; [Cover Year TIPS](#cover-year-tips) &middot; [CPI (S8)](#s8) &middot; [CPI CAGR](#cpi-cagr) &middot; [CPI Change (Month-over-Month)](#cpi-change-mom) &middot; [CPI Change (Point-to-Point)](#cpi-change-p2p) &middot; [CPI Change (Year-over-Year)](#cpi-change-yoy) &middot; [CPI Release Schedule](#cpi-release-schedule) &middot; [CPI release schedule (S19)](#s19) &middot; [CPI Series](#cpi-series) &middot; [CPI-U NSA](#cpi-nsa) &middot; [CPI-U SA](#cpi-sa) &middot; [Credibility Factor](#credibility-factor) &middot; [CUSIP](#cusip)
+**C** &nbsp; [Cash Flow Calendar](#cash-flow-calendar) &middot; [Charts and Tables](#charts-and-tables) &middot; [clean price](#price) *(see Price)* &middot; [CMT Rates](#cmt-rates) &middot; [CMT rates (S24)](#s24) &middot; [CNBC (E5)](#e5) &middot; [constant maturity treasury](#cmt) *(see Constant Maturity Treasury (CMT))* &middot; [Constant Maturity Treasury (CMT)](#cmt) &middot; [Construction Parameters](#construction-parameters) &middot; [Cost Matching](#cost-matching) &middot; [Cost per TIPS](#cost-per-tips) &middot; [Coupon Rate](#coupon-rate) &middot; [Cover Excess](#cover-excess) &middot; [cover maturity](#cover-year-tips) *(see Cover Year TIPS)* &middot; [Cover Weight](#cover-weight) &middot; [Cover Year](#cover-year) &middot; [Cover Year TIPS](#cover-year-tips) &middot; [CPI (S8)](#s8) &middot; [CPI CAGR](#cpi-cagr) &middot; [CPI Change (Month-over-Month)](#cpi-change-mom) &middot; [CPI Change (Point-to-Point)](#cpi-change-p2p) &middot; [CPI Change (Year-over-Year)](#cpi-change-yoy) &middot; [CPI Release Schedule](#cpi-release-schedule) &middot; [CPI release schedule (S19)](#s19) &middot; [CPI Series](#cpi-series) &middot; [CPI-U NSA](#cpi-nsa) &middot; [CPI-U SA](#cpi-sa) &middot; [Credibility Factor](#credibility-factor) &middot; [CUSIP](#cusip)
 
 **D** &nbsp; [DAA](#daa) &middot; [Daily Ref CPI](#daily-ref-cpi) &middot; [DARA](#dara) &middot; [DARA Plan](#dara-plan) &middot; [DARA Plan File](#dara-plan-file) &middot; [Dated Date](#dated-date) &middot; [Day Change](#day-change) &middot; [Deck Pages](#deck-pages) &middot; [Disposition Date](#disposition-date) &middot; [Document Selection](#document-selection) &middot; [Document Text](#document-text) &middot; [Download Date](#download-date) &middot; [Downloaded Data Sets](#downloaded-data-sets) &middot; [Drill Popup](#drill-popup) &middot; [Drill Request](#drill-request) &middot; [Duration](#duration) &middot; [Duration Matching](#duration-matching)
 
@@ -49,7 +49,7 @@
 
 **T** &nbsp; [Taxation documents (S20)](#s20) &middot; [Tentative Auction Schedule](#tentative-auction-schedule) &middot; [Tentative auction schedule (S9)](#s9) &middot; [Term](#term) &middot; [TIPS](#tips) &middot; [TIPS Ladder](#tips-ladder) &middot; [TIPS Market Data](#tips-market-data) &middot; [TIPS Prices](#tips-prices) &middot; [TIPS Quotes](#tips-quotes) &middot; [TIPS Reference Data](#tips-reference-data) &middot; [TIPS reference data (S2)](#s2) &middot; [TIPS Reference Rows](#tips-reference-rows) &middot; [TIPS Transactions File](#tips-transactions-file) &middot; [TIPS Yields](#tips-yields) &middot; [tipsladder.com Format](#tipsladdercom-format) &middot; [Total Cost](#total-cost) &middot; [Trade Date](#trade-date) &middot; [Trade Ticket](#trade-ticket) &middot; [Treasury Bill](#treasury-bill) &middot; [Treasury Bond](#treasury-bond) &middot; [Treasury Note](#treasury-note) &middot; [Treasury Par Yield Curve Rates (E16)](#e16) &middot; [Treasury Prices](#treasury-prices) &middot; [Treasury Quotes](#treasury-quotes) &middot; [Treasury Tentative Auction Schedule (E14)](#e14) &middot; [Treasury Yields](#treasury-yields) &middot; [TreasuryDirect (E15)](#e15) &middot; [TreasuryDirect SecIndex (E2)](#e2)
 
-**U** &nbsp; [Upcoming Auctions](#upcoming-auctions) &middot; [Use Current Excess](#use-current-excess)
+**U** &nbsp; [Upcoming Auctions](#upcoming-auctions)
 
 **V** &nbsp; [Vanguard Advisors (E7)](#e7) &middot; [Vanguard Export](#vanguard-export) &middot; [View Selections](#view-selections)
 
@@ -993,12 +993,12 @@ excessCost_b = gap total cost × bracketWeight_b
 
 <a id="gap-coverage"></a>
 ### Gap Coverage
-`Gap_Coverage` = [ *[Duration Matching](#duration-matching)* | *[Use Current Excess](#use-current-excess)* ]
+`Gap_Coverage` = [ *[Duration Matching](#duration-matching)* | *[Cost Matching](#cost-matching)* ]
 *How a rebalance covers the [Gap Years](#gap-years), chosen by the holder. Duration Matching is the default.*
 
-<a id="use-current-excess"></a>
-### Use Current Excess
-`Use_Current_Excess` = *Keeping the [Excess TIPS](#excess-tips) held, in whatever maturity years they are, up to the Gap Total Cost, with no duration match (3.0 §Gap coverage).*
+<a id="cost-matching"></a>
+### Cost Matching
+`Cost_Matching` = *Keeping the [Excess TIPS](#excess-tips) already held, in whatever maturity years they are, up to the Gap Total Cost, and selling the rest, earliest maturity first. The cost of the Excess TIPS matches the Gap Total Cost; their duration is not matched to that of the [Gap Years](#gap-years) (3.0 §Gap coverage).*
 
 <a id="cover-year-tips"></a>
 <a id="cover-maturity"></a>

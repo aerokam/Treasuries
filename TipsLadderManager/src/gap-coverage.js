@@ -1,6 +1,6 @@
 // Gap coverage: the two approaches to the gap years, chosen by the user after a rebalance.
 //   match  - Duration matching (the default): the rebalance as the engine runs it (2.0 §Duration Matching).
-//   use    - Use current excess: the Excess TIPS held stays where it is, up to the gap total cost. What the gap years do not
+//   cost   - Cost matching: the Excess TIPS held stays where it is, up to the gap total cost. What the gap years do not
 //            need is sold, earliest maturity year first. A shortfall is bought at the Active Lower Bracket.
 //            A gap year with a DARA of 0 gets no coverage.
 // Both approaches find the same Excess TIPS (3.0 §Retained Maturities).
@@ -9,7 +9,7 @@ import { bondCalcs, calculateMDuration } from '../../shared/src/bond-math.js';
 
 export const APPROACHES = [
   ['match', 'Duration matching'],
-  ['use', 'Use current excess'],
+  ['cost', 'Cost matching'],
 ];
 
 function statedDara(args) {

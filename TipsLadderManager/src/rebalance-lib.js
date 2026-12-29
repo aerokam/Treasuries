@@ -1334,8 +1334,8 @@ export function runRebalance({ dara, bracketMode = '2bracket', holdings: holding
   // The retained maturities the gap conversions start from (oldest first, each with the excess it holds)
   // and the excess the active lower bracket holds; null without Retained Bracket Excess.
   let gapRetainedInput = null;
-  let holdTargets = null;   // Use current excess: the excess kept
-  let heldTargets = null;   // Use current excess: the excess held, before any of it is sold
+  let holdTargets = null;   // Cost matching: the excess kept
+  let heldTargets = null;   // Cost matching: the excess held, before any of it is sold
   let bracketFellBack3to2 = false, bracketSolveReason = null;
   let retainedExcessCostBefore = null, retainedBracketSold = false;
   const bracketExcessTargetCost = {};   // keyed by CUSIP, never by year — a year can hold two roles
@@ -1427,7 +1427,7 @@ export function runRebalance({ dara, bracketMode = '2bracket', holdings: holding
       newLowerWeight3 = wN.activeWeight;
       retainedLegs = retainedList.map((r, i) => ({ cusip: r.cusip, year: r.year, duration: r.duration, weight: wN.retainedWeights[i] ?? 0 }));
 
-      // Use current excess (retention.hold): keep the excess held instead of solving a duration match; retention.sell takes quantities off it
+      // Cost matching (retention.hold): keep the excess held instead of solving a duration match; retention.sell takes quantities off it
       // (a negative quantity adds to it).
       if (retention?.hold) {
         const cpbOf = cusip => { const b = tipsMarketData.get(cusip); return (b?.price ?? 0) / 100 * calcIndexRatio(refCPI, b?.datedDateRefCpi ?? refCPI, NO_ROUNDING) * 1000; };
@@ -1881,7 +1881,7 @@ export function runRebalance({ dara, bracketMode = '2bracket', holdings: holding
       // above) plus its excess -- true whether or not fundedCUSIP diverged, since a redirect only
       // ever adds a shortfall elsewhere, never zeroes out what targetCUSIP already legitimately funds.
       postQ = tFundedYearQty + excessQtyTarget;
-      // Use current excess: keeping the excess means the quantity held in a gap bracket year does not change (less what is
+      // Cost matching: keeping the excess means the quantity held in a gap bracket year does not change (less what is
       // sold). How it splits between the funded year and the excess is accounting, never a trade.
       if (retention?.hold && isBracket && !future30yCoverYearSet.has(year)) {
         postQ = Math.max(tFundedYearQty, targetCurrentQty - (retention.sell?.get(targetCUSIP) ?? 0));
@@ -2092,7 +2092,7 @@ export function runRebalance({ dara, bracketMode = '2bracket', holdings: holding
     : { simulated: new Map(), excess: new Map(), netCash: new Map() };
   // Gap coverage: with Excess TIPS declared in several years, what is held now pays no Net Cash.
   if (retention) gapNetCashBefore = new Map();
-  // Use current excess: with the excess kept, Before reads the holdings the way After does, so that an amount with no trade behind
+  // Cost matching: with the excess kept, Before reads the holdings the way After does, so that an amount with no trade behind
   // it does not change: the same split of each gap bracket year, and the same gap year interest.
   if (retention?.hold) {
     for (const y of bracketYearSet) {
