@@ -48,9 +48,58 @@ export function buildTipsMarketData(yieldsRows, saYieldByCusip = null) {
   return map;
 }
 
-// expectedExcessARAOf(cusip, upperCUSIP), optional, returns the Expected Excess of the candidate as ARA (3.0 §Retained Maturities step 5),
-// or null when it cannot be worked out; without it a year with any Excess ARA above 0 is a candidate.
-function identifyBrackets(gapYears, holdings, yearInfo, tipsMarketData, araByYear, DARA, firstYear = 0, daraByYear = null, expectedExcessARAOf = null) {
+// The Expected Excess of a candidate year as ARA (3.0 §Retained Maturities step 5): the lower bracket's share of the cost of the gap years of a
+// ladder built when that year was the active lower bracket (every year after it up to the Upper Bracket year), at the P+I per TIPS over the Cost per
+// TIPS of the candidate. Returns expectedExcessARAOf(cusip, upperCUSIP), which is null when the figure cannot be worked out.
+export function makeExpectedExcessARAOf({ tipsMarketData, refCPI, settlementDate, DARA, holdings, lastYear, daraByYear = null, zeroedFundedYears = new Set() }) {
+  return (cusip, upperCUSIP) => {
+    try {
+      const cand = tipsMarketData.get(cusip), upper = tipsMarketData.get(upperCUSIP);
+      if (!cand?.maturity || !upper?.maturity) return null;
+      const hypotheticalGapYears = [];
+      for (let y = cand.maturity.getFullYear() + 1; y < UPPER_BRACKET_YEAR; y++) hypotheticalGapYears.push(y);
+      if (hypotheticalGapYears.length === 0) return 0;
+      const gp = calculateGapParameters(hypotheticalGapYears, settlementDate, refCPI, tipsMarketData, DARA, holdings, lastYear, {}, daraByYear, zeroedFundedYears);
+      const dCand = calculateMDuration(settlementDate, cand.maturity, cand.coupon ?? 0, cand.yield ?? 0);
+      const dUpper = calculateMDuration(settlementDate, upper.maturity, upper.coupon ?? 0, upper.yield ?? 0);
+      const expectedCost = gp.totalCost * bracketWeights(dCand, dUpper, gp.avgDuration).lowerWeight;
+      const costPerBond = (cand.price ?? 0) / 100 * calcIndexRatio(refCPI, cand.datedDateRefCpi ?? refCPI, NO_ROUNDING) * 1000;
+      return costPerBond > 0 ? expectedCost / costPerBond * calculatePIPerBond(cusip, cand.maturity, refCPI, tipsMarketData) : null;
+    } catch { return null; }
+  };
+}
+
+// The maturity years below the gap years that hold Excess TIPS (3.0 §Retained Maturities): a held year from LOWEST_LOWER_BRACKET_YEAR
+// whose ARA exceeds its DARA by more than one TIPS and by at least RETAINED_BRACKET_MIN_SHARE of its Expected Excess.
+// Returns Map year -> { cusip, maturity, excess }, one TIPS per year. Used for the rebalance and for the table before it.
+export function excessLowerYears({ holdings, tipsMarketData, refCPI, araByYear, DARA, daraByYear = null, firstYear = 0, minGapYear, upperCUSIP, expectedExcessARAOf = null }) {
+  // Holdings below firstYear are being sold and are not considered.
+  const cusipTotals = new Map();
+  for (const h of holdings) {
+    const bond = tipsMarketData.get(h.cusip);
+    if (!bond?.maturity || bond.maturity.getFullYear() < firstYear) continue;
+    cusipTotals.set(h.cusip, (cusipTotals.get(h.cusip) ?? 0) + h.qty);
+  }
+
+  const years = new Map();
+  for (const [cusip, totalQty] of cusipTotals.entries()) {
+    const bond = tipsMarketData.get(cusip);
+    const y = bond.maturity.getFullYear();
+    if (!(y >= LOWEST_LOWER_BRACKET_YEAR && y < minGapYear && totalQty > 0)) continue;
+    // Metric: Excess ARA. A few dollars over the DARA, or less than one TIPS, is rounding and not Excess TIPS.
+    const excess = (araByYear[y] || 0) - (daraByYear?.get(y) ?? DARA);
+    if (!(excess > calculatePIPerBond(cusip, bond.maturity, refCPI, tipsMarketData))) continue;
+    const expected = expectedExcessARAOf ? expectedExcessARAOf(cusip, upperCUSIP) : null;
+    if (expected != null && excess < RETAINED_BRACKET_MIN_SHARE * expected) continue;
+    // Two TIPS of one maturity year: the later-maturing is the one (DD §Active Lower Bracket); the larger holding decides only between equal maturities.
+    const prev = years.get(y);
+    const later = prev ? bond.maturity - prev.maturity : 1;
+    if (later > 0 || (later === 0 && totalQty > cusipTotals.get(prev.cusip))) years.set(y, { cusip, maturity: bond.maturity, excess });
+  }
+  return years;
+}
+
+function identifyBrackets(gapYears, holdings, yearInfo, tipsMarketData, refCPI, araByYear, DARA, firstYear = 0, daraByYear = null, expectedExcessARAOf = null) {
   if (gapYears.length === 0) return { lowerCUSIP: null, lowerYear: null, lowerMaturity: null, upperCUSIP: null, upperYear: null, upperMaturity: null };
   const minGapYear = Math.min(...gapYears);
   const upperYear = UPPER_BRACKET_YEAR;
@@ -58,34 +107,12 @@ function identifyBrackets(gapYears, holdings, yearInfo, tipsMarketData, araByYea
   const upperCUSIP = upperH?.cusip || upperBracketBond(tipsMarketData)?.cusip;
   const upperMaturity = tipsMarketData.get(upperCUSIP)?.maturity || localDate(`${upperYear}-02-15`);
 
-  // Only consider holdings in years >= firstYear as potential lower brackets.
-  // Holdings below firstYear are being sold and must not influence bracket selection.
-  const cusipTotals = new Map();
-  for (const h of holdings) {
-    if (h.year < firstYear) continue;
-    cusipTotals.set(h.cusip, (cusipTotals.get(h.cusip) ?? 0) + h.qty);
-  }
-
+  // The year with the most Excess ARA; between equal figures, the later maturity.
+  const excessYears = excessLowerYears({ holdings, tipsMarketData, refCPI, araByYear, DARA, daraByYear, firstYear, minGapYear, upperCUSIP, expectedExcessARAOf });
   let maxExcess = -Infinity, lowerCUSIP = null, lowerYear = null, lowerMaturity = null;
-
-  for (const [cusip, totalQty] of cusipTotals.entries()) {
-    const bond = tipsMarketData.get(cusip);
-    if (!bond || !bond.maturity) continue;
-    const y = bond.maturity.getFullYear();
-    if (y >= LOWEST_LOWER_BRACKET_YEAR && y < minGapYear && totalQty > 0) {
-      // Metric: Excess ARA. The bracket is the TIPS with the most spare capacity (ARA >> DARA).
-      const excess = (araByYear[y] || 0) - (daraByYear?.get(y) ?? DARA);
-      // A year whose ARA does not exceed the DARA of that year holds no spare capacity, so it is not a retained lower bracket.
-      if (!(excess > 0)) continue;
-      // A few dollars over the DARA is not a spike: the excess has to reach its share of what a ladder built with this year as the lower bracket held there.
-      const expected = expectedExcessARAOf ? expectedExcessARAOf(cusip, upperCUSIP) : null;
-      if (expected != null && excess < RETAINED_BRACKET_MIN_SHARE * expected) continue;
-      // The excess is a figure of the year, so two TIPS of one maturity year tie. The later-maturing is the
-      // Active Lower Bracket (DD §Active Lower Bracket); the larger holding decides only between equal maturities.
-      const laterMaturity = lowerMaturity == null ? 0 : bond.maturity - lowerMaturity;
-      if (excess > maxExcess || (excess === maxExcess && (laterMaturity > 0 || (laterMaturity === 0 && totalQty > (cusipTotals.get(lowerCUSIP) || -1))))) {
-        maxExcess = excess; lowerCUSIP = cusip; lowerYear = y; lowerMaturity = bond.maturity;
-      }
+  for (const [y, e] of excessYears) {
+    if (e.excess > maxExcess || (e.excess === maxExcess && e.maturity > lowerMaturity)) {
+      maxExcess = e.excess; lowerCUSIP = e.cusip; lowerYear = y; lowerMaturity = e.maturity;
     }
   }
 
@@ -103,7 +130,7 @@ function identifyBrackets(gapYears, holdings, yearInfo, tipsMarketData, araByYea
       }
     }
   }
-  return { lowerCUSIP, lowerYear, lowerMaturity, upperCUSIP, upperYear, upperMaturity };
+  return { lowerCUSIP, lowerYear, lowerMaturity, upperCUSIP, upperYear, upperMaturity, excessYears };
 }
 
 function calculateGapParameters(gapYears, settlementDate, refCPI, tipsMarketData, DARA, holdings, lastYear, pliCreditByGapYear = {}, daraByYear = null, zeroedFundedYears = new Set()) {
@@ -1145,24 +1172,8 @@ export function runRebalance({ dara, bracketMode = '2bracket', holdings: holding
   const gapParams = calculateGapParameters(gapYears, settlementDate, refCPI, tipsMarketData, DARA, holdings, lastYear, pliCreditByGapYear, daraByYear, zeroedFundedYears);
 
   const minGapYear = gapYears.length > 0 ? Math.min(...gapYears) : Infinity;
-  // Expected Excess of a candidate year as ARA: the lower bracket's share of the cost of the gap years of a ladder built when that year was the
-  // active lower bracket (every year after it up to the Upper Bracket year), at the P+I per TIPS over the Cost per TIPS of the candidate (3.0 §Retained Maturities step 5).
-  const expectedExcessARAOf = (cusip, upperCUSIP) => {
-    try {
-      const cand = tipsMarketData.get(cusip), upper = tipsMarketData.get(upperCUSIP);
-      if (!cand?.maturity || !upper?.maturity) return null;
-      const hypotheticalGapYears = [];
-      for (let y = cand.maturity.getFullYear() + 1; y < UPPER_BRACKET_YEAR; y++) hypotheticalGapYears.push(y);
-      if (hypotheticalGapYears.length === 0) return 0;
-      const gp = calculateGapParameters(hypotheticalGapYears, settlementDate, refCPI, tipsMarketData, DARA, holdings, lastYear, {}, daraByYear, zeroedFundedYears);
-      const dCand = calculateMDuration(settlementDate, cand.maturity, cand.coupon ?? 0, cand.yield ?? 0);
-      const dUpper = calculateMDuration(settlementDate, upper.maturity, upper.coupon ?? 0, upper.yield ?? 0);
-      const expectedCost = gp.totalCost * bracketWeights(dCand, dUpper, gp.avgDuration).lowerWeight;
-      const costPerBond = (cand.price ?? 0) / 100 * calcIndexRatio(refCPI, cand.datedDateRefCpi ?? refCPI, NO_ROUNDING) * 1000;
-      return costPerBond > 0 ? expectedCost / costPerBond * calculatePIPerBond(cusip, cand.maturity, refCPI, tipsMarketData) : null;
-    } catch { return null; }
-  };
-  const brackets  = identifyBrackets(gapYears, holdings, yearInfo, tipsMarketData, araByYear, DARA, firstYear, daraByYear, expectedExcessARAOf);
+  const expectedExcessARAOf = makeExpectedExcessARAOf({ tipsMarketData, refCPI, settlementDate, DARA, holdings, lastYear, daraByYear, zeroedFundedYears });
+  const { excessYears, ...brackets } = identifyBrackets(gapYears, holdings, yearInfo, tipsMarketData, refCPI, araByYear, DARA, firstYear, daraByYear, expectedExcessARAOf);
 
   // 2-bracket: lower bracket is always the canonical tipsMarketData lower (latest-maturing TIPS below
   // minGapYear). identifyBrackets may return an older year found via excess-ARA.
@@ -1221,14 +1232,12 @@ export function runRebalance({ dara, bracketMode = '2bracket', holdings: holding
     crossYearRetained = newLowerCUSIP !== brackets.lowerCUSIP;
   }
 
-  // PROTOTYPE (retention, set only by proto-gap-approach.js): further maturity years older than the active lower bracket
-  // whose Excess TIPS are retained bracket excess, beyond the one identifyBrackets picks. year -> the TIPS held most.
+  // Every other year older than the active lower bracket that holds Excess TIPS is retained bracket excess too (2.0 §Retained Bracket Excess).
   const extraRetained = new Map();
-  if (retention && is3Bracket && gapYears.length > 0) {
-    for (const y of retention.years) {
+  if (is3Bracket && gapYears.length > 0) {
+    for (const [y, e] of excessYears ?? []) {
       if (y >= newLowerYear || (crossYearRetained && y === brackets.lowerYear)) continue;
-      const h = [...(yearInfo[y]?.holdings ?? [])].sort((a, b) => b.qty - a.qty)[0];
-      if (h && tipsMarketData.get(h.cusip)?.maturity) extraRetained.set(y, { cusip: h.cusip, maturity: tipsMarketData.get(h.cusip).maturity });
+      extraRetained.set(y, { cusip: e.cusip, maturity: e.maturity });
     }
   }
   const isGapBracketYear = y => gapYears.length > 0
@@ -1347,8 +1356,8 @@ export function runRebalance({ dara, bracketMode = '2bracket', holdings: holding
   // The retained maturities the gap conversions start from (oldest first, each with the excess it holds)
   // and the excess the active lower bracket holds; null without Retained Bracket Excess.
   let gapRetainedInput = null;
-  let holdTargets = null;   // PROTOTYPE: the excess kept when retention.hold
-  let heldTargets = null;   // PROTOTYPE: the excess held, before any of it is sold
+  let holdTargets = null;   // Use current excess: the excess kept
+  let heldTargets = null;   // Use current excess: the excess held, before any of it is sold
   let bracketFellBack3to2 = false, bracketSolveReason = null;
   let retainedExcessCostBefore = null, retainedBracketSold = false;
   const bracketExcessTargetCost = {};   // keyed by CUSIP, never by year — a year can hold two roles
@@ -1438,9 +1447,9 @@ export function runRebalance({ dara, bracketMode = '2bracket', holdings: holding
       // Effective weights for summary reporting.
       origLowerWeight = wN.retainedWeights[0] ?? 0;
       newLowerWeight3 = wN.activeWeight;
-      retainedLegs = retainedList.map((r, i) => ({ cusip: r.cusip, year: r.year, duration: r.duration, weight: wN.retainedWeights[i] ?? 0, ...(retention ? { maturity: r.maturity } : {}) }));
+      retainedLegs = retainedList.map((r, i) => ({ cusip: r.cusip, year: r.year, duration: r.duration, weight: wN.retainedWeights[i] ?? 0 }));
 
-      // PROTOTYPE: keep the excess held instead of solving a duration match; retention.sell takes quantities off it
+      // Use current excess (retention.hold): keep the excess held instead of solving a duration match; retention.sell takes quantities off it
       // (a negative quantity adds to it).
       if (retention?.hold) {
         const cpbOf = cusip => { const b = tipsMarketData.get(cusip); return (b?.price ?? 0) / 100 * calcIndexRatio(refCPI, b?.datedDateRefCpi ?? refCPI, NO_ROUNDING) * 1000; };
@@ -1503,7 +1512,7 @@ export function runRebalance({ dara, bracketMode = '2bracket', holdings: holding
     gapRebalancesAfter = _slR.gapRebalances;
   }
 
-  // PROTOTYPE: excess that is kept is not sold into Net Cash.
+  // Excess that is kept is not sold into Net Cash.
   if (retention?.hold) gapNetCashByYear = new Map();
 
   let rebalYearSet = new Set();
@@ -1894,7 +1903,7 @@ export function runRebalance({ dara, bracketMode = '2bracket', holdings: holding
       // above) plus its excess -- true whether or not fundedCUSIP diverged, since a redirect only
       // ever adds a shortfall elsewhere, never zeroes out what targetCUSIP already legitimately funds.
       postQ = tFundedYearQty + excessQtyTarget;
-      // PROTOTYPE: keeping the excess means the quantity held in a gap bracket year does not change (less what is
+      // Use current excess: keeping the excess means the quantity held in a gap bracket year does not change (less what is
       // sold). How it splits between the funded year and the excess is accounting, never a trade.
       if (retention?.hold && isBracket && !future30yCoverYearSet.has(year)) {
         postQ = Math.max(tFundedYearQty, targetCurrentQty - (retention.sell?.get(targetCUSIP) ?? 0));
@@ -2103,9 +2112,9 @@ export function runRebalance({ dara, bracketMode = '2bracket', holdings: holding
         bondHolidays, rmdCouponMode, tradeDate, rmdLastDate: _rmdLastDateBefore,
       })
     : { simulated: new Map(), excess: new Map(), netCash: new Map() };
-  // PROTOTYPE: with Excess TIPS declared in several years, what is held now pays no Net Cash.
+  // Gap coverage: with Excess TIPS declared in several years, what is held now pays no Net Cash.
   if (retention) gapNetCashBefore = new Map();
-  // PROTOTYPE: with the excess kept, Before reads the holdings the way After does, so that an amount with no trade behind
+  // Use current excess: with the excess kept, Before reads the holdings the way After does, so that an amount with no trade behind
   // it does not change: the same split of each gap bracket year, and the same gap year interest.
   if (retention?.hold) {
     for (const y of bracketYearSet) {

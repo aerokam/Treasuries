@@ -965,7 +965,7 @@ excessCost_b = gap total cost × bracketWeight_b
 
 <a id="expected-excess"></a>
 ### Expected Excess
-`Expected_Excess` = *The [Excess TIPS](#excess-tips) a candidate year would hold as the [Active Lower Bracket](#active-lower-bracket) of a ladder built when that year was the most recently issued 10-year TIPS. The [Gap Years](#gap-years) of that ladder are the years after the candidate year up to the year before the [Upper Bracket](#bracket-maturity) year, so an older candidate year has more gap years and a larger Expected Excess. It is the share of the cost of those gap years that the duration match puts in the candidate year (3.0 §Retained Maturities). A held year counts as a [Retained Lower Bracket](#retained-lower-bracket) only when its excess reaches `RETAINED_BRACKET_MIN_SHARE` of its Expected Excess.*
+`Expected_Excess` = *The [Excess TIPS](#excess-tips) a candidate year would hold as the [Active Lower Bracket](#active-lower-bracket) of a ladder built when that year was the most recently issued 10-year TIPS. The [Gap Years](#gap-years) of that ladder are the years after the candidate year up to the year before the [Upper Bracket](#bracket-maturity) year, so an older candidate year has more gap years and a larger Expected Excess. It is the share of the cost of those gap years that the duration match puts in the candidate year (3.0 §Retained Maturities). A held year counts as holding Excess TIPS below the gap years, and so as a [Retained Lower Bracket](#retained-lower-bracket) when it is older than the Active Lower Bracket, only when its excess is more than one TIPS and reaches `RETAINED_BRACKET_MIN_SHARE` of its Expected Excess.*
 
 <a id="retained-bracket-excess"></a>
 ### Retained Bracket Excess

@@ -16,8 +16,8 @@
 
 import { bondCalcs } from '../../shared/src/bond-math.js';
 import { fmtDate } from './date-util.js';
-import { computePortfolioARAByYear, getGapYears, LOWEST_LOWER_BRACKET_YEAR } from './rebalance-lib.js';
-import { selectFuture30yCovers, UPPER_BRACKET_YEAR } from './ladder-core.js';
+import { computePortfolioARAByYear, calculatePIPerBond, excessLowerYears, makeExpectedExcessARAOf, getGapYears, LOWEST_LOWER_BRACKET_YEAR } from './rebalance-lib.js';
+import { selectFuture30yCovers, upperBracketBond, UPPER_BRACKET_YEAR } from './ladder-core.js';
 import { findSpikes, evenSpread, MIN_SHAPE_POINTS } from './shape-math.js';
 
 export { UPPER_BRACKET_YEAR };
@@ -194,6 +194,37 @@ function heldQtyCostByYear(holdings, tipsMarketData, refCPI) {
   return byYear;
 }
 
+// A year with an entered DARA holds Excess TIPS by the rule of the rebalance (3.0 §Retained Maturities), and not by the
+// shape of the ladder: flags is updated for every such year from LOWEST_LOWER_BRACKET_YEAR to the gap years, and the upper bracket year.
+function applyEnteredDara(flags, { holdings, tipsMarketData, refCPI, firstYear, lastYear, daraByYear, araByYear, settlementDate }) {
+  const gapYears = getGapYears(tipsMarketData);
+  if (!daraByYear?.size || !gapYears.length) return;
+  const minGapYear = Math.min(...gapYears);
+  if (lastYear < minGapYear) return;
+  const enriched = holdings
+    .map(h => { const maturity = tipsMarketData.get(h.cusip)?.maturity; return maturity && { ...h, maturity, year: maturity.getFullYear() }; })
+    .filter(Boolean);
+  const entered = [...daraByYear.values()].sort((a, b) => a - b);
+  const DARA = entered[Math.floor(entered.length / 2)];
+  const upperCUSIP = enriched.find(h => h.year === UPPER_BRACKET_YEAR && h.maturity.getMonth() === 1)?.cusip || upperBracketBond(tipsMarketData)?.cusip;
+  const activeYear = getActiveLowerBracketYear(tipsMarketData);
+  const excessYears = excessLowerYears({ holdings: enriched, tipsMarketData, refCPI, araByYear, DARA, daraByYear, firstYear, minGapYear, upperCUSIP,
+    expectedExcessARAOf: makeExpectedExcessARAOf({ tipsMarketData, refCPI, settlementDate, DARA, holdings: enriched, lastYear, daraByYear }) });
+  for (const year of new Set([...enriched.map(h => h.year), ...flags.keys()])) {
+    if (year < LOWEST_LOWER_BRACKET_YEAR || year < firstYear || !daraByYear.has(year)) continue;
+    const excess = (araByYear[year] ?? 0) - daraByYear.get(year);
+    let holds;
+    if (year < activeYear) holds = excessYears.has(year);
+    else if (year === activeYear || year === UPPER_BRACKET_YEAR) {
+      // The bracket years: whatever is beyond the funded need, more than one TIPS, is Excess TIPS.
+      const h = enriched.find(x => x.year === year);
+      holds = !!h && excess > calculatePIPerBond(h.cusip, h.maturity, refCPI, tipsMarketData);
+    } else continue;
+    if (holds) flags.set(year, { value: daraByYear.get(year), excess });
+    else flags.delete(year);
+  }
+}
+
 // ─── Standalone before-state row builder ──────────────────────────────────────
 // Builds a `details`-shaped rows array directly consumable by render.js's `renderTable`
 // (mode: 'rebal') showing ONLY Before-side figures: current holdings valued at market, no DARA,
@@ -218,6 +249,7 @@ export function computeBeforeState({ holdings, tipsMarketData, refCPI, firstYear
   for (let y = maxTipsYear + 1; y <= lastYear; y++) future30yYears.push(y);
 
   const flags = detectBracketFlags({ heldARAByYear, tipsMarketData, lastYear, settlementDate });
+  applyEnteredDara(flags, { holdings, tipsMarketData, refCPI, firstYear, lastYear, daraByYear, araByYear: rangeARAByYear, settlementDate });
 
   // Group held CUSIPs by funded year (consolidated qty across accounts/rows sharing a CUSIP).
   const byYearCusip = new Map(); // year -> Map(cusip -> qty)
