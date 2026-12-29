@@ -3343,3 +3343,17 @@ test('Explore: the preview of the next January TIPS rebalances the holdings on i
   await expect(page.locator('#output')).toContainText('91282CZZ9');
   await expect(page.locator('#output')).not.toContainText('NOT ISSUED');
 });
+
+test('Explore preview under Select maturities keeps the DARA of the year of the new TIPS', { tag: '@SampleHoldings' }, async ({ page }) => {
+  await page.route('**/Treasuries/Auctions.csv', r => r.fulfill({ body: 'cusip,maturity_date,inflation_protected\n', contentType: 'text/csv' }));
+  await loadSample(page);
+  const year = (await gapYears(page))[0];
+  // A plan with picks on both sides of the year, and none in it: it has no maturity to pick today.
+  const plan = `#fundedYear,dara\n${year - 1},40000\n${year},40000\n${year + 3},40000\n#params,maturityPref=select,maturityPicks=${year - 1}:91282CPU9;${year + 3}:912810QF8\n`;
+  await page.locator('#dara-plan-import-file').setInputFiles({ name: 'plan.csv', mimeType: 'text/csv', buffer: Buffer.from(plan) });
+  await expect(page.locator('#build-maturity')).toHaveValue('select');
+  await page.locator('.tab-btn[data-mode="explore"]').click();
+  const row = page.locator('#output tr').filter({ hasText: new RegExp(`^\\W*${year}`) }).first();
+  await expect.poll(async () => Number(await row.locator('input').inputValue())).toBeGreaterThan(30000);
+  await expect(page.locator('#output')).toContainText('NOT ISSUED');
+});

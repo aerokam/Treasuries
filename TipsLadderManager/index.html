@@ -737,7 +737,7 @@ import { maxLastYear, tipsMaturingAfterExclusion, defaultFirstYear, simulatedPay
 import { SYNTHETIC_INDEX_RATIO } from './src/gap-math.js';
 import { renderTable, COLS } from './src/render.js';
 import { rebalanceForApproach, resetGapCoverage } from './src/gap-coverage-ui.js';
-import { previewDates, previewMarket, fetchAnnouncedCusip } from './src/preview-market.js';
+import { previewDates, previewMarket, fetchAnnouncedCusip, PREVIEW_CUSIP } from './src/preview-market.js';
 import { buildDrillHTML, buildDurationPopupRows, buildWeightedDurationPopupRows, buildWeightedYieldPopupRows, buildWeightedSaYieldPopupRows, buildFuture30yDurationPopupRows, buildIndexRatioDrill, buildRefCpiDrill, buildPIPerBondDrill, buildPreLadderPoolDrill, buildTradeTicketCostDrill, buildTradeTicketAccruedDrill, buildTradeTicketTotalDrill, buildCashFlowDateDrill, buildCashFlowEventDrill, cashFlowEventLabel, simulatedTipsName, fm2, buildGapYearDurationDrill, buildFuture30yYearDurationDrill, buildBracketWeightDrill, buildSyntheticPIDrill, buildSyntheticLMIDrill, buildFuture30yLMIDrill } from './src/drill.js';
 import { showPopup, hidePopup } from './src/popup.js';
 import { makeDraggableResizable } from './src/modal.js';
@@ -4587,6 +4587,7 @@ function _enterPreview() {
   _preview = { saved: {
     holdings: currentHoldingsArray, store: new Map(_daraByYearStore), rendered: rebalanceRendered,
     cash: _availableCash, cashAuto: _availableCashAuto, cashUserSet: _availableCashUserSet,
+    overrides: _yearMaturityOverrides,
   }, market: null, yld: null };
   _applyPreview(null);
   if (_preview) _loadPreviewCusip(_preview.market.year);
@@ -4610,6 +4611,13 @@ function _applyPreview(yld) {
   currentHoldingsArray = saved.holdings.filter(h => tipsMarketData.has(h.cusip));
   // The DARA values are stated at today's Ref CPI date; the same real amounts at the issue date.
   _daraByYearStore = _restateDaraToActiveBasis(new Map(saved.store), _marketToday.refCpiDateStr).map;
+  // Under Select maturities a year with no pick has a DARA of 0, and the new TIPS could not be picked before: it is picked here, so that its year
+  // keeps its DARA.
+  _yearMaturityOverrides = new Map(saved.overrides);
+  const range = _pickedYearRange();
+  if (range && market.year >= range.firstYear && market.year <= range.lastYear && !_yearMaturityOverrides.get(market.year)?.length) {
+    _yearMaturityOverrides.set(market.year, [_previewCusip ?? PREVIEW_CUSIP]);
+  }
   rebalanceRendered = false;
   resetGapCoverage();
   document.getElementById('explore-picker').style.display = 'flex';
@@ -4633,6 +4641,7 @@ function _exitPreview() {
   _buildRows();
   currentHoldingsArray = saved.holdings;
   _daraByYearStore = saved.store;
+  _yearMaturityOverrides = saved.overrides;
   _availableCash = saved.cash; _availableCashAuto = saved.cashAuto; _availableCashUserSet = saved.cashUserSet;
   _syncAvailableCashInput();
   _exploreSelected = 'today';
