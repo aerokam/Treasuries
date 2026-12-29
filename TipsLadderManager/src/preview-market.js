@@ -5,9 +5,24 @@ import { gapAnchors, interpolateYield, syntheticCoupon } from './gap-math.js';
 import { priceFromYield } from '../../shared/src/bond-math.js';
 import { nextBondTradingDay } from '../../shared/src/market-data.js';
 import { lookupRefCpi } from '../../shared/src/ref-cpi.js';
+import { parseCsv } from '../../shared/src/csv.js';
+import { R2_ROOT } from '../../shared/src/market-data.js';
 import { localDate, toDateStr } from './date-util.js';
 
+// Shown for the CUSIP until the auction of the new TIPS is announced.
 export const PREVIEW_CUSIP = 'NOT ISSUED';
+
+// The CUSIP Auction results (S5) states for the TIPS maturing January 15 of the year, or null before its auction is announced.
+export function announcedCusip(auctionsCsv, year) {
+  const row = parseCsv(auctionsCsv).find(r => r.inflation_protected === 'Yes' && r.maturity_date === year + '-01-15');
+  return row?.cusip || null;
+}
+
+export async function fetchAnnouncedCusip(year) {
+  const res = await fetch(R2_ROOT + '/Treasuries/Auctions.csv', { cache: 'no-cache' });
+  if (!res.ok) throw new Error('Auctions.csv: HTTP ' + res.status);
+  return announcedCusip(await res.text(), year);
+}
 
 const dayBefore = iso => { const d = localDate(iso); d.setDate(d.getDate() - 1); return toDateStr(d); };
 
@@ -29,7 +44,7 @@ export function previewYield(tipsMarketData, year) {
 }
 
 // todaySettlementDate prices the new TIPS from its yield, as today's prices and yields settle today's T+1.
-export function previewMarket({ tipsMarketData, refCpiRows, bondHolidays, todaySettlementDate, yld = null }) {
+export function previewMarket({ tipsMarketData, refCpiRows, bondHolidays, todaySettlementDate, yld = null, cusip = null }) {
   const dates = previewDates(tipsMarketData, bondHolidays);
   if (!dates) return null;
   const { year, issueDateStr } = dates;
@@ -41,8 +56,9 @@ export function previewMarket({ tipsMarketData, refCpiRows, bondHolidays, todayS
   const maturity = new Date(year, 0, 15);
   // A TIPS that has matured by the issue date is not in the market of that date.
   const market = new Map([...tipsMarketData].filter(([, b]) => !b.maturity || b.maturity > issueDate));
-  market.set(PREVIEW_CUSIP, {
-    cusip: PREVIEW_CUSIP, maturity, coupon, datedDateRefCpi, yield: y,
+  const id = cusip ?? PREVIEW_CUSIP;
+  market.set(id, {
+    cusip: id, maturity, coupon, datedDateRefCpi, yield: y,
     price: priceFromYield(y, coupon, todaySettlementDate, maturity), saYield: null,
   });
   return { ...dates, yield: y, coupon, tipsMarketData: market };

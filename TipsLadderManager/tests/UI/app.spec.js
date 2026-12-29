@@ -3312,6 +3312,9 @@ test('Explore: the preview of the next January TIPS rebalances the holdings on i
   await loadSample(page);
   const today = await page.locator('#info-source').innerText();
   const year = (await gapYears(page))[0];
+  // Auction results as before the announcement, then with the announced auction of the new TIPS.
+  let auctions = 'cusip,maturity_date,inflation_protected\n';
+  await page.route('**/Treasuries/Auctions.csv', r => r.fulfill({ body: auctions, contentType: 'text/csv' }));
   await page.locator('.tab-btn[data-mode="explore"]').click();
   // Explore opens on the preview, its first choice.
   const chip = page.locator('.explore-chip').first();
@@ -3329,5 +3332,14 @@ test('Explore: the preview of the next January TIPS rebalances the holdings on i
   await page.locator('#trade-ticket-close').click();
   await page.locator('.tab-btn[data-mode="rebalance"]').click();
   await expect(page.locator('#info-source')).toHaveText(today);
+  await expect(page.locator('#output')).not.toContainText('NOT ISSUED');
+
+  // Once the auction is announced, the preview shows its CUSIP (read once per page load).
+  auctions += `91282CZZ9,${year}-01-15,Yes\n`;
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-startup-loaded', 'true', { timeout: wait(4_000) });
+  await loadSample(page);
+  await page.locator('.tab-btn[data-mode="explore"]').click();
+  await expect(page.locator('#output')).toContainText('91282CZZ9');
   await expect(page.locator('#output')).not.toContainText('NOT ISSUED');
 });

@@ -152,34 +152,41 @@
 <h1>Auction results (S5)</h1>
 
 <div class="diagram">
-<svg width="757" height="400" viewBox="0 0 582 308" role="img" aria-label="Auction results (S5): the processes that write it and the processes that read it.">
+<svg width="757" height="598" viewBox="0 0 582 460" role="img" aria-label="Auction results (S5): the processes that write it and the processes that read it.">
   <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#55558c"/></marker></defs>
-  <path class="flow" d="M 136.0 85.0 L 206.0 85.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 376.0 78.0 L 446.0 78.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 376.0 92.0 L 386.0 92.0 L 386.0 230.0 L 446.0 230.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 136.0 230.0 L 206.0 230.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 376.0 230.0 L 446.0 230.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 376.0 244.0 L 386.0 244.0 L 386.0 382.0 L 446.0 382.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 376.0 217.0 L 386.0 217.0 L 386.0 78.0 L 446.0 78.0" marker-end="url(#a1)"/>
   <a class="store" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#s5">
-    <rect x="206" y="65" width="170" height="40" fill="transparent" stroke="none"/>
-    <line x1="206" y1="65" x2="376" y2="65"/>
-    <line x1="206" y1="105" x2="376" y2="105"/>
-    <text class="s-name" x="291" y="90">Auction results (S5)</text>
+    <rect x="206" y="203" width="170" height="54" fill="transparent" stroke="none"/>
+    <line x1="206" y1="203" x2="376" y2="203"/>
+    <line x1="206" y1="257" x2="376" y2="257"/>
+    <text class="s-name" x="291" y="235">Auction results (S5)</text>
   </a>
   <a class="process" href="DFD_LEVEL3_INGEST_AUCTIONRESULTS.html">
-    <circle cx="78" cy="85" r="58"/>
-    <text class="p-id" x="78" y="63">1.4</text>
-    <text class="p-name" x="78" y="82">Fetch auction</text>
-    <text class="p-name" x="78" y="98">results</text>
+    <circle cx="78" cy="230" r="58"/>
+    <text class="p-id" x="78" y="208">1.4</text>
+    <text class="p-name" x="78" y="227">Fetch auction</text>
+    <text class="p-name" x="78" y="243">results</text>
   </a>
   <a class="process" href="DFD_LEVEL3_INGEST_AUCTIONRESULTS.html">
-    <circle cx="504" cy="78" r="58"/>
-    <text class="p-id" x="504" y="56">1.4</text>
-    <text class="p-name" x="504" y="75">Fetch auction</text>
-    <text class="p-name" x="504" y="91">results</text>
+    <circle cx="504" cy="230" r="58"/>
+    <text class="p-id" x="504" y="208">1.4</text>
+    <text class="p-name" x="504" y="227">Fetch auction</text>
+    <text class="p-name" x="504" y="243">results</text>
+  </a>
+  <a class="process" href="DFD_LEVEL2_TIPSLADDERMANAGER.html">
+    <circle cx="504" cy="382" r="58"/>
+    <text class="p-id" x="504" y="360">4.6</text>
+    <text class="p-name" x="504" y="379">Explore</text>
+    <text class="p-name" x="504" y="395">past markets</text>
   </a>
   <a class="process" href="DFD_LEVEL2_TREASURYAUCTIONS.html">
-    <circle cx="504" cy="230" r="58"/>
-    <text class="p-id" x="504" y="208">5.1</text>
-    <text class="p-name" x="504" y="227">Load</text>
-    <text class="p-name" x="504" y="243">auction data</text>
+    <circle cx="504" cy="78" r="58"/>
+    <text class="p-id" x="504" y="56">5.1</text>
+    <text class="p-name" x="504" y="75">Load</text>
+    <text class="p-name" x="504" y="91">auction data</text>
   </a>
 </svg>
 </div>

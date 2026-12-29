@@ -737,7 +737,7 @@ import { maxLastYear, tipsMaturingAfterExclusion, defaultFirstYear, simulatedPay
 import { SYNTHETIC_INDEX_RATIO } from './src/gap-math.js';
 import { renderTable, COLS } from './src/render.js';
 import { rebalanceForApproach, resetGapCoverage } from './src/gap-coverage-ui.js';
-import { previewDates, previewMarket } from './src/preview-market.js';
+import { previewDates, previewMarket, fetchAnnouncedCusip } from './src/preview-market.js';
 import { buildDrillHTML, buildDurationPopupRows, buildWeightedDurationPopupRows, buildWeightedYieldPopupRows, buildWeightedSaYieldPopupRows, buildFuture30yDurationPopupRows, buildIndexRatioDrill, buildRefCpiDrill, buildPIPerBondDrill, buildPreLadderPoolDrill, buildTradeTicketCostDrill, buildTradeTicketAccruedDrill, buildTradeTicketTotalDrill, buildCashFlowDateDrill, buildCashFlowEventDrill, cashFlowEventLabel, simulatedTipsName, fm2, buildGapYearDurationDrill, buildFuture30yYearDurationDrill, buildBracketWeightDrill, buildSyntheticPIDrill, buildSyntheticLMIDrill, buildFuture30yLMIDrill } from './src/drill.js';
 import { showPopup, hidePopup } from './src/popup.js';
 import { makeDraggableResizable } from './src/modal.js';
@@ -4557,7 +4557,16 @@ document.querySelector('.tab-btn[data-mode="explore"]').addEventListener('click'
 // ─── Preview of the next January TIPS (4.6 §Preview of the next January TIPS) ─
 // The Rebalance of the loaded holdings in the market of the day the next January TIPS is issued. It runs on the Rebalance side of the app, with the
 // Explore picker on screen; what the Rebalance side holds is put back when the preview is left.
-let _preview = null;   // { saved, market }
+let _preview = null;   // { saved, market, yld }
+let _previewCusip = null, _previewCusipRequest = null;
+
+// The preview shows at once; when Auction results (S5) state the CUSIP of the new TIPS, it runs again with it.
+function _loadPreviewCusip(year) {
+  _previewCusipRequest ??= fetchAnnouncedCusip(year).then(cusip => {
+    _previewCusip = cusip;
+    if (cusip && _preview) _applyPreview(_preview.yld);
+  }).catch(err => { _previewCusipRequest = null; setStatus(err.message, true); });
+}
 
 function _previewChip() {
   const d = _marketToday && previewDates(_marketToday.tipsMarketData, _bondHolidays);
@@ -4578,16 +4587,18 @@ function _enterPreview() {
   _preview = { saved: {
     holdings: currentHoldingsArray, store: new Map(_daraByYearStore), rendered: rebalanceRendered,
     cash: _availableCash, cashAuto: _availableCashAuto, cashUserSet: _availableCashUserSet,
-  }, market: null };
+  }, market: null, yld: null };
   _applyPreview(null);
+  if (_preview) _loadPreviewCusip(_preview.market.year);
 }
 
 // Runs the preview with the new TIPS at yield yld (a fraction), or at the interpolated yield.
 function _applyPreview(yld) {
   const saved = _preview.saved;
-  const market = previewMarket({ tipsMarketData: _marketToday.tipsMarketData, refCpiRows, bondHolidays: _bondHolidays, todaySettlementDate: _marketToday.settlementDate, yld });
+  const market = previewMarket({ tipsMarketData: _marketToday.tipsMarketData, refCpiRows, bondHolidays: _bondHolidays, todaySettlementDate: _marketToday.settlementDate, yld, cusip: _previewCusip });
   if (!market) { setStatus('The Ref CPI of the issue date is not yet published.', true); _exitPreview(); return; }
   _preview.market = market;
+  _preview.yld = yld;
   tipsMarketData = market.tipsMarketData; settlementDate = localDate(market.issueDateStr);
   _settleDateStr = market.issueDateStr; _tradeDateStr = market.tradeDateStr; _defaultRefCpiDateStr = market.issueDateStr;
   _staticInfoSuffix = 'Simulated: Jan ' + market.year + ' issued';
