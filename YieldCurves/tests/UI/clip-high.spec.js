@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { wait } from '../../../scripts/retry-timeout.js';
 import { routeStores } from './store-routes.js';
 
 // IQR Clip, upper bound (YieldCurves/knowledge/3.2_Render_Charts_And_Tables.md, 3.2.2): a Note far
@@ -33,7 +34,7 @@ async function load(page) {
   await routeStores(page, { yieldsText: fedCsv(), refCpiText: REF_CPI_CSV, holidayText: '"Wednesday, January 1, 2025",New Year\'s Day\n', quotesText: '2026-03-25 08:27\ntype,cusip,maturity,coupon,askPrice,bidPrice,adjAskPrice,adjBidPrice' });
   await page.goto('./');
   await page.check('#chkTipsFed');
-  await expect(page.locator('#saTable tbody tr')).toHaveCount(3, { timeout: 10000 });
+  await expect(page.locator('#saTable tbody tr')).toHaveCount(3, { timeout: wait(10000) });
 }
 const yMax = page => page.evaluate(() => Chart.getChart(document.getElementById('yieldChart')).scales.y.max);
 
@@ -41,7 +42,7 @@ test('Treasuries: a Note at 10.4% sets no upper bound while Clip Outliers is on'
   await load(page);
   await page.click('[data-tab="treasuries"]');
   await page.check('#chkFedInvest');
-  await expect(page.locator('#nominalsTable tbody tr')).toHaveCount(31, { timeout: 10000 });
+  await expect(page.locator('#nominalsTable tbody tr')).toHaveCount(31, { timeout: wait(10000) });
   expect(await yMax(page)).toBeLessThan(6);
   await page.click('#clipOutliers');
   expect(await yMax(page)).toBeGreaterThan(10);

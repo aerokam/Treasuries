@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { wait } from '../../../scripts/retry-timeout.js';
 import { routeStores } from './store-routes.js';
 
 // ─── Mock data ────────────────────────────────────────────────────────────────
@@ -125,7 +126,7 @@ async function assertCheckboxUnchecked(page) {
 async function loadTreasuries(page) {
   await setupRoutes(page);
   await page.goto('./');
-  await expect(page.locator('#saTable tbody tr')).toHaveCount(3, { timeout: 10000 });
+  await expect(page.locator('#saTable tbody tr')).toHaveCount(3, { timeout: wait(10000) });
   // FedInvest defaults off; enable it (even while hidden on the TIPS tab) before switching
   // so the first Treasuries render already includes it — checking afterward would leave
   // the maturity-range inputs auto-narrowed to whatever rendered first (Market only).
@@ -135,8 +136,8 @@ async function loadTreasuries(page) {
     el.dispatchEvent(new Event('change', { bubbles: true }));
   });
   await page.click('[data-tab="treasuries"]');
-  await expect(page.locator('#nominalsTable tbody tr')).toHaveCount(52, { timeout: 10000 });
-  await expect(page.locator('.tab-btn[data-mode="spread"]')).not.toBeDisabled({ timeout: 8000 });
+  await expect(page.locator('#nominalsTable tbody tr')).toHaveCount(52, { timeout: wait(10000) });
+  await expect(page.locator('.tab-btn[data-mode="spread"]')).not.toBeDisabled({ timeout: wait(8000) });
 }
 
 // ─── Group 1: Initial state ───────────────────────────────────────────────────
@@ -437,10 +438,10 @@ test.describe('Clip Outliers — Bills outlier regression', () => {
     await page.goto('./');
     // FedInvest defaults off and Market quotes is empty in this fixture, so it's the only source.
     await page.check('#chkTipsFed');
-    await expect(page.locator('#saTable tbody tr')).toHaveCount(3, { timeout: 10000 });
+    await expect(page.locator('#saTable tbody tr')).toHaveCount(3, { timeout: wait(10000) });
     await page.click('[data-tab="treasuries"]');
     await page.check('#chkFedInvest');
-    await expect(page.locator('#nominalsTable tbody tr')).toHaveCount(32, { timeout: 10000 });
+    await expect(page.locator('#nominalsTable tbody tr')).toHaveCount(32, { timeout: wait(10000) });
   });
 
   test('clip ON excludes extreme-low Bills from Y scale', async ({ page }) => {

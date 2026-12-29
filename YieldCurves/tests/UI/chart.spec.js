@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { wait } from '../../../scripts/retry-timeout.js';
 import { routeStores } from './store-routes.js';
 
 // YieldsFromFedInvestPrices (S1), Ref CPI (S4) and Bond holidays (S16), from which store-routes.js builds
@@ -29,7 +30,7 @@ test.describe('Yield Curves Chart and UI', () => {
     // checked explicitly for these FedInvest-sourced fixtures to render.
     await page.check('#chkTipsFed');
     // Wait for the table to load (indicates data processing finished)
-    await expect(page.locator('#saTable tbody tr')).toHaveCount(3, { timeout: 10000 });
+    await expect(page.locator('#saTable tbody tr')).toHaveCount(3, { timeout: wait(10000) });
   });
 
   test('should load the chart and table', async ({ page }) => {
@@ -82,7 +83,7 @@ test.describe('Yield Curves Chart and UI', () => {
     await expect(page.locator('#tipsGswShow')).toBeHidden();
     await page.goto('./?gsw');
     await page.check('#chkTipsFed');
-    await expect(page.locator('#saTable tbody tr')).toHaveCount(3, { timeout: 10000 });
+    await expect(page.locator('#saTable tbody tr')).toHaveCount(3, { timeout: wait(10000) });
     await expect(page.locator('#tipsGswShow')).toBeVisible();
   });
 });

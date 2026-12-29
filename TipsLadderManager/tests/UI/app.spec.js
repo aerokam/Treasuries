@@ -8,6 +8,7 @@
 // every test hangs/fails at the beforeEach's data-load wait, not just tests that touch the new field.
 
 import { test, expect } from 'playwright/test';
+import { wait } from '../../../scripts/retry-timeout.js';
 import { readFileSync, writeFileSync } from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -99,7 +100,7 @@ async function makeLadderFile(page, name, { lastYear, dropYears = [] }) {
   await page.locator('#last-year').selectOption({ value: String(lastYear) });
   await page.locator('#dara').fill('40000');
   await page.locator('#run-btn').click();
-  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: 4_000 });
+  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: wait(4_000) });
   const dl = page.waitForEvent('download');
   await chooseMenu(page, 'export-menu', 'cusip-qty');
   const raw = test.info().outputPath(name + '-raw.csv');
@@ -156,10 +157,10 @@ test.beforeEach(async ({ page }) => {
   // Allow sample pre-populate to succeed (fetches data/SampleHoldings.csv via serve)
   await page.goto('./');
   // Wait for data load: run button must be enabled
-  await expect(page.locator('#run-btn')).not.toBeDisabled({ timeout: 4_000 });
+  await expect(page.locator('#run-btn')).not.toBeDisabled({ timeout: wait(4_000) });
   // The run button is enabled before the startup preload of the sample holdings and their DARA plan
   // has finished; a test that uploads its own file in that window races it.
-  await expect(page.locator('html')).toHaveAttribute('data-startup-loaded', 'true', { timeout: 4_000 });
+  await expect(page.locator('html')).toHaveAttribute('data-startup-loaded', 'true', { timeout: wait(4_000) });
   // Maturity preference, Allocation policy, Pre-ladder interest and the other such fields are under Settings.
   await page.locator('#gap-settings-btn').click();
 });
@@ -173,7 +174,7 @@ test('Build First Year: the choices and the default start at the Default First Y
   await expect(page.locator('#first-year')).toHaveValue(String(SY));
   await page.locator('#dara').fill('40000');
   await page.locator('#run-btn').click();
-  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: 4_000 });
+  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: wait(4_000) });
   await expect(page.locator('#val-range')).toContainText(String(SY) + '–');
 });
 
@@ -243,7 +244,7 @@ test('rebalance: uploading holdings and clicking Run renders table with rows', {
 
   // Table must appear with at least one data row (td, not th)
   const table = page.locator('#simple-table');
-  await expect(table).toBeVisible({ timeout: 4_000 });
+  await expect(table).toBeVisible({ timeout: wait(4_000) });
   const rows = table.locator('tbody tr');
   await expect(rows).toHaveCount(await rows.count()); // stabilizes
   expect(await rows.count()).toBeGreaterThan(0);
@@ -252,7 +253,7 @@ test('rebalance: uploading holdings and clicking Run renders table with rows', {
 test('rebalance: net-cash-inline visible and DARA populated after run', { tag: '@SampleHoldings' }, async ({ page }) => {
   await loadSample(page);
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
   await expect(page.locator('#net-cash-inline')).toBeVisible();
   // DARA is set from portfolio ARA on file load — shows either a number or "by year"
   expect(await daraDisplay(page)).not.toBe('');
@@ -261,7 +262,7 @@ test('rebalance: net-cash-inline visible and DARA populated after run', { tag: '
 test('rebalance: net cash value populated after run', { tag: '@SampleHoldings' }, async ({ page }) => {
   await loadSample(page);
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
   // net-cash-inline uses CSS display:none with style.display='' override — check content directly
   const val = await page.locator('#net-cash-val').textContent();
   expect(val).toBeTruthy();
@@ -280,7 +281,7 @@ test('build: selecting last year and clicking Run renders build table', async ({
   await page.locator('#run-btn').click();
 
   // build-output becomes display:block after successful run
-  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: 4_000 });
+  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: wait(4_000) });
   const rows = page.locator('#build-table tbody tr');
   expect(await rows.count()).toBeGreaterThan(0);
 });
@@ -342,7 +343,7 @@ test('build: first-to-mature preference runs successfully', async ({ page }) => 
   await lastYearSel.selectOption({ index: optionCount - 1 });
   await page.locator('#build-maturity').selectOption('first');
   await page.locator('#run-btn').click();
-  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: 4_000 });
+  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: wait(4_000) });
   expect(await page.locator('#build-table tbody tr').count()).toBeGreaterThan(0);
 });
 
@@ -374,7 +375,7 @@ test('build: pre-ladder interest zeroes early years and all row amounts stay nea
   await page.locator('#dara').fill('100000');
   await page.locator('#pre-ladder-interest').check();
   await page.locator('#run-btn').click();
-  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: 4_000 });
+  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: wait(4_000) });
 
   // Amount is a fyLevel column: value lives in group header rows (td[1] after the colspan label),
   // not in child rows (which render blank). Check group headers only.
@@ -439,14 +440,14 @@ test('drill popup: clicking a drillable cell opens popup, × closes it', async (
   // Run rebalance to get a table first
   await loadSample(page);
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
 
   // Click the first drillable cell (td with data-col attribute)
   const drillCell = page.locator('#simple-table tbody td[data-col]').first();
   await expect(drillCell).toBeVisible();
   await drillCell.click();
 
-  await expect(page.locator('#drill-overlay')).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#drill-overlay')).toBeVisible({ timeout: wait(4_000) });
   await expect(page.locator('#drill-content')).not.toBeEmpty();
 
   // Close with × button
@@ -457,10 +458,10 @@ test('drill popup: clicking a drillable cell opens popup, × closes it', async (
 test('drill popup: closes on backdrop click', async ({ page }) => {
   await loadSample(page);
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
 
   await page.locator('#simple-table tbody td[data-col]').first().click();
-  await expect(page.locator('#drill-overlay')).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#drill-overlay')).toBeVisible({ timeout: wait(4_000) });
 
   // Click outside the modal (top-left of overlay)
   await page.locator('#drill-overlay').click({ position: { x: 5, y: 5 } });
@@ -471,7 +472,7 @@ test('drill popup: closes on backdrop click', async ({ page }) => {
 test('drill popup: clicking Ref CPI in Level 2 opens Level 3 Ref CPI popup', async ({ page }) => {
   await loadSample(page);
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
   // Groups collapsed after render — expand first group so drillable cells are visible
   await page.locator('#simple-table tbody tr.fy-group-header').first().click();
 
@@ -498,7 +499,7 @@ test('drill popup: clicking Ref CPI in Level 2 opens Level 3 Ref CPI popup', asy
 test('drill popup: clicking Index Ratio in Level 2 opens Level 3 Index Ratio popup', async ({ page }) => {
   await loadSample(page);
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
   // Groups collapsed after render — expand first group so drillable cells are visible
   await page.locator('#simple-table tbody tr.fy-group-header').first().click();
 
@@ -533,7 +534,7 @@ test('drill popup: clicking Pre-ladder credit opens Level 3 pool composition wit
   await page.locator('#dara').fill('100000');
   await page.locator('#pre-ladder-interest').check();
   await page.locator('#run-btn').click();
-  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: 4_000 });
+  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: wait(4_000) });
 
   // Find a funded year whose Amount popup has a drillable "Pre-ladder credit" line.
   const amtCells = page.locator('#build-table td.drillable[data-col="amount"]');
@@ -543,7 +544,7 @@ test('drill popup: clicking Pre-ladder credit opens Level 3 pool composition wit
   let found = false;
   for (let i = 0; i < n; i++) {
     await amtCells.nth(i).click();
-    await expect(page.locator('#drill-overlay')).toBeVisible({ timeout: 4_000 });
+    await expect(page.locator('#drill-overlay')).toBeVisible({ timeout: wait(4_000) });
     const plc = page.locator('.drill-l3[data-l3="plcpool"]');
     if (await plc.count() > 0) {
       await plc.first().click();
@@ -576,13 +577,13 @@ test('drill popup: gap-year PLI credit drills into pool composition', async ({ p
   await page.locator('#dara').fill('80000');
   await page.locator('#pre-ladder-interest').check();
   await page.locator('#run-btn').click();
-  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: 4_000 });
+  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: wait(4_000) });
 
   // The first gap year's group header row carries its Amount (2.0 §Amount of a Gap Year and a Future 30Y Year).
   const gapCell = page.locator(`#build-table tr.fy-group-header[data-fy="${gap[0]}"] td.drillable[data-col="yearAmount"]`);
   await expect(gapCell).toBeVisible();
   await gapCell.click();
-  await expect(page.locator('#drill-overlay')).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#drill-overlay')).toBeVisible({ timeout: wait(4_000) });
 
   const gapPli = page.locator('.drill-l3[data-l3^="plcpool:"]').first();
   await expect(gapPli).toBeVisible();                                    // the Pre-ladder credit line
@@ -602,7 +603,7 @@ test('rebalance: running without holdings file shows status error', async ({ pag
   // Block the pre-populate fetch so no sample file is loaded into the input
   await page.route('**/data/SampleHoldings.csv', r => r.abort());
   await page.reload();
-  await expect(page.locator('#run-btn')).not.toBeDisabled({ timeout: 4_000 });
+  await expect(page.locator('#run-btn')).not.toBeDisabled({ timeout: wait(4_000) });
 
   await page.locator('#run-btn').click();
   await expect(page.locator('#status')).toContainText(/holdings|csv|file/i);
@@ -674,12 +675,12 @@ async function assertNoNaN(page, tableSelector) {
 test('rebalance: no NaN in table cells or drill popup (auto-infer DARA)', { tag: '@SampleHoldings' }, async ({ page }) => {
   await loadSample(page);
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
   await assertNoNaN(page, '#simple-table');
 
   const drillCell = page.locator('#simple-table tbody td[data-col]').first();
   await drillCell.click();
-  await expect(page.locator('#drill-overlay')).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#drill-overlay')).toBeVisible({ timeout: wait(4_000) });
   expect(await page.locator('#drill-content').textContent()).not.toContain('NaN');
   await page.locator('#drill-close').click();
 });
@@ -688,7 +689,7 @@ test('rebalance: no NaN in table cells at low DARA ($5,000)', { tag: '@SampleHol
   await loadSample(page);
   await page.locator('#dara').fill('5000');
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
   await assertNoNaN(page, '#simple-table');
 });
 
@@ -698,12 +699,12 @@ test('build: no NaN in table cells or drill popup', async ({ page }) => {
   const optionCount = await lastYearSel.locator('option').count();
   await lastYearSel.selectOption({ index: optionCount - 1 });
   await page.locator('#run-btn').click();
-  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: 4_000 });
+  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: wait(4_000) });
   await assertNoNaN(page, '#build-table');
 
   const drillCell = page.locator('#build-table tbody td[data-col]').first();
   await drillCell.click();
-  await expect(page.locator('#drill-overlay')).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#drill-overlay')).toBeVisible({ timeout: wait(4_000) });
   expect(await page.locator('#drill-content').textContent()).not.toContain('NaN');
   await page.locator('#drill-close').click();
 });
@@ -718,7 +719,7 @@ test('build: per-year DARA inputs render inline in the table once built', async 
   // Build mode has no pre-build preview (unlike Rebalance's before-state) — the inline per-year
   // inputs only exist once a ladder has actually been built (DARA already '40000' by default).
   await page.locator('#run-btn').click();
-  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: 4_000 });
+  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: wait(4_000) });
 
   // Must have at least one row with a data-year input
   const yearInputs = page.locator('#build-table .fy-dara-input[data-year]');
@@ -734,7 +735,7 @@ test('build: editing a per-year DARA input blanks the DARA field to "by year"', 
   await page.locator('#run-btn').click();
   // Scoped to #build-table — the Rebalance side's before-state preview (auto-loaded sample
   // holdings) also has matching .fy-dara-input elements earlier in DOM order, just hidden.
-  await expect(page.locator('#build-table .fy-dara-input[data-year]').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#build-table .fy-dara-input[data-year]').first()).toBeVisible({ timeout: wait(4_000) });
 
   // Change first year's target to something different from the default
   const firstYearInput = page.locator('#build-table .fy-dara-input[data-year]').first();
@@ -758,15 +759,15 @@ async function _pickOnlyColumn(page, monthLabel) {
 }
 
 test('build: Select maturities picks determine the ladder range, not the stale Last Year field', async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
   await page.locator('.tab-btn[data-mode="build"]').click();
   await page.locator('#last-year').selectOption({ value: '2056' });
   await page.locator('#build-maturity').selectOption({ value: 'select' });
-  await expect(page.locator('#maturity-picker-overlay')).toBeVisible({ timeout: 2_000 });
+  await expect(page.locator('#maturity-picker-overlay')).toBeVisible({ timeout: wait(2_000) });
 
   await _pickOnlyColumn(page, 'Oct');
   await page.locator('#maturity-picker-apply').click();
-  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: 4_000 });
+  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: wait(4_000) });
 
   const rangeText = await page.locator('#val-range').textContent();
   expect(rangeText, `Range should reflect the October-only picks, not the untouched 2056 field (got "${rangeText}")`).not.toContain('2056');
@@ -782,16 +783,16 @@ test('build: Select maturities picks determine the ladder range, not the stale L
 // year instead, must move the ladder's real first year forward — it previously stayed pinned to
 // the original (now fully-deselected) first year with a forced $0 there.
 test('build: deselecting the first year entirely moves the ladder\'s real first year forward', async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
   await page.locator('.tab-btn[data-mode="build"]').click();
   await page.locator('#last-year').selectOption({ value: String(SY + 4) });
   await page.locator('#build-maturity').selectOption({ value: 'select' });
-  await expect(page.locator('#maturity-picker-overlay')).toBeVisible({ timeout: 2_000 });
+  await expect(page.locator('#maturity-picker-overlay')).toBeVisible({ timeout: wait(2_000) });
 
   for (const btn of await page.locator('.mp-col-none').all()) await btn.click();
   await page.locator(`input[type=checkbox][data-year="${SY + 1}"]`).first().check();
   await page.locator('#maturity-picker-apply').click();
-  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: 4_000 });
+  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: wait(4_000) });
 
   const rangeText = await page.locator('#val-range').textContent();
   expect(rangeText, `Range should start at ${SY + 1} (the earliest actual pick), not ${SY} (got "${rangeText}")`).toContain(String(SY + 1));
@@ -803,7 +804,7 @@ test('build: deselecting the first year entirely moves the ladder\'s real first 
 // A TIPS maturing within EXCLUDE_MATURING_WITHIN_MONTHS months of the Settlement Date (DD §5.1) is not offered by the picker in Build. The expected set is
 // derived from today's quotes with the helper the app uses, not from a hard-coded year or CUSIP.
 test('build: Select maturities does not offer a TIPS maturing within EXCLUDE_MATURING_WITHIN_MONTHS months', async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
   const tips = new Map();
   for (const f of parseCsvRows(await r2Text('Treasuries/MarketQuotes.csv'), false)) {
     if (f[0] === 'TIPS') tips.set(f[1], { cusip: f[1], maturity: localDate(f[2]) });
@@ -814,7 +815,7 @@ test('build: Select maturities does not offer a TIPS maturing within EXCLUDE_MAT
   await page.locator('.tab-btn[data-mode="build"]').click();
   await page.locator('#last-year').selectOption({ value: String(SY + 4) });
   await page.locator('#build-maturity').selectOption({ value: 'select' });
-  await expect(page.locator('#maturity-picker-overlay')).toBeVisible({ timeout: 2_000 });
+  await expect(page.locator('#maturity-picker-overlay')).toBeVisible({ timeout: wait(2_000) });
   const offered = await page.locator('#maturity-picker-overlay input[type=checkbox][data-year]').evaluateAll(els => els.map(e => e.value));
   expect(offered.length).toBeGreaterThan(0);
   for (const cusip of excluded) expect(offered, 'a TIPS maturing within the excluded months is not offered').not.toContain(cusip);
@@ -825,20 +826,20 @@ test('build: Select maturities does not offer a TIPS maturing within EXCLUDE_MAT
 // pick, forcing the whole picker to be redone from scratch just to adjust the range via a named
 // policy and come back. Picks must now survive that round trip.
 test('build: Select maturities picks survive switching to a named policy and back', async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
   await page.locator('.tab-btn[data-mode="build"]').click();
   await page.locator('#last-year').selectOption({ value: String(SY + 4) });
   await page.locator('#build-maturity').selectOption({ value: 'select' });
-  await expect(page.locator('#maturity-picker-overlay')).toBeVisible({ timeout: 2_000 });
+  await expect(page.locator('#maturity-picker-overlay')).toBeVisible({ timeout: wait(2_000) });
 
   for (const btn of await page.locator('.mp-col-none').all()) await btn.click();
   await page.locator(`input[type=checkbox][data-year="${SY + 1}"]`).first().check();
   await page.locator('#maturity-picker-apply').click();
-  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: 4_000 });
+  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: wait(4_000) });
 
   await page.locator('#build-maturity').selectOption({ value: 'last' });
   await page.locator('#build-maturity').selectOption({ value: 'select' });
-  await expect(page.locator('#maturity-picker-overlay')).toBeVisible({ timeout: 2_000 });
+  await expect(page.locator('#maturity-picker-overlay')).toBeVisible({ timeout: wait(2_000) });
   await expect(page.locator(`input[type=checkbox][data-year="${SY + 1}"]`).first()).toBeChecked();
 });
 
@@ -846,12 +847,12 @@ test('build: Select maturities picks survive switching to a named policy and bac
 // maturities to a single year; First/Last Year must go disabled-but-visible and mirror that year,
 // same as Build.
 test('rebalance: Select maturities picks determine the effective range there too', async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
   await loadSample(page);
-  await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: wait(4_000) });
 
   await page.locator('#build-maturity').selectOption({ value: 'select' });
-  await expect(page.locator('#maturity-picker-overlay')).toBeVisible({ timeout: 2_000 });
+  await expect(page.locator('#maturity-picker-overlay')).toBeVisible({ timeout: wait(2_000) });
   for (const btn of await page.locator('.mp-col-none').all()) await btn.click();
   await page.locator(`input[type=checkbox][data-year="${SY + 1}"]`).first().check();
   await page.locator('#maturity-picker-apply').click();
@@ -869,7 +870,7 @@ test('rebalance: the Pre-Ladder Interest popup agrees with the Pre-ladder credit
   // Two years before the first funded year: the year after the settlement year is a whole year of interest whatever the date, where the settlement year counts only the coupons still to arrive.
   await page.locator('#rebal-first-year').selectOption(String(SY + 2));
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table')).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table')).toBeVisible({ timeout: wait(4_000) });
   await page.locator('#simple-table tr.fy-group-header[data-fy="' + (SY + 2) + '"]').locator('td[data-col="amtAfter"]').click();
   const creditRow = page.locator('#drill-content tr', { hasText: 'Pre-ladder credit' }).first();
   const credit = (await creditRow.locator('td').last().innerText()).trim();
@@ -883,18 +884,18 @@ test('rebalance: the Pre-Ladder Interest popup agrees with the Pre-ladder credit
 
 // Select maturities in Rebalance: a year inside the picked range with no pick has a DARA of 0, as in Build.
 test('rebalance: Select maturities gives a year in the picked range with no pick a DARA of 0', async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
   await loadSample(page);
-  await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: wait(4_000) });
   await page.locator('#build-maturity').selectOption({ value: 'select' });
-  await expect(page.locator('#maturity-picker-overlay')).toBeVisible({ timeout: 2_000 });
+  await expect(page.locator('#maturity-picker-overlay')).toBeVisible({ timeout: wait(2_000) });
   for (const btn of await page.locator('.mp-col-none').all()) await btn.click();
   await page.locator(`input[type=checkbox][data-year="${SY + 1}"]`).first().check();
   await page.locator(`input[type=checkbox][data-year="${SY + 3}"]`).first().check();
   await page.locator('#maturity-picker-apply').click();
   await expect(page.locator('#maturity-picker-overlay')).toBeHidden();
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table')).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table')).toBeVisible({ timeout: wait(4_000) });
   await expect(page.locator(`.fy-dara-input[data-year="${SY + 2}"]`)).toHaveValue('0');
   expect(Number(await page.locator(`.fy-dara-input[data-year="${SY + 1}"]`).inputValue())).toBeGreaterThan(0);
   expect(Number(await page.locator(`.fy-dara-input[data-year="${SY + 3}"]`).inputValue())).toBeGreaterThan(0);
@@ -907,7 +908,7 @@ test('rebalance: Select maturities gives a year in the picked range with no pick
 test('rebalance: expanded/collapsed funded years survive re-running Rebalance Ladder', async ({ page }) => {
   await loadSample(page);
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
 
   const headers = page.locator('#simple-table tbody tr.fy-group-header');
   const first = headers.first();
@@ -920,7 +921,7 @@ test('rebalance: expanded/collapsed funded years survive re-running Rebalance La
   await expect(first).toHaveAttribute('data-expanded', 'true');
 
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
   await expect(headers.first()).toHaveAttribute('data-expanded', 'true');
   await expect(headers.nth(1)).toHaveAttribute('data-expanded', 'false');
 });
@@ -930,7 +931,7 @@ test('rebalance: per-year DARA inputs render inline after loading holdings and e
   // Typing into DARA fires 'input' → renderDaraByYearPanel → refreshes the before-state preview;
   // holdings already loaded above.
   await page.locator('#dara').fill('10000');
-  await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: 3_000 });
+  await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: wait(3_000) });
 
   const yearInputs = page.locator('.fy-dara-input[data-year]');
   expect(await yearInputs.count()).toBeGreaterThan(0);
@@ -939,7 +940,7 @@ test('rebalance: per-year DARA inputs render inline after loading holdings and e
 test('rebalance: priority-order modal reorders chips with left/right buttons, not up/down', async ({ page }) => {
   await loadSample(page);
   await page.locator('#dara').fill('10000');
-  await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: 3_000 });
+  await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: wait(3_000) });
 
   // Allocation policy is locked to 'Maturity order' (and the dropdown disabled) whenever Maturity
   // preference is 'last'/'first' -- switch to 'all' to unlock it before opening the picker.
@@ -961,14 +962,14 @@ test('build: pressing Enter (no overlay open) triggers Build Ladder', async ({ p
   // Blur any focused element so no text field swallows the key
   await page.locator('.app-title').click();
   await page.keyboard.press('Enter');
-  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: 4_000 });
+  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: wait(4_000) });
 });
 
 test('rebalance: pressing Enter (no overlay open) triggers Rebalance Ladder', async ({ page }) => {
   await loadSample(page);
   await page.locator('.app-title').click();
   await page.keyboard.press('Enter');
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
 });
 
 // ── 13. DARA populated from portfolio on file load ────────────────────────────
@@ -980,13 +981,13 @@ test('rebalance: DARA populated from portfolio ARA on file load', { tag: '@Sampl
 
   // Running must produce a table with no crash
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
 });
 
 // ── 14. Export CSV button ──────────────────────────────────────────────────────
 test('rebalance: export menu Ladder CSV/CUSIP-Qty options stay disabled until a run completes, DARA Plan does not', async ({ page }) => {
   await loadSample(page);
-  await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: wait(4_000) });
   await expect(page.locator('#export-opt-ladder-csv')).toBeDisabled();
   await expect(page.locator('#export-opt-cusip-qty')).toBeDisabled();
   await expect(page.locator('#export-menu-list .menu-dropdown-item[data-choice="dara-plan"]')).toBeEnabled();
@@ -995,7 +996,7 @@ test('rebalance: export menu Ladder CSV/CUSIP-Qty options stay disabled until a 
 test('rebalance: export button visible after run and triggers CSV download', async ({ page }) => {
   await loadSample(page);
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
 
   await expect(page.locator('#export-opt-ladder-csv')).toBeEnabled();
 
@@ -1013,7 +1014,7 @@ test('build: export menu Ladder CSV option enabled after run', async ({ page }) 
   await lastYearSel.selectOption({ index: optionCount - 1 });
 
   await page.locator('#run-btn').click();
-  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: 4_000 });
+  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: wait(4_000) });
   await expect(page.locator('#export-opt-ladder-csv')).toBeEnabled();
 });
 
@@ -1028,7 +1029,7 @@ for (const mode of ['build', 'rebalance']) {
       await loadSample(page);
     }
     await page.locator('#run-btn').click();
-    await expect(page.locator(mode === 'build' ? '#build-output' : '#simple-table tbody tr').first()).toBeVisible({ timeout: 6_000 });
+    await expect(page.locator(mode === 'build' ? '#build-output' : '#simple-table tbody tr').first()).toBeVisible({ timeout: wait(6_000) });
     await expect(page.locator('#export-opt-ladder-csv')).toBeEnabled();
     const [download] = await Promise.all([
       page.waitForEvent('download'),
@@ -1059,7 +1060,7 @@ test('rebalance: no negative Qty After values at low DARA', { tag: '@SampleHoldi
   await loadSample(page);
   await page.locator('#dara').fill('5000');
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table')).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table')).toBeVisible({ timeout: wait(4_000) });
 
   // Find the Qty After column index from the header row
   const headers = page.locator('#simple-table thead th');
@@ -1097,13 +1098,13 @@ test('rebalance: net cash is non-negative and small (self-financing scale)', { t
   // preload), producing a holdings/DARA mismatch that isn't self-financing. rebal-last-year is
   // cleared to '' right before the post-await population runs, so waiting for it to be non-empty
   // is a reliable "this upload's handler has finished" signal.
-  await expect(page.locator('#rebal-last-year')).not.toHaveValue('', { timeout: 3_000 });
+  await expect(page.locator('#rebal-last-year')).not.toHaveValue('', { timeout: wait(3_000) });
 
   // Default derived shape — run without any manual override. The Run-time shape-preserving
   // self-financing scale (3.0 §Funding the rebalance) must drive net cash to small, ≥ 0:
   // the funded rungs sell down proportionally to fund the duration-match bracket excess.
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
 
   const raw = await page.locator('#net-cash-val').textContent();
   const netCash = parseNetCash(raw);
@@ -1125,7 +1126,7 @@ test('rebalance: gap-free portfolio with interior holes makes no large trades', 
   await page.locator('#holdings-file').setInputFiles(await makeLadderFile(page, 'interior-holes.csv', { lastYear: SY + 7, dropYears: [SY + 3, SY + 6] }));
   await page.locator('#confirm-dara-btn').click();
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table')).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table')).toBeVisible({ timeout: wait(4_000) });
 
   // Locate the Qty Delta column.
   const headers = page.locator('#simple-table thead th');
@@ -1162,10 +1163,10 @@ test('rebalance: gap-free portfolio with interior holes makes no large trades', 
 // (3.0 §Intentional empty rungs). Selects 2029 (empty) through 2031 (held) directly on the ladder
 // table, then Infer DARA (3.0 §Per-Rung DARA Selection).
 test('rebalance: Infer DARA over a selected range fills an empty interior year', async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
   await page.locator('#holdings-file').setInputFiles(await makeLadderFile(page, 'interior-holes.csv', { lastYear: SY + 7, dropYears: [SY + 3, SY + 6] }));
   await page.locator('#confirm-dara-btn').click();
-  await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: wait(4_000) });
 
   await page.locator(`#simple-table tr.fy-group-header[data-fy="${SY + 3}"]`).click({ delay: 650 });
   await page.locator(`#simple-table tr.fy-group-header[data-fy="${SY + 5}"]`).click({ modifiers: ['Shift'] });
@@ -1179,7 +1180,7 @@ test('rebalance: Infer DARA over a selected range fills an empty interior year',
   await expect(page.locator('#selection-toolbar'), 'Infer DARA applies immediately and closes the selection, same as Set DARA').not.toBeVisible();
 
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table')).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table')).toBeVisible({ timeout: wait(4_000) });
 
   // The per-funded-year total lives in the group-header row (e.g. "▶ 2029 … 0  64  +64 …").
   // Find the 2029 group row and assert it shows a positive Qty Delta — i.e. 2029 was BOUGHT to the
@@ -1196,7 +1197,7 @@ test('rebalance: Infer DARA over a selected range fills an empty interior year',
 // yellow until the cursor moved off the row (3.0 §Selecting rungs).
 test('rebalance: click-drag selection highlights the row under the cursor immediately, before mouseup', async ({ page }) => {
   await loadSample(page);
-  await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: wait(4_000) });
 
   const rows = page.locator('#simple-table tr.fy-group-header');
 
@@ -1228,7 +1229,7 @@ test('rebalance: click-drag selection highlights the row under the cursor immedi
 // a press-and-hold past the ~600ms threshold only selects and never toggles.
 test('rebalance: quick click toggles expand/collapse only, press-and-hold selects only', async ({ page }) => {
   await loadSample(page);
-  await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: wait(4_000) });
 
   const row = page.locator('#simple-table tr.fy-group-header').first();
   const expandedBefore = await row.getAttribute('data-expanded');
@@ -1250,7 +1251,7 @@ test('rebalance: quick click toggles expand/collapse only, press-and-hold select
 // stay deferred until mouseup.
 test('rebalance: press-and-hold does not reveal the selection toolbar (and shift the table) before mouseup', async ({ page }) => {
   await loadSample(page);
-  await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: wait(4_000) });
 
   const row = page.locator('#simple-table tr.fy-group-header').first();
   const box = await row.boundingBox();
@@ -1273,7 +1274,7 @@ test('rebalance: press-and-hold does not reveal the selection toolbar (and shift
 // must run from the drag's START row, matching standard drag-then-Shift-click convention elsewhere.
 test('rebalance: Shift-click after a click-and-drag extends the selection from the drag start', async ({ page }) => {
   await loadSample(page);
-  await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: wait(4_000) });
 
   const rows = page.locator('#simple-table tr.fy-group-header');
   const startBox = await rows.nth(0).boundingBox();
@@ -1299,14 +1300,14 @@ test('rebalance: Shift-click after a click-and-drag extends the selection from t
 test('rebalance: Full method does not overwrite DARA when field is already filled', { tag: '@SampleHoldings' }, async ({ page }) => {
   await loadSample(page);
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
 
   const daraAfterFirstRun = await daraDisplay(page);
   expect(daraAfterFirstRun).not.toBe('');
 
   // Re-run — DARA must not change (portfolio-derived DARA is stable, no re-inference)
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
 
   const daraAfterReRun = await daraDisplay(page);
   expect(daraAfterReRun, 'DARA changed between runs').toBe(daraAfterFirstRun);
@@ -1319,7 +1320,7 @@ test('rebalance: auto-inferred DARA is re-inferred when bracket mode changes', {
 
   // First run — DARA from portfolio ARA
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
   expect(await daraDisplay(page)).not.toBe('');
 
   // Change bracket mode — DARA comes from portfolio, not inference, so it stays stable
@@ -1327,7 +1328,7 @@ test('rebalance: auto-inferred DARA is re-inferred when bracket mode changes', {
   await page.locator('#bracket-mode').selectOption(bracketMode === '3bracket' ? '2bracket' : '3bracket');
 
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
 
   expect(await daraDisplay(page), 'DARA was unexpectedly cleared after bracket mode change').not.toBe('');
 });
@@ -1351,7 +1352,7 @@ test('build variable DARA then rebalance: per-year panel round-trips exactly', a
   // to #build-table — the Rebalance side's auto-loaded sample holdings also has matching
   // .fy-dara-input elements earlier in DOM order, just hidden.
   await page.locator('#run-btn').click();
-  await expect(page.locator('#build-table .fy-dara-input[data-year]').first()).toBeVisible({ timeout: 6_000 });
+  await expect(page.locator('#build-table .fy-dara-input[data-year]').first()).toBeVisible({ timeout: wait(6_000) });
 
   // Set first available year to 20000 and last year (2029) to 50000 — Build-mode per-rung edits
   // auto-rebuild the already-built table on commit (blur), same live behavior as Rebalance.
@@ -1362,7 +1363,7 @@ test('build variable DARA then rebalance: per-year panel round-trips exactly', a
   const lastYearInput = page.locator(`#build-table .fy-dara-input[data-year="${SY + 3}"]`);
   await lastYearInput.fill('50000');
   await lastYearInput.blur();
-  await expect(page.locator('#build-table tbody tr').first()).toBeVisible({ timeout: 6_000 });
+  await expect(page.locator('#build-table tbody tr').first()).toBeVisible({ timeout: wait(6_000) });
 
   // Export CUSIP/qty
   const [download] = await Promise.all([
@@ -1382,20 +1383,20 @@ test('build variable DARA then rebalance: per-year panel round-trips exactly', a
   // real value lands (or the timeout expires), rather than a point-in-time read.
   await page.locator('.tab-btn[data-mode="rebalance"]').click();
   await page.locator('#holdings-file').setInputFiles(exportPath);
-  await expect(page.locator('#simple-table .fy-dara-input[data-year]').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table .fy-dara-input[data-year]').first()).toBeVisible({ timeout: wait(4_000) });
 
   // Explicit-block honor path: values must reproduce the exact typed inputs, not just an ordering.
   // Scoped to #simple-table — #build-table still holds the just-built ladder from above, and a
   // year like 2029 exists (with a coincidentally matching value) in both tables at this point.
   await expect(page.locator(`#simple-table .fy-dara-input[data-year="${firstYear}"]`),
-    'first-year DARA should round-trip to exactly 20000').toHaveValue('20000', { timeout: 3_000 });
+    'first-year DARA should round-trip to exactly 20000').toHaveValue('20000', { timeout: wait(3_000) });
   await expect(page.locator(`#simple-table .fy-dara-input[data-year="${SY + 3}"]`),
-    `${SY + 3} DARA should round-trip to exactly 50000`).toHaveValue('50000', { timeout: 3_000 });
+    `${SY + 3} DARA should round-trip to exactly 50000`).toHaveValue('50000', { timeout: wait(3_000) });
 
   // Run rebalance — reconstructing the same targets reproduces the same ladder, so net cash is
   // near zero (not a proportional-scaling self-financing search; see comment above).
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 6_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(6_000) });
   const raw = await page.locator('#net-cash-val').textContent();
   const netCash = parseFloat(raw.replace(/[^0-9.-]/g, ''));
   expect(netCash, 'net cash must be non-negative').toBeGreaterThanOrEqual(0);
@@ -1407,7 +1408,7 @@ test('build variable DARA then rebalance: per-year panel round-trips exactly', a
 // the rebalance last-year to the longest issued maturity year, so the Cover Excess was sold to DARA.
 // The last-year must be recovered from the Cover Excess so the round-trip is flat.
 test('round-trip: build to the last Future 30Y year → export CUSIP/Qty → import → last-year recovered, ~0 net cash', async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
 
   // 1. Build to the ladder's last year at most (the last Last Year option, DD §5.1) @ DARA 40k
   await page.locator('.tab-btn[data-mode="build"]').click();
@@ -1418,7 +1419,7 @@ test('round-trip: build to the last Future 30Y year → export CUSIP/Qty → imp
   await lastYearSel.selectOption({ value: lastYear });
   await page.locator('#dara').fill('40000');
   await page.locator('#run-btn').click();
-  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: 4_000 });
+  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: wait(4_000) });
 
   // 2. Export CUSIP/Qty (captures the Format-5 file the app produces)
   const downloadPromise = page.waitForEvent('download');
@@ -1433,12 +1434,12 @@ test('round-trip: build to the last Future 30Y year → export CUSIP/Qty → imp
 
   // 4. The crux: last-year must default to the built last year (recovered from the Cover Excess),
   //    NOT the longest issued maturity year — else the covers are sold and the round-trip is full of trades.
-  await expect(page.locator('#rebal-last-year')).toHaveValue(lastYear, { timeout: 4_000 });
+  await expect(page.locator('#rebal-last-year')).toHaveValue(lastYear, { timeout: wait(4_000) });
 
   // 5. Rebalance at the same DARA → near-zero net cash (build↔rebalance are internally consistent).
   await page.locator('#dara').fill('40000');
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 6_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(6_000) });
   const netCash = parseFloat((await page.locator('#net-cash-val').textContent()).replace(/[^0-9.-]/g, ''));
   expect(Math.abs(netCash), 'round-trip net cash must be ~0').toBeLessThan(2000);
 });
@@ -1446,13 +1447,13 @@ test('round-trip: build to the last Future 30Y year → export CUSIP/Qty → imp
 // A Rebalance of a ladder with no retained lower bracket has one lower bracket year: its group header names it the
 // Lower bracket year, not a Retained lower bracket year.
 test('rebalance of a built ladder: the lower bracket year is not called a Retained lower bracket year', async ({ page }) => {
-  test.setTimeout(30_000);
+  test.setTimeout(wait(30_000));
   await page.locator('.tab-btn[data-mode="build"]').click();
   const lastYearSel = page.locator('#last-year');
   await lastYearSel.selectOption({ index: (await lastYearSel.locator('option').count()) - 1 });
   await page.locator('#dara').fill('40000');
   await page.locator('#run-btn').click();
-  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: 4_000 });
+  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: wait(4_000) });
   const downloadPromise = page.waitForEvent('download');
   await chooseMenu(page, 'export-menu', 'cusip-qty');
   const download = await downloadPromise;
@@ -1463,7 +1464,7 @@ test('rebalance of a built ladder: the lower bracket year is not called a Retain
   await page.locator('#holdings-file').setInputFiles(csvPath);
   await page.locator('#dara').fill('40000');
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 6_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(6_000) });
 
   const roles = await page.locator('#simple-table .bracket-tip-target').evaluateAll(els =>
     els.map(e => decodeURIComponent(e.getAttribute('data-tip-html')).replace(/<[^>]*>/g, ' ').trim().split(':')[0]));
@@ -1477,14 +1478,14 @@ test('rebalance of a built ladder: the lower bracket year is not called a Retain
 // interest of the Excess TIPS and the Net Cash of the issue dates in its year, each its own line in the Amount popup; the lines
 // the popup shows add up to the Amount it shows.
 test('build: a funded year before the first gap year shows the gap year amounts in its Amount popup, and the lines add up to the Amount', async ({ page }) => {
-  test.setTimeout(30_000);
+  test.setTimeout(wait(30_000));
   await page.locator('.tab-btn[data-mode="build"]').click();
   const gap = await gapYears(page);
   await page.locator('#first-year').selectOption({ label: String(SY) });
   await page.locator('#last-year').selectOption({ value: String(gap[gap.length - 1] + 1) });
   await page.locator('#dara').fill('40000');
   await page.locator('#run-btn').click();
-  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: 4_000 });
+  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: wait(4_000) });
   const expandAllBtn = page.locator('#expand-collapse-all-btn');
   if ((await expandAllBtn.textContent())?.trim() === 'Expand All') await expandAllBtn.click();
   const signed = (s) => (s.trim().startsWith('−') ? -1 : 1) * Number(s.replace(/[^0-9.]/g, ''));
@@ -1493,7 +1494,7 @@ test('build: a funded year before the first gap year shows the gap year amounts 
     const cell = page.locator(`#build-table tr.fy-group-header[data-fy="${year}"] td.drillable[data-col="amount"]`);
     await expect(cell, `${year} carries a drillable Amount`).toBeVisible();
     await cell.click();
-    await expect(page.locator('#drill-overlay')).toBeVisible({ timeout: 4_000 });
+    await expect(page.locator('#drill-overlay')).toBeVisible({ timeout: wait(4_000) });
     const rows = await page.locator('#drill-content tr').evaluateAll(trs => trs.map(tr => { const td = tr.querySelectorAll('td'); return { label: td[0]?.innerText.trim() ?? '', value: td[td.length - 1]?.innerText.trim() ?? '' }; }));
     const labels = rows.map(r => r.label);
     expect(labels, `${year}: the interest of the Simulated Outstanding Future 10Y TIPS is credited`).toContain('Simulated Outstanding Future 10Y TIPS interest');
@@ -1514,7 +1515,7 @@ test('build: a funded year before the first gap year shows the gap year amounts 
 // The group header row of each gap year and Future 30Y year carries the Amount, drillable; the excess
 // sub-rows carry none (4.5.1 §Sub-Row Logic).
 test('build: gap year and Future 30Y year rows show a drillable Amount; excess rows show none', async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
   await page.locator('.tab-btn[data-mode="build"]').click();
   const gap = await gapYears(page);
   await page.locator('#first-year').selectOption({ label: String(gap[0] - 1) });
@@ -1523,7 +1524,7 @@ test('build: gap year and Future 30Y year rows show a drillable Amount; excess r
   await lastYearSel.selectOption({ value: lastYear });
   await page.locator('#dara').fill('40000');
   await page.locator('#run-btn').click();
-  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: 4_000 });
+  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: wait(4_000) });
   const expandAllBtn = page.locator('#expand-collapse-all-btn');
   if ((await expandAllBtn.textContent())?.trim() === 'Expand All') await expandAllBtn.click();
 
@@ -1533,7 +1534,7 @@ test('build: gap year and Future 30Y year rows show a drillable Amount; excess r
     const amount = parseFloat(((await cell.textContent()) ?? '').replace(/[^0-9.-]/g, ''));
     expect(Math.abs(amount - 40000), `${y} Amount (${amount}) lands near its DARA`).toBeLessThan(1100);
     await cell.click();
-    await expect(page.locator('#drill-overlay')).toBeVisible({ timeout: 4_000 });
+    await expect(page.locator('#drill-overlay')).toBeVisible({ timeout: wait(4_000) });
     await expect(page.locator('#drill-content')).toContainText(y === gap[0] ? 'Simulated Outstanding Future 10Y TIPS' : 'Simulated Outstanding Future 30Y TIPS');
     if (y === gap[0]) await expect(page.locator('#drill-content'), 'the Amount of a gap year reads its Simulated Outstanding Future 10Y TIPS, not a Synthetic TIPS').not.toContainText('Synthetic');
     await expect(page.locator('#drill-content')).toContainText('DARA');
@@ -1565,7 +1566,7 @@ test('build: gap year and Future 30Y year rows show a drillable Amount; excess r
 // A gap year and a Future 30Y year hold no TIPS rows, so their group header rows show no ▼/▶; a year
 // with TIPS rows keeps it.
 test('build: gap year and Future 30Y year rows show no expand glyph; years with TIPS rows keep it', async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
   await page.locator('.tab-btn[data-mode="build"]').click();
   const gap = await gapYears(page);
   await page.locator('#first-year').selectOption({ label: String(gap[0] - 1) });
@@ -1574,7 +1575,7 @@ test('build: gap year and Future 30Y year rows show no expand glyph; years with 
   await lastYearSel.selectOption({ value: lastYear });
   await page.locator('#dara').fill('40000');
   await page.locator('#run-btn').click();
-  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: 4_000 });
+  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: wait(4_000) });
 
   const glyph = (y) => page.locator(`#build-table tr.fy-group-header[data-fy="${y}"] td`).first()
     .evaluate(td => { const s = getComputedStyle(td, '::before'); return { content: s.content, visibility: s.visibility }; });
@@ -1593,7 +1594,7 @@ test('build: gap year and Future 30Y year rows show no expand glyph; years with 
 // A funded year before the first Future 30Y year whose calendar year holds an issue date is credited
 // with that date's Net Cash, shown as its own line in the Amount popup.
 test('build: a funded year with an issue date shows a Net Cash line in its Amount popup', async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
   await page.locator('.tab-btn[data-mode="build"]').click();
   await page.locator('#first-year').selectOption({ label: String(SY) });
   const lastYearSel = page.locator('#last-year');
@@ -1601,7 +1602,7 @@ test('build: a funded year with an issue date shows a Net Cash line in its Amoun
   await lastYearSel.selectOption({ value: lastYear });
   await page.locator('#dara').fill('100000');
   await page.locator('#run-btn').click();
-  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: 4_000 });
+  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: wait(4_000) });
   const expandAllBtn = page.locator('#expand-collapse-all-btn');
   if ((await expandAllBtn.textContent())?.trim() === 'Expand All') await expandAllBtn.click();
 
@@ -1611,7 +1612,7 @@ test('build: a funded year with an issue date shows a Net Cash line in its Amoun
   const cell = page.locator(`#build-table tr.fy-group-header[data-fy="${year}"] td.drillable[data-col="amount"]`);
   await expect(cell, `${year} carries a drillable Amount`).toBeVisible();
   await cell.click();
-  await expect(page.locator('#drill-overlay')).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#drill-overlay')).toBeVisible({ timeout: wait(4_000) });
   await expect(page.locator('#drill-content')).toContainText('Net Cash');
   // The year holds a January issue date (a gap year) and a February one (a Future 30Y year): one Net Cash line names both.
   await expect(page.locator('#drill-content')).toContainText('cash from selling Excess TIPS in this year, beyond the cost of the Simulated Outstanding Future 10Y TIPS and Simulated Outstanding Future 30Y TIPS bought');
@@ -1629,7 +1630,7 @@ async function _selRebalSetup(page, name) {
   await page.locator('#last-year').selectOption({ value: '2055' });
   await page.locator('#dara').fill('40000');
   await page.locator('#run-btn').click();
-  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: 4_000 });
+  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: wait(4_000) });
   const dl = page.waitForEvent('download');
   await chooseMenu(page, 'export-menu', 'cusip-qty');
   const csvPath = test.info().outputPath(name);
@@ -1637,7 +1638,7 @@ async function _selRebalSetup(page, name) {
 
   await page.locator('.tab-btn[data-mode="rebalance"]').click();
   await page.locator('#holdings-file').setInputFiles(csvPath);
-  await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: wait(4_000) });
 }
 
 // Press-and-hold the fromYear row (past the 600ms select threshold, 3.0 §Selecting rungs — a quick
@@ -1654,7 +1655,7 @@ const _lmpVals  = (page) => page.locator('#simple-table .fy-dara-input[data-year
 const _specVals = (page) => page.locator('#simple-table .fy-dara-input[data-year]').evaluateAll(els => els.filter(e => +e.dataset.year >  2047).map(e => e.value));
 
 test('Set/Infer DARA touch only the selected rungs, never any other rung', async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
   await _selRebalSetup(page, 'seltest.csv');
 
   const specBefore = await _specVals(page);
@@ -1686,11 +1687,11 @@ test('Set/Infer DARA touch only the selected rungs, never any other rung', async
   await expect(page.locator('#selection-toolbar'), 'Set DARA clears the selection on Apply').not.toBeVisible();
 
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 6_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(6_000) });
 });
 
 test('a hand-typed rung survives an Infer over a selection that includes it', async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
   await _selRebalSetup(page, 'selpin.csv');
 
   // Hand-type one specific bottom-range year — this is the user's stated intent for that rung.
@@ -1713,7 +1714,7 @@ test('a hand-typed rung survives an Infer over a selection that includes it', as
 });
 
 test('inferring every segment of the ladder drives whole-portfolio net cash toward zero', async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
   await _selRebalSetup(page, 'selorder.csv');
 
   // A single scoped Infer only guarantees ITS OWN segment nets to ~0 — inferring the top range alone
@@ -1724,7 +1725,7 @@ test('inferring every segment of the ladder drives whole-portfolio net cash towa
   await _selectRange(page, '#simple-table', SY, 2047);
   await page.locator('#selection-infer-btn').click();
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 6_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(6_000) });
   const nc = parseNetCash(await page.locator('#net-cash-val').textContent());
   expect(Math.abs(nc), `net cash ≈ 0 after inferring every segment (got ${nc})`).toBeLessThan(3000);
 });
@@ -1733,9 +1734,9 @@ test('inferring every segment of the ladder drives whole-portfolio net cash towa
 // Export writes a #fundedYear,dara file with no CUSIP rows; re-importing it onto a freshly
 // (re-)loaded holdings file overlays the saved per-year values exactly.
 test('per-year DARA: standalone plan file exports and re-imports per-year values', async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
   await loadSample(page);
-  await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: wait(4_000) });
 
   const rungYear = await page.locator('.fy-dara-input[data-year]').first().getAttribute('data-year');
   const rung = page.locator(`.fy-dara-input[data-year="${rungYear}"]`);
@@ -1754,7 +1755,7 @@ test('per-year DARA: standalone plan file exports and re-imports per-year values
   // Browse-button handler's own workaround for this browser quirk.)
   await page.evaluate(() => { document.getElementById('holdings-file').value = ''; });
   await loadSample(page);
-  await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: wait(4_000) });
   expect(await rung.inputValue(), 'fresh reload is the plain derived Per-Year DARA again').not.toBe('33000');
 
   await chooseMenu(page, 'import-menu', 'dara-plan');
@@ -1766,7 +1767,7 @@ test('per-year DARA: standalone plan file exports and re-imports per-year values
 // calculated from the holdings. The status strip says so, and offers no Ref CPI date for it
 // (3.0 §Per-Year DARA from Portfolio, §DARA Reference Date).
 test('a holdings file with no DARA block says its Per-Year DARA is derived from its holdings', async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
   await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
   await expect(page.locator('#status')).toContainText(
     'This file contains no DARA Plan, so the Per-Year DARA is derived from its holdings at the settlement Ref CPI date.');
@@ -1792,10 +1793,10 @@ async function chooseEveryPayment(page) {
 }
 
 test("the received-cash window is chosen from this portfolio's own payment dates, exclusive of the one named", async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
   const cash = page.locator('#available-cash');
   const pop = page.locator('#available-cash-popover');
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
 
   // Auto-loaded sample holdings: broker-style, no #params line, so no date of its own and no figure.
   await expect(cash).toHaveValue('');
@@ -1855,8 +1856,8 @@ test("the received-cash window is chosen from this portfolio's own payment dates
 // see what the change did to that year. Collapsing the table on the way to showing the effect hides
 // the effect, so expansion state survives every re-render (4.5.1 §Expand/collapse behaviour).
 test('the ladder table keeps its expansion state when a top-card control changes', async ({ page }) => {
-  test.setTimeout(20_000);
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  test.setTimeout(wait(20_000));
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
 
   // Allocation policy is locked to maturity order under the default Last to mature preference
   // (2.0 §Within-Year Allocation Policy), so unlock it first. Its change handler is the one that
@@ -1888,10 +1889,10 @@ test('the ladder table keeps its expansion state when a top-card control changes
 // types, and both are chosen in the popup the field opens (2.0 §Available Cash). Clicking
 // the field does not put a cursor in it: the chooser is where the figure is set.
 test('Available Cash takes either a set of received payments or a typed amount', async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
   const cash = page.locator('#available-cash');
   const pop = page.locator('#available-cash-popover');
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
 
   // The sample holdings record no date, so the box starts at 0 and the app's figure is asked for.
   await expect(cash).toHaveValue('');
@@ -1934,10 +1935,10 @@ test('Available Cash takes either a set of received payments or a typed amount',
 // Coupon Counting choice covers the coupons still to arrive, so changing it leaves the figure alone, and a
 // figure the holder states stands whatever the choice.
 test('Available Cash does not follow the Coupon Counting choice', async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
   const cash = page.locator('#available-cash');
   const mark = page.locator('#available-cash-auto');
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
 
   // Sample holdings: a broker-style file, so the app enters nothing; every payment, once chosen, is
   // coupons only (a broker never lists a matured bond).
@@ -1978,7 +1979,7 @@ test('Available Cash does not follow the Coupon Counting choice', async ({ page 
 // would otherwise read as unfunded -- the app would buy principal to replace cash already spent.
 // The fixture holds every 2026 maturity month, three of which have matured by late August.
 test('Available Cash counts maturity proceeds from rungs that have already matured', async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
   // The rungs that have matured this settlement year are named in the TIPS reference data (a matured bond is no
   // longer quoted); the ladder file is a Build export with those bonds added.
   const settle = await computeSettleDateStr();
@@ -1996,7 +1997,7 @@ test('Available Cash counts maturity proceeds from rungs that have already matur
   test.skip(maturedBonds.length === 0, 'no TIPS has matured yet this settlement year');
   const rungs = [...new Map(maturedBonds.map(m => [m.maturity, m])).values()]; // one bond per maturity date
   const cash = page.locator('#available-cash');
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
 
   const base = await makeLadderFile(page, 'matured-base.csv', { lastYear: SY + 10 });
   const ladderFile = test.info().outputPath('matured-ladder.csv');
@@ -2009,9 +2010,9 @@ test('Available Cash counts maturity proceeds from rungs that have already matur
     const label = await page.locator('#available-cash-choices label').first().innerText();
     await page.locator('#available-cash-cancel').click();
     return Number(label.replace(/[^0-9]/g, ''));
-  }, { timeout: 6_000 }).toBeGreaterThan(8000 * rungs.length);
+  }, { timeout: wait(6_000) }).toBeGreaterThan(8000 * rungs.length);
   await chooseEveryPayment(page);
-  await expect(page.locator('#available-cash-auto')).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#available-cash-auto')).toBeVisible({ timeout: wait(4_000) });
   const offered = Number(await cash.inputValue());
 
   // Maturity proceeds dwarf the coupons here: whole rungs of ten bonds each against part of a year of coupons.
@@ -2022,8 +2023,8 @@ test('Available Cash counts maturity proceeds from rungs that have already matur
 // payments are counted. It carries no table of payments: the choices and their amounts are in the popup
 // the box opens.
 test('the Available Cash help states what the figure is for and carries no payment table', async ({ page }) => {
-  test.setTimeout(20_000);
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  test.setTimeout(wait(20_000));
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
   await page.locator('#available-cash-help').click();
   const help = page.locator('#shared-popup');
   await expect(help).toContainText('Cash available to apply toward the annual real amount of the earliest funded year or years.');
@@ -2037,13 +2038,13 @@ test('the Available Cash help states what the figure is for and carries no payme
 // since, which is what keeps a same-day build → export → import round trip at zero trades. A file with
 // no date is offered nothing.
 test('Available Cash is offered from coupons already received, only for a ladder stated in the past, and not for a file with no date', async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
   const cash = page.locator('#available-cash');
   const mark = page.locator('#available-cash-auto');
 
   // The auto-loaded sample holdings state no date at all, so the app cannot say how long they have
   // been held and enters nothing.
-  await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: wait(4_000) });
   await expect(cash).toHaveValue('');
   await expect(mark).toBeHidden();
   await expect(cash).not.toHaveClass(/auto-filled/);
@@ -2092,9 +2093,9 @@ test('Available Cash is offered from coupons already received, only for a ladder
 });
 
 test('DARA plan with no Ref CPI date: used as written, then scaled once a date is supplied', async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
   await loadSample(page);
-  await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: wait(4_000) });
 
   // Hand-written plan: a #fundedYear,dara block and nothing else. No #params line at all, so no
   // recorded Ref CPI date.
@@ -2148,9 +2149,9 @@ test('DARA plan with no Ref CPI date: used as written, then scaled once a date i
 // with a freshly self-financing-scaled map derived from the portfolio's own natural ARA shape --
 // Amt After tracked the derived Per-Year DARA not edited, not the imported target, with no error or indication.
 test('per-year DARA: an imported plan is honored exactly at Run on a ladder with a gap block, not silently overwritten by the self-financing scale', { tag: '@SampleHoldings' }, async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
   await loadSample(page);
-  await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: wait(4_000) });
 
   // Re-export the as-loaded natural derived Per-Year DARA as a #fundedYear,dara plan file, with ONE year spiked to
   // a value clearly different from its natural ARA.
@@ -2169,7 +2170,7 @@ test('per-year DARA: an imported plan is honored exactly at Run on a ladder with
   await expect(page.locator(`.fy-dara-input[data-year="${spikeYear}"]`)).toHaveValue(String(spikedVal));
 
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table')).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table')).toBeVisible({ timeout: wait(4_000) });
 
   const amtAfterCell = page.locator(`#simple-table tr.fy-group-header[data-fy="${spikeYear}"] td[data-col="amtAfter"]`);
   await expect(amtAfterCell).toBeVisible();
@@ -2185,13 +2186,13 @@ async function _buildSetup(page, lastYear = '2055') {
   await page.locator('#run-btn').click();
   // Scoped to #build-table — the Rebalance side's auto-loaded sample holdings also has matching
   // .fy-dara-input elements earlier in DOM order, just hidden.
-  await expect(page.locator('#build-table .fy-dara-input[data-year]').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#build-table .fy-dara-input[data-year]').first()).toBeVisible({ timeout: wait(4_000) });
 }
 
 // Build has no holdings to self-finance against, so its selection toolbar shows Set DARA but never
 // Infer DARA (Rebalance only — 3.0 §Per-Rung DARA Selection).
 test('build: Set DARA over a selected range works; Infer DARA never renders in Build', async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
   await _buildSetup(page);
 
   const years = await page.locator('#build-table .fy-dara-input[data-year]').evaluateAll(
@@ -2217,7 +2218,7 @@ test('build: Set DARA over a selected range works; Infer DARA never renders in B
 // Regression guard for the selection state added alongside this feature: switching modes must not
 // leave a stale selection (and its toolbar) showing against the newly-active table.
 test('mode toggle: switching Build <-> Rebalance clears the active selection', async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
   await _buildSetup(page);
   const year = await page.locator('#build-table .fy-dara-input[data-year]').first().getAttribute('data-year');
   // Click near the row's left edge (the expand triangle/year label), not its default centroid —
@@ -2234,7 +2235,7 @@ test('mode toggle: switching Build <-> Rebalance clears the active selection', a
 });
 
 test('per-year DARA: standalone plan file exports and re-imports per-year values in Build mode', async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
   await _buildSetup(page);
 
   const rungYear = await page.locator('#build-table .fy-dara-input[data-year]').first().getAttribute('data-year');
@@ -2251,7 +2252,7 @@ test('per-year DARA: standalone plan file exports and re-imports per-year values
 
   // Fresh reload wipes the edit back to the plain default.
   await page.reload();
-  await expect(page.locator('#run-btn')).not.toBeDisabled({ timeout: 4_000 });
+  await expect(page.locator('#run-btn')).not.toBeDisabled({ timeout: wait(4_000) });
   await _buildSetup(page);
   expect(await rung.inputValue(), 'fresh reload is the plain default again').not.toBe('33000');
 
@@ -2265,7 +2266,7 @@ test('per-year DARA: standalone plan file exports and re-imports per-year values
 // from the map it hands to runBuild instead of passing it through as 0, so a cleared field looked
 // blank in the UI but the engine still funded that year at the scalar DARA underneath it.
 test('build: a blanked per-year DARA field builds that rung at 0, not the scalar default', async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
   await _buildSetup(page);
 
   const rungYear = await page.locator('#build-table .fy-dara-input[data-year]').first().getAttribute('data-year');
@@ -2280,7 +2281,7 @@ test('build: a blanked per-year DARA field builds that rung at 0, not the scalar
     const colIdx = headers.findIndex(th => th.dataset.col === 'qty');
     const row = table.querySelector(`tbody tr[data-fy="${year}"]:not([data-sub]):not(.fy-group-header)`);
     return row?.children[colIdx]?.textContent.trim();
-  }, rungYear), { timeout: 4_000 }).toBe('0');
+  }, rungYear), { timeout: wait(4_000) }).toBe('0');
 });
 
 // Coupon Counting (2.0 §Settlement-Year Coupon Treatment; 4.5.1 §Funded Year Group Header Row): the
@@ -2291,8 +2292,8 @@ test('build: a blanked per-year DARA field builds that rung at 0, not the scalar
 // still to arrive, and a Build has no first half: every coupon from the build date forward is the
 // ladder's own income, so Build sizes at 'all' with nothing to choose.
 test('Coupon Counting: link appears only on the settlement year row, in Rebalance only, and round-trips values', async ({ page }) => {
-  test.setTimeout(20_000);
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  test.setTimeout(wait(20_000));
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
 
   const firstYear = await page.locator('#simple-table .fy-dara-input[data-year]').first().getAttribute('data-year');
   test.skip(firstYear !== (await computeSettleDateStr()).slice(0, 4), NO_SETTLEMENT_YEAR_ROW);
@@ -2334,8 +2335,8 @@ test('Coupon Counting: link appears only on the settlement year row, in Rebalanc
 // directly to the link itself (no separate icon) — hovering shows the explainer, clicking still
 // opens the popover, the same way any link can carry a tooltip without it competing with its click.
 test('Coupon Counting: hovering the link shows an explainer without opening the popover', async ({ page }) => {
-  test.setTimeout(20_000);
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  test.setTimeout(wait(20_000));
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
 
   const firstYear = await page.locator('#simple-table .fy-dara-input[data-year]').first().getAttribute('data-year');
   test.skip(firstYear !== (await computeSettleDateStr()).slice(0, 4), NO_SETTLEMENT_YEAR_ROW);
@@ -2367,8 +2368,8 @@ test('Coupon Counting: hovering the link shows an explainer without opening the 
 // Rebalance mode: Available Cash lives there alone, so a plan carrying it has to be written and
 // read back there.
 test('Available Cash and coupon mode round-trip through the DARA-plan file', async ({ page }) => {
-  test.setTimeout(20_000);
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  test.setTimeout(wait(20_000));
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
 
   const firstYear = await page.locator('#simple-table .fy-dara-input[data-year]').first().getAttribute('data-year');
   test.skip(firstYear !== (await computeSettleDateStr()).slice(0, 4), NO_SETTLEMENT_YEAR_ROW);
@@ -2396,7 +2397,7 @@ test('Available Cash and coupon mode round-trip through the DARA-plan file', asy
   expect(planText).toContain('rmdCouponMode=none');
 
   await page.reload();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
   await expect(link).toHaveText('Coupons'); // fresh reload is the plain default again
   // Not empty on a fresh load: the sample holdings are a held position, so the app offers the
   // coupons already received. What matters is that 4,200 is gone.
@@ -2413,8 +2414,8 @@ test('Available Cash and coupon mode round-trip through the DARA-plan file', asy
 // The DARA-plan file carries every Construction Parameter (4.5.6 §Standalone DARA-plan file), so the Maturity preference and the
 // Coupon preference set before the export are set again by the import, without being chosen a second time.
 test('Maturity preference and Coupon preference round-trip through the DARA-plan file', async ({ page }) => {
-  test.setTimeout(30_000);
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  test.setTimeout(wait(30_000));
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
   await page.locator('#build-maturity').selectOption('all');
   await page.locator('#build-coupon').selectOption('lower');
   await page.locator('#rebal-alloc-policy').selectOption('saYield');
@@ -2431,7 +2432,7 @@ test('Maturity preference and Coupon preference round-trip through the DARA-plan
   expect(planText).toMatch(/preLadderInterest=(true|false)/);
 
   await page.reload();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
   await expect(page.locator('#build-maturity')).not.toHaveValue('all');
 
   await chooseMenu(page, 'import-menu', 'dara-plan');
@@ -2443,13 +2444,13 @@ test('Maturity preference and Coupon preference round-trip through the DARA-plan
 
 // A Build splits the need of a year evenly across its maturities, so the plan it saves names the Equal split (4.5.6 §`#params` row).
 test('a Build with All maturity months saves the Equal split in the DARA-plan file', async ({ page }) => {
-  test.setTimeout(30_000);
+  test.setTimeout(wait(30_000));
   await page.locator('.tab-btn[data-mode="build"]').click();
   await page.locator('#build-maturity').selectOption('all');
   const lastYearSel = page.locator('#last-year');
   await lastYearSel.selectOption({ index: (await lastYearSel.locator('option').count()) - 1 });
   await page.locator('#run-btn').click();
-  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: 4_000 });
+  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: wait(4_000) });
   const downloadPromise = page.waitForEvent('download');
   await chooseMenu(page, 'export-menu', 'dara-plan');
   const download = await downloadPromise;
@@ -2462,8 +2463,8 @@ test('a Build with All maturity months saves the Equal split in the DARA-plan fi
 
 // The picks of Select maturities ride in the same row (4.5.6 §`#params` row), so a plan saved with picks restores them.
 test('Select maturities picks round-trip through the DARA-plan file', async ({ page }) => {
-  test.setTimeout(30_000);
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  test.setTimeout(wait(30_000));
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
   await page.locator('#build-maturity').selectOption('select');
   const boxes = page.locator('#maturity-picker-body input[type=checkbox]');
   await expect(boxes.first()).toBeAttached();
@@ -2481,7 +2482,7 @@ test('Select maturities picks round-trip through the DARA-plan file', async ({ p
   expect(planText).toContain('maturityPicks=');
 
   await page.reload();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
   await expect(page.locator('#build-maturity')).not.toHaveValue('select');
 
   await chooseMenu(page, 'import-menu', 'dara-plan');
@@ -2496,9 +2497,9 @@ test('Select maturities picks round-trip through the DARA-plan file', async ({ p
 // Cash Flow Calendar amounts are penny-precise (unlike the rest of the app's whole-dollar
 // formatting) — the calendar exists specifically to compare against real brokerage transactions.
 test('Cash Flow Calendar: amounts show to the penny, for exact comparison against broker values', async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
   await loadSample(page);
-  await expect(page.locator('#cash-flow-btn')).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#cash-flow-btn')).toBeVisible({ timeout: wait(4_000) });
   await page.locator('#cash-flow-btn').click();
   await expect(page.locator('#cash-flow-overlay')).toBeVisible();
 
@@ -2535,9 +2536,9 @@ test('Cash Flow Calendar: amounts show to the penny, for exact comparison agains
 // The Before/After toggle only makes sense once a rebalance plan exists to preview — before that,
 // there is no target portfolio to show. The toggle must stay hidden until Run has produced one.
 test('Cash Flow Calendar: Before/After toggle hidden before a rebalance is rendered', async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
   await loadSample(page);
-  await expect(page.locator('#cash-flow-btn')).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#cash-flow-btn')).toBeVisible({ timeout: wait(4_000) });
   await page.locator('#cash-flow-btn').click();
   await expect(page.locator('#cash-flow-overlay')).toBeVisible();
   await expect(page.locator('#cash-flow-toggle')).toBeHidden();
@@ -2547,10 +2548,10 @@ test('Cash Flow Calendar: Before/After toggle hidden before a rebalance is rende
 // rebuilds the calendar from the trade ticket's target holdings (rebalDetails[].qtyAfter) rather
 // than the currently-held portfolio — the two states are expected to differ for a real ladder.
 test('Cash Flow Calendar: Before/After toggle appears after rebalance, switches data source', async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
   await loadSample(page);
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
 
   await page.locator('#cash-flow-btn').click();
   await expect(page.locator('#cash-flow-overlay')).toBeVisible();
@@ -2594,13 +2595,13 @@ test('Cash Flow Calendar: Before/After toggle appears after rebalance, switches 
 // "cash flows do not come anywhere close to $40,000" (Build's default DARA) with the app in its
 // default startup state (sample holdings auto-loaded, then switching to Build and running).
 test('build: Cash Flow Calendar shows the built ladder, not leftover Rebalance holdings', async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
   // Default startup state: SampleHoldings.csv auto-loads into currentHoldingsArray for Rebalance
   // (see beforeEach comment) — do not clear it, that leftover state is exactly what leaked before.
   await page.locator('.tab-btn[data-mode="build"]').click();
   await expect(page.locator('#cash-flow-btn')).toBeHidden(); // no build run yet
   await page.locator('#run-btn').click(); // default DARA (40000), default First/Last Year
-  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: 4_000 });
+  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: wait(4_000) });
 
   await expect(page.locator('#cash-flow-btn')).toBeVisible();
   await page.locator('#cash-flow-btn').click();
@@ -2652,10 +2653,10 @@ function expectSimulatedTimeline(rows) {
 }
 
 test('Cash Flow Calendar: Simulated tab sells the Excess TIPS down as the Simulated Outstanding TIPS are issued (Build)', async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
   await page.locator('.tab-btn[data-mode="build"]').click();
   await page.locator('#run-btn').click();
-  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: 4_000 });
+  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: wait(4_000) });
   await page.locator('#cash-flow-btn').click();
   await expect(page.locator('#cash-flow-toggle')).toBeVisible();
   await expect(page.locator('#cash-flow-static-btn')).toHaveText('Static');
@@ -2692,7 +2693,7 @@ async function openCashFlowEvent(page, r, label) {
 async function openSimulatedRebalance(page) {
   await loadSample(page);
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
   await page.locator('#cash-flow-btn').click();
   await expect(page.locator('#cash-flow-simulated-btn')).toBeVisible();
   const rows = await simulatedCsvLines(page);
@@ -2701,7 +2702,7 @@ async function openSimulatedRebalance(page) {
 }
 
 test('Cash Flow Calendar: Simulated After after a rebalance, the event popup of a Simulated Outstanding TIPS omits the Ref CPI rows', async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
   const rows = await openSimulatedRebalance(page);
   const principal = rows.find(r => r[1].startsWith('Simulated Outstanding') && r[2] === 'principal');
   await openCashFlowEvent(page, principal, principal[1] + ' — Principal');
@@ -2712,7 +2713,7 @@ test('Cash Flow Calendar: Simulated After after a rebalance, the event popup of 
 });
 
 test('Cash Flow Calendar: Simulated After after a rebalance, the event popup of a Net Cash shows the Excess TIPS sold', async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
   const rows = await openSimulatedRebalance(page);
   const netCash = rows.find(r => r[2] === 'net cash');
   await openCashFlowEvent(page, netCash, ' — Net Cash');
@@ -2727,7 +2728,7 @@ test('Cash Flow Calendar: Simulated After after a rebalance, the event popup of 
 test('popup resize: dragging the east edge widens the popup and does not close it', async ({ page }) => {
   await loadSample(page);
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
 
   await page.locator('a.info-link-btn[data-popup="duration"]').click();
   const popup = page.locator('#shared-popup');
@@ -2753,7 +2754,7 @@ test('popup resize: dragging the east edge widens the popup and does not close i
 test('popup resize: west edge stops at the minimum width instead of sliding', async ({ page }) => {
   await loadSample(page);
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
 
   await page.locator('a.info-link-btn[data-popup="duration"]').click();
   const popup = page.locator('#shared-popup');
@@ -2781,7 +2782,7 @@ test('popup resize: west edge stops at the minimum width instead of sliding', as
 test('Gap Dur popup: brackets are named by maturity, in current vocabulary', { tag: '@SampleHoldings' }, async ({ page }) => {
   await loadSample(page);
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
 
   await page.locator('a.info-link-btn[data-popup="duration"]').click();
   const popup = page.locator('#shared-popup');
@@ -2800,7 +2801,7 @@ test('Gap Dur popup: brackets are named by maturity, in current vocabulary', { t
 test('Gap Dur popup: a bracket weight opens a nested popup, not hover text', { tag: '@SampleHoldings' }, async ({ page }) => {
   await loadSample(page);
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
 
   await page.locator('a.info-link-btn[data-popup="duration"]').click();
   const popup = page.locator('#shared-popup');
@@ -2830,7 +2831,7 @@ test('Gap Dur popup: a bracket weight opens a nested popup, not hover text', { t
 test('Gap Dur popup: a bracket weight drill reports the same weight as the row it opens from', { tag: '@SampleHoldings' }, async ({ page }) => {
   await loadSample(page);
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
 
   await page.locator('a.info-link-btn[data-popup="duration"]').click();
   const popup = page.locator('#shared-popup');
@@ -2872,7 +2873,7 @@ test('build: gap-years-only ladder lists funded years in ascending order, bracke
   await page.locator('#first-year').selectOption({ value: String(gap[0]) });
   await page.locator('#last-year').selectOption({ value: String(gap[gap.length - 1]) });
   await page.locator('#run-btn').click();
-  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: 4_000 });
+  await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: wait(4_000) });
   const years = await page.locator('#build-table tr.fy-group-header').evaluateAll(rows => rows.map(r => Number(r.dataset.fy)));
   expect(years.length, 'the gap years and both brackets are listed').toBeGreaterThanOrEqual(5);
   expect(years, 'ascending funded-year order').toEqual([...years].sort((a, b) => a - b));
@@ -2890,7 +2891,7 @@ const moneyOf = s => Number(s.replace(/[^0-9.-]/g, ''));
 // The pre-ladder credit takes a gap year's whole Amount at the first DARA (all quantities 0), so the second gap case builds without it, with costs to weight.
 for (const { kind, dara, pli } of [{ kind: 'gap', dara: '80000', pli: true }, { kind: 'gap', dara: '40000', pli: false }, { kind: 'future30y', dara: '80000', pli: true }]) {
   test('Dur popup year rows (' + kind + ', DARA ' + dara + (pli ? ', with pre-ladder interest' : '') + '): Quantity, Cost per TIPS and Cost agree with their displayed inputs; links; hover pairs', async ({ page }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(wait(90_000));
     await page.locator('.tab-btn[data-mode="build"]').click();
     const gap = await gapYears(page);
     await page.locator('#first-year').selectOption({ label: String(gap[0] - 1) });
@@ -2899,7 +2900,7 @@ for (const { kind, dara, pli } of [{ kind: 'gap', dara: '80000', pli: true }, { 
     await page.locator('#dara').fill(dara);
     if (pli) await page.locator('#pre-ladder-interest').check(); else await page.locator('#pre-ladder-interest').uncheck();
     await page.locator('#run-btn').click();
-    await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: 4_000 });
+    await expect(page.locator('#build-output')).toHaveCSS('display', 'block', { timeout: wait(4_000) });
 
     const isGap = kind === 'gap';
     const pre = isGap ? 'gap' : 'f30';
@@ -3118,7 +3119,7 @@ for (const { kind, dara, pli } of [{ kind: 'gap', dara: '80000', pli: true }, { 
     await page.keyboard.press('Escape');
     for (const [y, qtyVal] of qtyByYear) {
       await page.locator('#build-table tr.fy-group-header[data-fy="' + y + '"] td.drillable[data-col="yearAmount"]').click();
-      await expect(page.locator('#drill-overlay')).toBeVisible({ timeout: 4_000 });
+      await expect(page.locator('#drill-overlay')).toBeVisible({ timeout: wait(4_000) });
       const amountQty = moneyOf(await page.locator('#drill-content tr', { hasText: 'Quantity' }).first().locator('td').last().innerText());
       expect(amountQty, kind + ' ' + y + ': the Amount popup and the list show the same Quantity').toBe(qtyVal);
       await page.locator('#drill-close').click();
@@ -3132,7 +3133,7 @@ test('plain file with one unknown CUSIP shows the skipped CUSIP message in #stat
   const csv = `cusip,qty\n${known},5\nZZZZZZZZ9,7\n`;
   await page.locator('#holdings-file').setInputFiles({ name: 'unknown-cusip.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
   // The DARA / Available Cash notices a plain file also raises stay; the skipped message is its own last row.
-  await expect(page.locator('#status > div').last()).toHaveText('1 CUSIP(s) not in TIPS Market Data skipped: ZZZZZZZZ9', { timeout: 4_000 });
+  await expect(page.locator('#status > div').last()).toHaveText('1 CUSIP(s) not in TIPS Market Data skipped: ZZZZZZZZ9', { timeout: wait(4_000) });
   await expect(page.locator('#status')).not.toHaveClass(/error/);
 });
 
@@ -3152,7 +3153,7 @@ const money = s => Number(String(s).replace(/[$,]/g, ''));
 test('Index Ratio decimals: a Cost per TIPS drill shows nine decimals and price/100 x ratio x 1,000 reproduces the Cost per TIPS to the cent', async ({ page }) => {
   await loadSample(page);
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
   await page.locator('#simple-table tbody tr.fy-group-header').first().click();
   await page.locator('#simple-table tbody td[data-col="costBefore"]').first().click();
   await expect(page.locator('#drill-overlay')).toBeVisible();
@@ -3171,7 +3172,7 @@ test('Index Ratio decimals: a Cost per TIPS drill shows nine decimals and price/
 test('Index Ratio decimals: a Inflation-Adjusted Principal per TIPS drill shows the payment ratio to five decimals and 1,000 x ratio equals the Inflation-Adjusted Principal per TIPS', async ({ page }) => {
   await loadSample(page);
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
   await page.locator('#simple-table tbody tr.fy-group-header').first().click();
   await page.locator('#simple-table tbody td[data-col="qtyAfter"]').first().click();
   await expect(page.locator('#drill-overlay')).toBeVisible();
@@ -3184,9 +3185,9 @@ test('Index Ratio decimals: a Inflation-Adjusted Principal per TIPS drill shows 
 });
 
 test('Index Ratio decimals: a Cash Flow Calendar principal or coupon drill shows the payment ratio to five decimals', async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(wait(20_000));
   await loadSample(page);
-  await expect(page.locator('#cash-flow-btn')).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#cash-flow-btn')).toBeVisible({ timeout: wait(4_000) });
   await page.locator('#cash-flow-btn').click();
   const firstYear = page.locator('#cash-flow-content tr.cf-year-header').first();
   if ((await firstYear.getAttribute('data-expanded')) === 'false') await firstYear.click();
@@ -3202,7 +3203,7 @@ test('Index Ratio decimals: a Cash Flow Calendar principal or coupon drill shows
 test('Index Ratio decimals: a Trade Ticket Cost drill shows nine decimals and reproduces the Cost per TIPS', async ({ page }) => {
   await loadSample(page);
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: wait(4_000) });
   await page.locator('#trade-ticket-btn').click();
   const cell = page.locator('#trade-ticket-content td.tt-drill[data-tt-key="cost"]').first();
   test.skip(await cell.count() === 0, 'the rebalance recommends no trades');
@@ -3286,7 +3287,7 @@ test('TIPS Reference popup: shows the shared table, Index Ratio to five decimals
 // A funded year's Amount is for the whole year, so its popup is titled by the year and the column name, with no maturity month.
 test('Amount popups: a funded year\'s Amount Before and Amount After popups are titled by the year, not by a maturity month', async ({ page }) => {
   await page.locator('#run-btn').click();
-  await expect(page.locator('#simple-table')).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#simple-table')).toBeVisible({ timeout: wait(4_000) });
   const row = page.locator('#simple-table tr.fy-group-header').first();
   const year = await row.getAttribute('data-fy');
   for (const [key, label] of [['amtBefore', 'Amount Before'], ['amtAfter', 'Amount After']]) {
@@ -3304,5 +3305,5 @@ test('Rebalance waits for the DARA of holdings with no DARA Plan to be confirmed
   await page.locator('#confirm-dara-btn').click();
   await expect(page.locator('#confirm-dara-btn')).toBeHidden();
   await page.locator('#run-btn').click();
-  await expect(page.locator('#net-cash-inline')).toBeVisible({ timeout: 4_000 });
+  await expect(page.locator('#net-cash-inline')).toBeVisible({ timeout: wait(4_000) });
 });

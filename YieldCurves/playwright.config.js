@@ -1,8 +1,10 @@
 import { defineConfig } from '@playwright/test';
+import { wait } from '../scripts/retry-timeout.js';
 
 export default defineConfig({
   testDir: './tests/UI',
-  timeout: 30_000,
+  timeout: wait(30_000),
+  expect: { timeout: wait(5_000) },
   use: {
     baseURL: 'http://127.0.0.1:8080/YieldCurves/',
     headless: true,

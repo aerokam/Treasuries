@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { wait } from '../../../scripts/retry-timeout.js';
 import { routeStores } from './store-routes.js';
 
 // ─── Mock data ────────────────────────────────────────────────────────────────
@@ -105,14 +106,14 @@ test.describe('Treasuries tab — checkbox rescale', () => {
     await setupRoutes(page);
     await page.goto('./');
     // Wait for initial TIPS load
-    await expect(page.locator('#saTable tbody tr')).toHaveCount(3, { timeout: 10000 });
+    await expect(page.locator('#saTable tbody tr')).toHaveCount(3, { timeout: wait(10000) });
     // Switch to Treasuries
     await page.click('[data-tab="treasuries"]');
     // FedInvest defaults off; these tests exercise both sources so start from both ON.
     await page.check('#chkFedInvest');
     // Wait for nominals table and Market checkbox to be enabled
-    await expect(page.locator('#nominalsTable tbody tr')).toHaveCount(5, { timeout: 10000 });
-    await expect(page.locator('#chkMarket')).not.toBeDisabled({ timeout: 5000 });
+    await expect(page.locator('#nominalsTable tbody tr')).toHaveCount(5, { timeout: wait(10000) });
+    await expect(page.locator('#chkMarket')).not.toBeDisabled({ timeout: wait(5000) });
   });
 
   test('uncheck Bonds rescales Y axis down', async ({ page }) => {
@@ -242,8 +243,8 @@ test.describe('TIPS tab — checkbox rescale', () => {
     await page.goto('./');
     // FedInvest defaults off; these tests exercise both sources so start from both ON.
     await page.check('#chkTipsFed');
-    await expect(page.locator('#saTable tbody tr')).toHaveCount(3, { timeout: 10000 });
-    await expect(page.locator('#chkTipsBroker')).not.toBeDisabled({ timeout: 5000 });
+    await expect(page.locator('#saTable tbody tr')).toHaveCount(3, { timeout: wait(10000) });
+    await expect(page.locator('#chkTipsBroker')).not.toBeDisabled({ timeout: wait(5000) });
   });
 
   test('uncheck FedInvest reduces TIPS chart datasets', async ({ page }) => {
@@ -307,11 +308,11 @@ test.describe('Treasuries tab — outlier clipping: bonds+notes combined', () =>
     // FedInvest defaults off; Market is deliberately inactive in this fixture (see
     // setupOutlierRoutes), so FedInvest is the only source and must be checked.
     await page.check('#chkTipsFed');
-    await expect(page.locator('#saTable tbody tr')).toHaveCount(3, { timeout: 10000 });
+    await expect(page.locator('#saTable tbody tr')).toHaveCount(3, { timeout: wait(10000) });
     await page.click('[data-tab="treasuries"]');
     await page.check('#chkFedInvest');
     // 52 nominals: 2 extreme notes + 30 normal notes + 20 normal bonds
-    await expect(page.locator('#nominalsTable tbody tr')).toHaveCount(52, { timeout: 10000 });
+    await expect(page.locator('#nominalsTable tbody tr')).toHaveCount(52, { timeout: wait(10000) });
   });
 
   test('none → bonds → notes: clip outliers excludes extreme low-yield notes from Y scale', async ({ page }) => {

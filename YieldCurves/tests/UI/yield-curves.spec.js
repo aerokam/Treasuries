@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { wait } from '../../../scripts/retry-timeout.js';
 import { routeStores, buildStores } from './store-routes.js';
 import { parseYieldCurvesCsv } from '../../../shared/src/yield-curve-stores.js';
 
@@ -57,18 +58,18 @@ async function setupRoutes(page, quotesText = MARKET_QUOTES_CSV) {
 async function loadTips(page) {
   await setupRoutes(page);
   await page.goto('./');
-  await expect(page.locator('#saTable tbody tr')).toHaveCount(3, { timeout: 10000 });
-  await expect(page.locator('#chkTipsBroker')).not.toBeDisabled({ timeout: 5000 });
+  await expect(page.locator('#saTable tbody tr')).toHaveCount(3, { timeout: wait(10000) });
+  await expect(page.locator('#chkTipsBroker')).not.toBeDisabled({ timeout: wait(5000) });
 }
 
 // Load and switch to Treasuries tab, wait for render + market data
 async function loadTreasuries(page) {
   await setupRoutes(page);
   await page.goto('./');
-  await expect(page.locator('#saTable tbody tr')).toHaveCount(3, { timeout: 10000 });
+  await expect(page.locator('#saTable tbody tr')).toHaveCount(3, { timeout: wait(10000) });
   await page.click('[data-tab="treasuries"]');
-  await expect(page.locator('#nominalsTable tbody tr')).toHaveCount(5, { timeout: 10000 });
-  await expect(page.locator('#chkMarket')).not.toBeDisabled({ timeout: 5000 });
+  await expect(page.locator('#nominalsTable tbody tr')).toHaveCount(5, { timeout: wait(10000) });
+  await expect(page.locator('#chkMarket')).not.toBeDisabled({ timeout: wait(5000) });
 }
 
 // Same as MARKET_QUOTES_CSV, but the Bill's CUSIP root is one shared/src/treasury-cusip.js
@@ -79,9 +80,9 @@ const MARKET_QUOTES_UNCLASSIFIED_CSV = MARKET_QUOTES_CSV.replace(/912797TB3/g, '
 test('Unclassified checkbox: hidden with no unrecognized CUSIP, appears when one occurs', async ({ page }) => {
   await setupRoutes(page, MARKET_QUOTES_UNCLASSIFIED_CSV);
   await page.goto('./');
-  await expect(page.locator('#saTable tbody tr')).toHaveCount(3, { timeout: 10000 });
+  await expect(page.locator('#saTable tbody tr')).toHaveCount(3, { timeout: wait(10000) });
   await page.click('[data-tab="treasuries"]');
-  await expect(page.locator('#nominalsTable tbody tr')).toHaveCount(5, { timeout: 10000 });
+  await expect(page.locator('#nominalsTable tbody tr')).toHaveCount(5, { timeout: wait(10000) });
 
   await expect(page.locator('#filterUnclassifiedRow')).toBeVisible();
   await expect(page.locator('#filterUnclassified')).toBeChecked();
@@ -256,7 +257,7 @@ test('SA and SAO drill popups show the values stored on the row of Yield curves 
 test('BEI tab loads with the Spot BEI toggle and no crash', async ({ page }) => {
   await loadTips(page);
   await page.click('[data-tab="bei"]');
-  await expect(page.locator('#beiTableBody tr')).toHaveCount(3, { timeout: 10000 });
+  await expect(page.locator('#beiTableBody tr')).toHaveCount(3, { timeout: wait(10000) });
   await expect(page.locator('#showBeiSpot')).not.toBeChecked();   // off by default — opt in
   // toggling it must not throw even when the curve did not fit (tiny fixture)
   await page.locator('#showBeiSpot').check();

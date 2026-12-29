@@ -8,17 +8,17 @@
     "YieldCurves"
   ],
   "scripts": {
-    "test:Unit:TipsLadderManager": "npm run test:Unit:TipsLadderManager -w TipsLadderManager",
-    "test:UI:TipsLadderManager": "playwright test -c TipsLadderManager/playwright.config.js",
-    "test:UI:TipsLadderManager:SampleHoldings": "playwright test -c TipsLadderManager/playwright.config.js --grep @SampleHoldings",
-    "test:UI:YieldCurves": "playwright test -c YieldCurves/playwright.config.js",
-    "test:UI:TreasuryAuctions": "playwright test --project=TreasuryAuctions",
-    "test:UI:YieldsMonitor": "playwright test --project=YieldsMonitor",
-    "test:Unit:YieldsMonitor": "node --test \"YieldsMonitor/tests/*.test.js\"",
-    "test:UI:KnowledgeMap": "playwright test --project=KnowledgeMap",
-    "test:UI:TaxationOfTreasuries": "playwright test --project=TaxationOfTreasuries",
-    "test:Unit:Shared": "node --test \"shared/tests/*.test.js\"",
-    "test:Unit:CpiExplorer": "node --test \"CpiExplorer/tests/Unit/*.test.js\""
+    "test:Unit:TipsLadderManager": "node scripts/run-suite.js test:Unit:TipsLadderManager",
+    "test:UI:TipsLadderManager": "node scripts/run-suite.js test:UI:TipsLadderManager",
+    "test:UI:TipsLadderManager:SampleHoldings": "node scripts/run-suite.js test:UI:TipsLadderManager:SampleHoldings",
+    "test:UI:YieldCurves": "node scripts/run-suite.js test:UI:YieldCurves",
+    "test:UI:TreasuryAuctions": "node scripts/run-suite.js test:UI:TreasuryAuctions",
+    "test:UI:YieldsMonitor": "node scripts/run-suite.js test:UI:YieldsMonitor",
+    "test:Unit:YieldsMonitor": "node scripts/run-suite.js test:Unit:YieldsMonitor",
+    "test:UI:KnowledgeMap": "node scripts/run-suite.js test:UI:KnowledgeMap",
+    "test:UI:TaxationOfTreasuries": "node scripts/run-suite.js test:UI:TaxationOfTreasuries",
+    "test:Unit:Shared": "node scripts/run-suite.js test:Unit:Shared",
+    "test:Unit:CpiExplorer": "node scripts/run-suite.js test:Unit:CpiExplorer"
   },
   "dependencies": {
     "marked": "^17.0.5",

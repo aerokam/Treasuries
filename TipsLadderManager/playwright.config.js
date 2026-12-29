@@ -1,4 +1,5 @@
 import { defineConfig } from 'playwright/test';
+import { wait } from '../scripts/retry-timeout.js';
 
 // Port is overridable via TLM_TEST_PORT so a git worktree checkout (a separate copy of this repo
 // on disk, potentially with commits main doesn't have yet) can point its own local server/test run
@@ -11,7 +12,8 @@ export default defineConfig({
   // Failures should fail fast, but the cap must sit just ABOVE the spec's inline { timeout: 4_000 }
   // assertion waits, else a slow-but-legit test races the cap and flakes. 4.5s is that floor; to go
   // shorter, lower the per-assertion 4_000 waits in app.spec.js too.
-  timeout: 4_500,
+  timeout: wait(4_500),
+  expect: { timeout: wait(5_000) },
   use: {
     baseURL: `http://127.0.0.1:${PORT}/TipsLadderManager/`,
     headless: true,

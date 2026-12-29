@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { wait } from '../../../scripts/retry-timeout.js';
 
 test.describe('Yields Monitor Regression Tests', () => {
   test.beforeEach(async ({ page }) => {
@@ -11,7 +12,7 @@ test.describe('Yields Monitor Regression Tests', () => {
     
     // Wait for at least one chart to be rendered
     console.log('Waiting for .chart-card...');
-    await page.waitForSelector('.chart-card', { timeout: 15000 });
+    await page.waitForSelector('.chart-card', { timeout: wait(15000) });
   });
 
   test('All time ranges should load data', async ({ page }) => {
@@ -155,7 +156,7 @@ test.describe('Yields Monitor Regression Tests', () => {
     await page.fill('#customStart', iso(Date.now() - 31 * 86400000));
     await page.fill('#customEnd', iso(Date.now()));
     await page.click('#applyCustomRange');
-    await expect(page.locator('#fetchStatus')).toContainText('TIPS latest:', { timeout: 45000 });
+    await expect(page.locator('#fetchStatus')).toContainText('TIPS latest:', { timeout: wait(45000) });
     const read = () => page.locator('canvas#chart-US10Y').evaluate((canvas) => {
       const chart = Chart.getChart(canvas);
       const hm = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', hour: 'numeric', minute: 'numeric' });

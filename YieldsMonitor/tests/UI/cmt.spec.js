@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { wait } from '../../../scripts/retry-timeout.js';
 
 // CMTs (YieldsMonitor/knowledge/2.1_Assemble_Range_Data.md 2.1.5, 2.5 CMT line, 2.6 and 2.7 CMT overlay).
 // The CMT rates (S24) and R-CMT rates (S25) are read from R2, as the app reads them.
@@ -13,7 +14,7 @@ const curve = (page, id) => page.evaluate((i) => Chart.getChart(document.getElem
 test.describe('CMTs', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('YieldsMonitor/', { waitUntil: 'networkidle' });
-    await page.waitForSelector('.chart-card', { timeout: 15000 });
+    await page.waitForSelector('.chart-card', { timeout: wait(15000) });
     await page.locator('.range-btn[data-range="10D"]').click();
     await expect(page.locator('#fetchStatus')).toContainText('TIPS latest:');
   });
@@ -86,7 +87,7 @@ test.describe('CMTs', () => {
 test.describe('Market Yields', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('YieldsMonitor/', { waitUntil: 'networkidle' });
-    await page.waitForSelector('.chart-card', { timeout: 15000 });
+    await page.waitForSelector('.chart-card', { timeout: wait(15000) });
     await page.locator('.range-btn[data-range="10D"]').click();
     await expect(page.locator('#fetchStatus')).toContainText('TIPS latest:');
   });
@@ -133,7 +134,7 @@ test.describe('Market Yields', () => {
 
 test('Every CMT point of the 10D range is inside the plot area, horizontally and vertically', async ({ page }) => {
   await page.goto('YieldsMonitor/', { waitUntil: 'networkidle' });
-  await page.waitForSelector('.chart-card', { timeout: 15000 });
+  await page.waitForSelector('.chart-card', { timeout: wait(15000) });
   await page.locator('.range-btn[data-range="10D"]').click();
   await expect(page.locator('#fetchStatus')).toContainText('TIPS latest:');
   await page.check('#showCmt');

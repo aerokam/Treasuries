@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { wait } from '../../../scripts/retry-timeout.js';
 import { routeStores } from './store-routes.js';
 
 // CMT as a third source (YieldCurves/knowledge/3.2_Render_Charts_And_Tables.md, 3.2.3 to 3.2.5).
@@ -43,8 +44,8 @@ const MARKET_QUOTES_CSV = [
 async function load(page, inputs = {}) {
   await routeStores(page, { yieldsText: FED_YIELDS_CSV, refCpiText: REF_CPI_CSV, holidayText: HOLIDAYS_CSV, quotesText: MARKET_QUOTES_CSV, ...inputs });
   await page.goto('./');
-  await expect(page.locator('#saTable tbody tr')).toHaveCount(3, { timeout: 10000 });
-  await expect(page.locator('#chkTipsCmt')).not.toBeDisabled({ timeout: 5000 });
+  await expect(page.locator('#saTable tbody tr')).toHaveCount(3, { timeout: wait(10000) });
+  await expect(page.locator('#chkTipsCmt')).not.toBeDisabled({ timeout: wait(5000) });
 }
 
 const datasets = page => page.evaluate(() =>

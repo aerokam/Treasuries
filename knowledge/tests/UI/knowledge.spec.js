@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { wait } from '../../../scripts/retry-timeout.js';
 
 // The knowledge map is a levelled set of data flow diagrams: a context diagram,
 // one level-1 diagram of the apps, and a level-2 and level-3 diagram per app
@@ -11,10 +12,10 @@ test.describe('Knowledge Map and Viewer', () => {
     await expect(page.locator('h1')).toContainText('Context Diagram');
 
     await page.locator('a[href="DFD_LEVEL1.html"]').first().click();
-    await expect(page.locator('h1')).toContainText('Level 1', { timeout: 10000 });
+    await expect(page.locator('h1')).toContainText('Level 1', { timeout: wait(10000) });
 
     await page.locator('a[href="DFD_LEVEL2_YIELDCURVES.html"]').first().click();
-    await expect(page.locator('h1')).toContainText('Yield Curves', { timeout: 10000 });
+    await expect(page.locator('h1')).toContainText('Yield Curves', { timeout: wait(10000) });
   });
 
   test('reaches a process spec from a level-2 bubble', async ({ page }) => {
@@ -22,7 +23,7 @@ test.describe('Knowledge Map and Viewer', () => {
 
     // 3.1 Read yield curve data sets. Its bubble opens the spec named for it, whose title is the process name.
     await page.locator('a.process[href*="3.1_Read_Yield_Curve_Data_Sets.md"]').first().click();
-    await expect(page).toHaveURL(/3\.1_Read_Yield_Curve_Data_Sets\.md/, { timeout: 10000 });
+    await expect(page).toHaveURL(/3\.1_Read_Yield_Curve_Data_Sets\.md/, { timeout: wait(10000) });
     await expect(page.locator('h1')).toContainText('3.1 Read yield curve data sets');
   });
 
@@ -31,21 +32,21 @@ test.describe('Knowledge Map and Viewer', () => {
 
     // 1.3 Calculate yield curve data sets: the bubble opens the job's Level 3 page, not the spec.
     await page.locator('a.process[href="DFD_LEVEL3_INGEST_YIELDCURVEDATA.html"]').click();
-    await expect(page).toHaveURL(/DFD_LEVEL3_INGEST_YIELDCURVEDATA(\.html)?$/, { timeout: 10000 });
+    await expect(page).toHaveURL(/DFD_LEVEL3_INGEST_YIELDCURVEDATA(\.html)?$/, { timeout: wait(10000) });
     await expect(page.locator('h1')).toContainText('1.3 Calculate yield curve data sets');
 
     // The header of the page opens the process spec, and the spec's up link returns to this Level 3 page.
     await page.locator('a.spec-link').click();
-    await expect(page).toHaveURL(/1\.3_Calculate_Yield_Curve_Data_Sets\.md/, { timeout: 10000 });
+    await expect(page).toHaveURL(/1\.3_Calculate_Yield_Curve_Data_Sets\.md/, { timeout: wait(10000) });
     await expect(page.locator('h1')).toContainText('1.3 Calculate yield curve data sets');
     const upLink = page.locator('#up-link');
-    await expect(upLink).toContainText('Up to Level 3 DFD', { timeout: 15000 });
+    await expect(upLink).toContainText('Up to Level 3 DFD', { timeout: wait(15000) });
     await upLink.click();
-    await expect(page).toHaveURL(/DFD_LEVEL3_INGEST_YIELDCURVEDATA(\.html)?$/, { timeout: 10000 });
+    await expect(page).toHaveURL(/DFD_LEVEL3_INGEST_YIELDCURVEDATA(\.html)?$/, { timeout: wait(10000) });
 
     // The Level 3 header returns to Level 2.
     await page.locator('.nav-header a', { hasText: 'Level 2' }).click();
-    await expect(page).toHaveURL(/DFD_LEVEL2_INGESTION(\.html)?$/, { timeout: 10000 });
+    await expect(page).toHaveURL(/DFD_LEVEL2_INGESTION(\.html)?$/, { timeout: wait(10000) });
     await expect(page.locator('h1')).toContainText('1 Acquire and derive reference data');
   });
 
@@ -75,13 +76,13 @@ test.describe('Knowledge Map and Viewer', () => {
     await expect(page.locator('h1')).toContainText('1.3.1');
 
     await page.locator('a.spec-link').click();
-    await expect(page).toHaveURL(/1\.3\.1_Parse_Sources_And_Calculate_Yields\.md/, { timeout: 10000 });
+    await expect(page).toHaveURL(/1\.3\.1_Parse_Sources_And_Calculate_Yields\.md/, { timeout: wait(10000) });
   });
 
   test('a leaf process spec names the code that implements it', async ({ page }) => {
     await page.goto('/knowledge/viewer.html#/md/knowledge/1.3.1_Parse_Sources_And_Calculate_Yields.md');
     const body = page.locator('#content');
-    await expect(body).toContainText('parseFedInvestPrices', { timeout: 15000 });
+    await expect(body).toContainText('parseFedInvestPrices', { timeout: wait(15000) });
     await expect(body).toContainText('Specifies:');
     await expect(body).toContainText('Implemented by:');
   });
@@ -89,7 +90,7 @@ test.describe('Knowledge Map and Viewer', () => {
   test('a process spec up link is relative to the viewer, so it works on a project site', async ({ page }) => {
     await page.goto('/knowledge/viewer.html#/md/knowledge/1.1_Download_FedInvest_Prices.md');
     const upLink = page.locator('#up-link');
-    await expect(upLink).toBeVisible({ timeout: 15000 });
+    await expect(upLink).toBeVisible({ timeout: wait(15000) });
     await expect(upLink).toContainText('Up to Level 3 DFD');
 
     // A root-absolute href would leave /Treasuries/ on a project site.
@@ -100,22 +101,22 @@ test.describe('Knowledge Map and Viewer', () => {
 
     await upLink.click();
     // The local server may redirect the .html away; the page that loads is the diagram either way.
-    await expect(page).toHaveURL(/\/knowledge\/DFD_LEVEL3_INGEST_FEDINVEST(\.html)?$/, { timeout: 10000 });
-    await expect(page.locator('h1')).toContainText('1.1', { timeout: 10000 });
+    await expect(page).toHaveURL(/\/knowledge\/DFD_LEVEL3_INGEST_FEDINVEST(\.html)?$/, { timeout: wait(10000) });
+    await expect(page.locator('h1')).toContainText('1.1', { timeout: wait(10000) });
   });
 
   test('toggles a CSV preview in the Data Dictionary', async ({ page }) => {
     await page.goto('/knowledge/viewer.html#/md/knowledge/DATA_DICTIONARY.md');
 
     const viewLink = page.locator('a:has-text("View Preview")').first();
-    await expect(viewLink).toBeVisible({ timeout: 10000 });
+    await expect(viewLink).toBeVisible({ timeout: wait(10000) });
     await viewLink.click();
 
     // The container appears at once and then holds either the parsed table or
     // an error, depending on whether the browser can reach the store.
     const container = page.locator('.csv-preview-container');
-    await expect(container).toBeVisible({ timeout: 10000 });
-    await expect(container.locator('.csv-preview, p')).toBeVisible({ timeout: 15000 });
+    await expect(container).toBeVisible({ timeout: wait(10000) });
+    await expect(container.locator('.csv-preview, p')).toBeVisible({ timeout: wait(15000) });
 
     if (await page.locator('.csv-preview').isVisible()) {
       await viewLink.click();
@@ -129,23 +130,23 @@ test.describe('Knowledge Map and Viewer', () => {
     await page.goto('/knowledge/viewer.html#/md/knowledge/tests/fixtures/MermaidLink.md');
 
     const mermaidSvg = page.locator('.mermaid svg');
-    await expect(mermaidSvg).toBeVisible({ timeout: 15000 });
+    await expect(mermaidSvg).toBeVisible({ timeout: wait(15000) });
 
     const link = page.locator('.mermaid a').first();
     await link.click();
 
     // The target is whatever the diagram currently points at; what matters is
     // that the click loads another document rather than leaving the viewer.
-    await expect(page).toHaveURL(/#\/md\/.+\.md/, { timeout: 10000 });
+    await expect(page).toHaveURL(/#\/md\/.+\.md/, { timeout: wait(10000) });
     await expect(page).not.toHaveURL(/MermaidLink\.md$/);
-    await expect(page.locator('#content h1')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('#content h1')).toBeVisible({ timeout: wait(10000) });
   });
 
   test('renders LaTeX math via KaTeX, not raw source', async ({ page }) => {
     await page.goto('/knowledge/viewer.html#/md/knowledge/1.3.2_Adjust_For_Seasonality.md');
 
     const katex = page.locator('.katex').first();
-    await expect(katex).toBeVisible({ timeout: 15000 });
+    await expect(katex).toBeVisible({ timeout: wait(15000) });
 
     const body = await page.locator('#content').innerText();
     expect(body).not.toContain('\\frac');
