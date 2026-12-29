@@ -12,7 +12,7 @@ import { findSpikes, smoothCurve } from '../src/shape-math.js';
 import { buildDurationPopupRows, buildBracketWeightDrill, buildFuture30yDurationPopupRows, buildFuture30yLMIDrill, buildSyntheticPIDrill, buildDrillHTML, buildIndexRatioDrill, buildCashFlowEventDrill, buildTradeTicketCostDrill } from '../src/drill.js';
 import { rankForYear, levelValues } from '../src/allocation-policy.js';
 import { runBuild } from '../src/build-lib.js';
-import { runGapApproach, compareApproaches } from '../src/proto-gap-approach.js';
+import { runGapApproach, compareApproaches } from '../src/gap-coverage.js';
 import { parseBrokerCSV } from '../src/broker-import.js';
 import { detectHoldingsFormat, parseHoldingsFile, maturedOnOrBefore } from '../src/holdings-import.js';
 import { loadMarketData, nextBondTradingDay, lookupRefCpi } from '../../shared/src/market-data.js';
@@ -4166,7 +4166,7 @@ console.log('\nIndex Ratio decimals in drills — nine where it feeds Cost per T
   assert('Index Ratio drills: the Inflation-Adjusted Principal per TIPS of the event is 1,000 x the ratio shown', ev.find(r => r.label === 'Inflation-Adjusted Principal per TIPS').value, '$' + (1000 * Number(bc.paymentIndexRatio.toFixed(5))).toLocaleString('en-US', { minimumFractionDigits: 2 }));
 }
 
-// ── Prototype: approaches to the gap years (src/proto-gap-approach.js) ───────
+// ── Gap coverage: Use current excess (src/gap-coverage.js) ───────
 {
   const tmd = tipsMarketData, lastYear = 2056, DARA = 10000, gap = getGapYears(tmd);
   const built = runBuild({ dara: DARA, firstYear: FIRST_YEAR, lastYear, tipsMarketData: tmd, refCPI, settlementDate, bondHolidays });
@@ -4180,17 +4180,17 @@ console.log('\nIndex Ratio decimals in drills — nine where it feeds Cost per T
   const costOf = d => d.excessQtyAfter * d.costPerBond;
   const kept = used.details.filter(d => d.isGapBracket && d.excessQtyAfter > 0).reduce((s, d) => s + costOf(d), 0);
   const gapCost = used.summary.gapParams.totalCost;
-  assert('Prototype: Use current excess keeps at least the gap total cost', kept >= gapCost, true);
-  assert('Prototype: Use current excess keeps less than one TIPS more than the gap total cost', kept - gapCost < Math.max(...inExcessYears.map(d => d.costPerBond)), true);
-  assert('Prototype: Use current excess buys no Excess TIPS', used.details.filter(d => d.excessQtyAfter > d.excessQtyBefore).length, 0);
+  assert('Use current excess keeps at least the gap total cost', kept >= gapCost, true);
+  assert('Use current excess keeps less than one TIPS more than the gap total cost', kept - gapCost < Math.max(...inExcessYears.map(d => d.costPerBond)), true);
+  assert('Use current excess buys no Excess TIPS', used.details.filter(d => d.excessQtyAfter > d.excessQtyBefore).length, 0);
   const lastSold = Math.max(0, ...inExcessYears.filter(d => d.excessQtyAfter < d.excessQtyBefore).map(d => d.fundedYear));
-  assert('Prototype: Use current excess sells the earliest maturity year first', inExcessYears.filter(d => d.fundedYear < lastSold && d.excessQtyAfter > 0).length, 0);
+  assert('Use current excess sells the earliest maturity year first', inExcessYears.filter(d => d.fundedYear < lastSold && d.excessQtyAfter > 0).length, 0);
   const columns = compareApproaches(args);
-  assert('Prototype: Use current excess buys no more TIPS than Duration matching', columns[0].bought <= columns[1].bought, true);
+  assert('Use current excess buys no more TIPS than Duration matching', columns[1].bought <= columns[0].bought, true);
   const noGap = new Map(args.daraByYear);
   for (const y of gap) noGap.set(y, 0);
   for (const approach of ['use', 'match']) {
-    assert(`Prototype: gap years with a DARA of 0 leave no Excess TIPS (${approach})`,
+    assert(`gap years with a DARA of 0 leave no Excess TIPS (${approach})`,
       runGapApproach(approach, { ...args, daraByYear: noGap }).details.reduce((s, d) => s + (d.excessQtyAfter || 0), 0), 0);
   }
 }

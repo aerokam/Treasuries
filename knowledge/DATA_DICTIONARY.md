@@ -25,7 +25,7 @@
 
 **F** &nbsp; [Face Value](#face-value) &middot; [FACP](#facp) &middot; [Federal Reserve FEDS 2008-05 (E13)](#e13) &middot; [FedInvest (E1)](#e1) &middot; [FedInvest Daily Price List](#fedinvest-daily-price-list) &middot; [FedInvestPriceYieldHistory (S26)](#s26) &middot; [Fidelity Export](#fidelity-export) &middot; [FiscalData (E3)](#e3) &middot; [fminvest.com (E8)](#e8) &middot; [Forward Rate](#forward-rate) &middot; [Fund Holdings](#fund-holdings) &middot; [Fund holdings (S11)](#s11) &middot; [Funded Year](#funded-year) &middot; [Funded Year TIPS](#funded-year-tips)
 
-**G** &nbsp; [Gap Years](#gap-years) &middot; [GSW Curve Parameters](#gsw-curve-parameters) &middot; [GSW curve parameters (S12)](#s12)
+**G** &nbsp; [Gap Coverage](#gap-coverage) &middot; [Gap Years](#gap-years) &middot; [GSW Curve Parameters](#gsw-curve-parameters) &middot; [GSW curve parameters (S12)](#s12)
 
 **H** &nbsp; [Holdings](#holdings) &middot; [Holdings Export](#holdings-export-format) &middot; [Holdings File](#holdings-file) &middot; [Holiday Recommendations](#holiday-recommendations)
 
@@ -49,7 +49,7 @@
 
 **T** &nbsp; [Taxation documents (S20)](#s20) &middot; [Tentative Auction Schedule](#tentative-auction-schedule) &middot; [Tentative auction schedule (S9)](#s9) &middot; [Term](#term) &middot; [TIPS](#tips) &middot; [TIPS Ladder](#tips-ladder) &middot; [TIPS Market Data](#tips-market-data) &middot; [TIPS Prices](#tips-prices) &middot; [TIPS Quotes](#tips-quotes) &middot; [TIPS Reference Data](#tips-reference-data) &middot; [TIPS reference data (S2)](#s2) &middot; [TIPS Reference Rows](#tips-reference-rows) &middot; [TIPS Transactions File](#tips-transactions-file) &middot; [TIPS Yields](#tips-yields) &middot; [tipsladder.com Format](#tipsladdercom-format) &middot; [Total Cost](#total-cost) &middot; [Trade Date](#trade-date) &middot; [Trade Ticket](#trade-ticket) &middot; [Treasury Bill](#treasury-bill) &middot; [Treasury Bond](#treasury-bond) &middot; [Treasury Note](#treasury-note) &middot; [Treasury Par Yield Curve Rates (E16)](#e16) &middot; [Treasury Prices](#treasury-prices) &middot; [Treasury Quotes](#treasury-quotes) &middot; [Treasury Tentative Auction Schedule (E14)](#e14) &middot; [Treasury Yields](#treasury-yields) &middot; [TreasuryDirect (E15)](#e15) &middot; [TreasuryDirect SecIndex (E2)](#e2)
 
-**U** &nbsp; [Upcoming Auctions](#upcoming-auctions)
+**U** &nbsp; [Upcoming Auctions](#upcoming-auctions) &middot; [Use Current Excess](#use-current-excess)
 
 **V** &nbsp; [Vanguard Advisors (E7)](#e7) &middot; [Vanguard Export](#vanguard-export) &middot; [View Selections](#view-selections)
 
@@ -994,6 +994,15 @@ excessCost_b = gap total cost × bracketWeight_b
 <a id="duration-matching"></a>
 ### Duration Matching
 `Duration_Matching` = *Holding [Excess TIPS](#excess-tips) in the [Bracket Years](#bracket-year) that surround the [Gap Years](#gap-years), weighted by [Bracket Weight](#bracket-weight) so that the excess changes in value as the gap years would under a rate move. [Modified Duration](#duration) throughout (2.0 §Duration Matching). The Future 30Y [Cover Years](#cover-year) work the same way.*
+
+<a id="gap-coverage"></a>
+### Gap Coverage
+`Gap_Coverage` = [ *[Duration Matching](#duration-matching)* | *[Use Current Excess](#use-current-excess)* ]
+*How a rebalance covers the [Gap Years](#gap-years), chosen by the holder. Duration Matching is the default.*
+
+<a id="use-current-excess"></a>
+### Use Current Excess
+`Use_Current_Excess` = *Keeping the [Excess TIPS](#excess-tips) held, in whatever maturity years they are, up to the Gap Total Cost, with no duration match (3.0 §Gap coverage).*
 
 <a id="cover-year-tips"></a>
 <a id="cover-maturity"></a>

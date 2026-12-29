@@ -1,8 +1,5 @@
-// PROTOTYPE, not yet specified. Does nothing unless the page address carries ?proto=gap.
-import { runFundedRebalance } from './rebalance-lib.js';
-import { runGapApproach, compareApproaches } from './proto-gap-approach.js';
-
-const active = new URLSearchParams(globalThis.location?.search ?? '').get('proto') === 'gap';
+// The Settings and Gap coverage controls of Rebalance.
+import { runGapApproach, compareApproaches } from './gap-coverage.js';
 
 const GROUPS = [
   ['Gap years', ['field-bracket-mode']],
@@ -10,14 +7,19 @@ const GROUPS = [
   ['Coupons and cash counted', ['field-pre-ladder']],
 ];
 
-let chosen = 'use', resultsBox = null, resultsToggle = null;
+let chosen = 'match', resultsBox = null, resultsToggle = null;
 
-// The holdings file (with its DARA Plan) the page loads at start in place of the sample files.
-export const everyExcessYear = active;
-export const startupHoldingsFile = active ? 'ProtoGapHoldings.csv' : null;
+// A new holdings file starts at Duration matching, with no comparison shown.
+export function resetGapCoverage() {
+  chosen = 'match';
+  if (!resultsBox) return;
+  resultsBox.innerHTML = '';
+  resultsBox.hidden = false;
+  resultsToggle.hidden = true;
+  resultsToggle.textContent = 'Gap coverage ▴';
+}
 
 export function rebalanceForApproach(args) {
-  if (!active) return runFundedRebalance(args);
   const result = runGapApproach(chosen, args);
   showComparison(args);
   return result;
@@ -34,7 +36,7 @@ function showComparison(args) {
     ['Average modified duration of Excess TIPS', c => years(c.excessDuration)],
     ['Average duration of gap years', c => years(c.gapCost ? c.gapDuration : null)],
   ];
-  resultsBox.innerHTML = '<table class="proto-compare"><thead><tr><th>Gap coverage</th>'
+  resultsBox.innerHTML = '<table class="gap-compare"><thead><tr><th>Gap coverage</th>'
     + columns.map(c => `<th data-approach="${c.key}" class="${c.key === chosen ? 'on' : ''}">${c.label}</th>`).join('')
     + '</tr></thead><tbody>'
     + rows.map(([name, value]) => '<tr><td>' + name + '</td>'
@@ -49,22 +51,22 @@ function setUp() {
 
   const style = document.createElement('style');
   style.textContent = `
-    #proto-settings { display:flex; flex-wrap:wrap; gap:10px; margin-top:8px; }
-    #proto-settings[hidden], #proto-results[hidden], #proto-results-btn[hidden] { display:none; }
-    #proto-settings-btn, #proto-results-btn { align-self:flex-end; }
-    #proto-settings fieldset { border:1px solid var(--tab-inactive-bg); border-radius:6px; margin:0; padding:4px 10px 8px; display:flex; flex-wrap:wrap; gap:8px 16px; }
-    #proto-settings legend { font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.08em; padding:0 4px; }
-    .proto-compare { border-collapse:collapse; background:#fff; color:var(--portal-text-main); font-size:12px; margin-top:8px; }
-    .proto-compare th { background:var(--portal-text-main); color:var(--portal-text-on-dark); padding:5px 12px; cursor:pointer; }
-    .proto-compare th[data-approach]:hover { text-decoration:underline; }
-    .proto-compare th.on { background:var(--tab-active-bg); }
-    .proto-compare td { padding:4px 12px; border-bottom:1px solid #eee; text-align:right; }
-    .proto-compare td:first-child { text-align:left; }
-    .proto-compare td.on { background:#e2f3f3; font-weight:700; }`;
+    #gap-settings { display:flex; flex-wrap:wrap; gap:10px; margin-top:8px; }
+    #gap-settings[hidden], #gap-results[hidden], #gap-results-btn[hidden] { display:none; }
+    #gap-settings-btn, #gap-results-btn { align-self:flex-end; }
+    #gap-settings fieldset { border:1px solid var(--tab-inactive-bg); border-radius:6px; margin:0; padding:4px 10px 8px; display:flex; flex-wrap:wrap; gap:8px 16px; }
+    #gap-settings legend { font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.08em; padding:0 4px; }
+    .gap-compare { border-collapse:collapse; background:#fff; color:var(--portal-text-main); font-size:12px; margin-top:8px; }
+    .gap-compare th { background:var(--portal-text-main); color:var(--portal-text-on-dark); padding:5px 12px; cursor:pointer; }
+    .gap-compare th[data-approach]:hover { text-decoration:underline; }
+    .gap-compare th.on { background:var(--tab-active-bg); }
+    .gap-compare td { padding:4px 12px; border-bottom:1px solid #eee; text-align:right; }
+    .gap-compare td:first-child { text-align:left; }
+    .gap-compare td.on { background:#e2f3f3; font-weight:700; }`;
   document.head.appendChild(style);
 
   const panel = document.createElement('div');
-  panel.id = 'proto-settings';
+  panel.id = 'gap-settings';
   panel.hidden = true;
   for (const [title, ids] of GROUPS) {
     const group = document.createElement('fieldset');
@@ -78,7 +80,7 @@ function setUp() {
 
   const toggle = document.createElement('button');
   toggle.type = 'button';
-  toggle.id = 'proto-settings-btn';
+  toggle.id = 'gap-settings-btn';
   toggle.className = 'menu-select';
   toggle.textContent = 'Settings ▾';
   toggle.addEventListener('click', () => {
@@ -87,12 +89,12 @@ function setUp() {
   });
   resultsToggle = document.createElement('button');
   resultsToggle.type = 'button';
-  resultsToggle.id = 'proto-results-btn';
+  resultsToggle.id = 'gap-results-btn';
   resultsToggle.className = 'menu-select';
   resultsToggle.textContent = 'Gap coverage ▴';
   resultsToggle.hidden = true;
   resultsBox = document.createElement('div');
-  resultsBox.id = 'proto-results';
+  resultsBox.id = 'gap-results';
   resultsToggle.addEventListener('click', () => {
     resultsBox.hidden = !resultsBox.hidden;
     resultsToggle.textContent = 'Gap coverage ' + (resultsBox.hidden ? '▾' : '▴');
@@ -108,4 +110,4 @@ function setUp() {
   });
 }
 
-if (active) setUp();
+setUp();

@@ -938,7 +938,7 @@ export function buildWeightedSaYieldPopupRows(details, waySa) {
 // average duration of the years being covered. The mean is computed from the weights and
 // durations shown rather than restated as the target, so a solve that does not reach the average
 // shows it here. `kind` is 'bracket' or 'cover'; the arithmetic is identical either way.
-function durationMatchRows(ws, ds, avg, kind) {
+function durationMatchRows(ws, ds, avg, kind, excessHeld = false) {
   const of    = kind === 'cover' ? 'cover year' : 'bracket year';
   const avgOf = kind === 'cover' ? 'the Future 30Y years' : 'the gap years';
   const terms = ws.map((w, i) => w.toFixed(4) + '  ×  ' + ds[i].toFixed(2)).join('   +   ');
@@ -949,8 +949,11 @@ function durationMatchRows(ws, ds, avg, kind) {
       label: 'Cost-weighted mean of the ' + of + ' durations',
       note: terms, value: mean.toFixed(2), total: true,
     },
-    { prose: 'The ' + of + ' weights sum to ' + wSum.toFixed(4) + ', and are solved so that this mean'
-        + ' equals the average duration of ' + avgOf + ', ' + avg.toFixed(2) + '.' },
+    { prose: excessHeld
+        ? 'The ' + of + ' weights sum to ' + wSum.toFixed(4) + '. Use current excess keeps the Excess TIPS held, so the'
+          + ' weights are not solved, and this mean can differ from the average duration of ' + avgOf + ', ' + avg.toFixed(2) + '.'
+        : 'The ' + of + ' weights sum to ' + wSum.toFixed(4) + ', and are solved so that this mean'
+          + ' equals the average duration of ' + avgOf + ', ' + avg.toFixed(2) + '.' },
   ];
 }
 
@@ -1144,24 +1147,25 @@ export function buildDurationPopupRows(summary, mode) {
 
     const dv = (d, w) => d.toFixed(2) + '  \u00b7  ' + w.toFixed(4);
     rows.push({ heading: 'Bracket Years (modified duration \u00b7 weight)' });
-    // PROTOTYPE: retained legs carry a maturity only with Excess TIPS declared in several years; each gets a row.
+    // Retained legs carry a maturity only under Use current excess; with several, each gets a row.
+    const link = (which, text) => summary.excessHeld ? text : wtLink(which, text);
     const several = (summary.retainedLegs?.length ?? 0) > 1 && summary.retainedLegs[0].maturity
       ? summary.retainedLegs.map(r => ({ dur: r.duration, weight: r.weight, label: MONTHS[r.maturity.getMonth()] + ' ' + r.maturity.getFullYear() }))
       : null;
     const retainedBuckets = several ?? [{ dur: lowerDuration, weight: w1, label: lowerLabel }];
     rows.push(
       ...(several ? several.map(b => ({ label: 'retained lower: ' + b.label, value: dv(b.dur, b.weight) }))
-        : [{ label: wtLink('retained', 'retained lower: ' + lowerLabel), value: dv(lowerDuration, w1) }]),
-      { label: wtLink('active', 'active lower: ' + activeLabel),
+        : [{ label: link('retained', 'retained lower: ' + lowerLabel), value: dv(lowerDuration, w1) }]),
+      { label: link('active', 'active lower: ' + activeLabel),
         value: dv(newLowerDuration, w2) },
-      { label: wtLink('upper', 'upper: ' + upperLabel),
+      { label: link('upper', 'upper: ' + upperLabel),
         value: dv(upperDuration, w3) }
     );
     buckets.push(...retainedBuckets);
     buckets.push({ dur: newLowerDuration, weight: w2, label: activeLabel });
     buckets.push({ dur: upperDuration, weight: w3, label: upperLabel });
 
-    rows.push({ sep: true }, ...durationMatchRows(buckets.map(b => b.weight), buckets.map(b => b.dur), avg, 'bracket'));
+    rows.push({ sep: true }, ...durationMatchRows(buckets.map(b => b.weight), buckets.map(b => b.dur), avg, 'bracket', summary.excessHeld));
 
     // bracketWeightsN reports which condition blocked the solve; each is a different thing to tell
     // the reader, and only the first leaves the mean above short of the gap average.
@@ -1170,7 +1174,7 @@ export function buildDurationPopupRows(summary, mode) {
       upperWeightNegative: 'The duration match solves to a negative upper bracket weight: the average duration of the gap years is shorter than the retained and active lower brackets alone produce.',
       activeBelowFloor:    'The retained lower bracket has been sold down as far as the lower bracket priority rule allows, and the duration match still calls for less excess in the active lower bracket than it currently holds.',
     }[summary.bracketSolveReason];
-    if (solveNote) rows.push({ html:
+    if (solveNote && !summary.excessHeld) rows.push({ html:
       '<div style="font-size:11px;color:#334155;line-height:1.6;padding:2px 0 0;">' + solveNote + '</div>' });
 
   } else if (lowerYear == null) {

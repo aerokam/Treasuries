@@ -132,6 +132,12 @@ async function chooseMenu(page, menu, choice) {
   await page.locator(`#${menu}-list .menu-dropdown-item[data-choice="${choice}"]`).click();
 }
 
+// The sample holdings carry no DARA Plan, so their derived Per-Year DARA is confirmed before a Rebalance.
+async function loadSample(page) {
+  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await page.locator('#confirm-dara-btn').click();
+}
+
 test.beforeEach(async ({ page }) => {
   const yieldsBody = await yieldsWithTodaySettlement();
   SY = await defaultFirstYearFromQuotes();
@@ -154,6 +160,8 @@ test.beforeEach(async ({ page }) => {
   // The run button is enabled before the startup preload of the sample holdings and their DARA plan
   // has finished; a test that uploads its own file in that window races it.
   await expect(page.locator('html')).toHaveAttribute('data-startup-loaded', 'true', { timeout: 4_000 });
+  // Maturity preference, Allocation policy, Pre-ladder interest and the other such fields are under Settings.
+  await page.locator('#gap-settings-btn').click();
 });
 
 // A TIPS maturing within EXCLUDE_MATURING_WITHIN_MONTHS months of the Settlement Date is not counted: the First Year choices and the default start at
@@ -230,7 +238,7 @@ test('Import menu popup is closed by default, opens on button click, closes on o
 
 // ── 3. Rebalance run ──────────────────────────────────────────────────────────
 test('rebalance: uploading holdings and clicking Run renders table with rows', { tag: '@SampleHoldings' }, async ({ page }) => {
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await page.locator('#run-btn').click();
 
   // Table must appear with at least one data row (td, not th)
@@ -242,7 +250,7 @@ test('rebalance: uploading holdings and clicking Run renders table with rows', {
 });
 
 test('rebalance: net-cash-inline visible and DARA populated after run', { tag: '@SampleHoldings' }, async ({ page }) => {
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await page.locator('#run-btn').click();
   await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
   await expect(page.locator('#net-cash-inline')).toBeVisible();
@@ -251,7 +259,7 @@ test('rebalance: net-cash-inline visible and DARA populated after run', { tag: '
 });
 
 test('rebalance: net cash value populated after run', { tag: '@SampleHoldings' }, async ({ page }) => {
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await page.locator('#run-btn').click();
   await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
   // net-cash-inline uses CSS display:none with style.display='' override — check content directly
@@ -429,7 +437,7 @@ test('help modal: draggable via its title bar', async ({ page }) => {
 // ── 6. Drill popup ────────────────────────────────────────────────────────────
 test('drill popup: clicking a drillable cell opens popup, × closes it', async ({ page }) => {
   // Run rebalance to get a table first
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await page.locator('#run-btn').click();
   await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
 
@@ -447,7 +455,7 @@ test('drill popup: clicking a drillable cell opens popup, × closes it', async (
 });
 
 test('drill popup: closes on backdrop click', async ({ page }) => {
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await page.locator('#run-btn').click();
   await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
 
@@ -461,7 +469,7 @@ test('drill popup: closes on backdrop click', async ({ page }) => {
 
 // ── 8. Level 3 Drill-down ────────────────────────────────────────────────────
 test('drill popup: clicking Ref CPI in Level 2 opens Level 3 Ref CPI popup', async ({ page }) => {
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await page.locator('#run-btn').click();
   await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
   // Groups collapsed after render — expand first group so drillable cells are visible
@@ -488,7 +496,7 @@ test('drill popup: clicking Ref CPI in Level 2 opens Level 3 Ref CPI popup', asy
 });
 
 test('drill popup: clicking Index Ratio in Level 2 opens Level 3 Index Ratio popup', async ({ page }) => {
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await page.locator('#run-btn').click();
   await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
   // Groups collapsed after render — expand first group so drillable cells are visible
@@ -647,7 +655,7 @@ test('build: DARA $2,000 either renders table or shows DARA-too-low error with n
 });
 
 test('rebalance: DARA below $1,000 is rejected', async ({ page }) => {
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await page.locator('#dara').fill('500');
   await page.locator('#run-btn').click();
   await expect(page.locator('#status')).toContainText(/1,000/i);
@@ -664,7 +672,7 @@ async function assertNoNaN(page, tableSelector) {
 }
 
 test('rebalance: no NaN in table cells or drill popup (auto-infer DARA)', { tag: '@SampleHoldings' }, async ({ page }) => {
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await page.locator('#run-btn').click();
   await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
   await assertNoNaN(page, '#simple-table');
@@ -677,7 +685,7 @@ test('rebalance: no NaN in table cells or drill popup (auto-infer DARA)', { tag:
 });
 
 test('rebalance: no NaN in table cells at low DARA ($5,000)', { tag: '@SampleHoldings' }, async ({ page }) => {
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await page.locator('#dara').fill('5000');
   await page.locator('#run-btn').click();
   await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
@@ -839,7 +847,7 @@ test('build: Select maturities picks survive switching to a named policy and bac
 // same as Build.
 test('rebalance: Select maturities picks determine the effective range there too', async ({ page }) => {
   test.setTimeout(20_000);
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: 4_000 });
 
   await page.locator('#build-maturity').selectOption({ value: 'select' });
@@ -876,7 +884,7 @@ test('rebalance: the Pre-Ladder Interest popup agrees with the Pre-ladder credit
 // Select maturities in Rebalance: a year inside the picked range with no pick has a DARA of 0, as in Build.
 test('rebalance: Select maturities gives a year in the picked range with no pick a DARA of 0', async ({ page }) => {
   test.setTimeout(20_000);
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: 4_000 });
   await page.locator('#build-maturity').selectOption({ value: 'select' });
   await expect(page.locator('#maturity-picker-overlay')).toBeVisible({ timeout: 2_000 });
@@ -897,7 +905,7 @@ test('rebalance: Select maturities gives a year in the picked range with no pick
 // expand/collapse state across the rebuild so re-running after a Maturity preference/Allocation
 // policy change doesn't collapse whatever the user had open.
 test('rebalance: expanded/collapsed funded years survive re-running Rebalance Ladder', async ({ page }) => {
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await page.locator('#run-btn').click();
   await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
 
@@ -918,7 +926,7 @@ test('rebalance: expanded/collapsed funded years survive re-running Rebalance La
 });
 
 test('rebalance: per-year DARA inputs render inline after loading holdings and entering DARA', async ({ page }) => {
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   // Typing into DARA fires 'input' → renderDaraByYearPanel → refreshes the before-state preview;
   // holdings already loaded above.
   await page.locator('#dara').fill('10000');
@@ -929,7 +937,7 @@ test('rebalance: per-year DARA inputs render inline after loading holdings and e
 });
 
 test('rebalance: priority-order modal reorders chips with left/right buttons, not up/down', async ({ page }) => {
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await page.locator('#dara').fill('10000');
   await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: 3_000 });
 
@@ -957,7 +965,7 @@ test('build: pressing Enter (no overlay open) triggers Build Ladder', async ({ p
 });
 
 test('rebalance: pressing Enter (no overlay open) triggers Rebalance Ladder', async ({ page }) => {
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await page.locator('.app-title').click();
   await page.keyboard.press('Enter');
   await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
@@ -965,7 +973,7 @@ test('rebalance: pressing Enter (no overlay open) triggers Rebalance Ladder', as
 
 // ── 13. DARA populated from portfolio on file load ────────────────────────────
 test('rebalance: DARA populated from portfolio ARA on file load', { tag: '@SampleHoldings' }, async ({ page }) => {
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
 
   // DARA is set from portfolio ARA at file load — shows numeric median or "by year"
   expect(await daraDisplay(page), 'DARA field empty after file load').not.toBe('');
@@ -977,7 +985,7 @@ test('rebalance: DARA populated from portfolio ARA on file load', { tag: '@Sampl
 
 // ── 14. Export CSV button ──────────────────────────────────────────────────────
 test('rebalance: export menu Ladder CSV/CUSIP-Qty options stay disabled until a run completes, DARA Plan does not', async ({ page }) => {
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: 4_000 });
   await expect(page.locator('#export-opt-ladder-csv')).toBeDisabled();
   await expect(page.locator('#export-opt-cusip-qty')).toBeDisabled();
@@ -985,7 +993,7 @@ test('rebalance: export menu Ladder CSV/CUSIP-Qty options stay disabled until a 
 });
 
 test('rebalance: export button visible after run and triggers CSV download', async ({ page }) => {
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await page.locator('#run-btn').click();
   await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
 
@@ -1017,7 +1025,7 @@ for (const mode of ['build', 'rebalance']) {
     if (mode === 'build') {
       await page.locator('.tab-btn[data-mode="build"]').click();
     } else {
-      await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+      await loadSample(page);
     }
     await page.locator('#run-btn').click();
     await expect(page.locator(mode === 'build' ? '#build-output' : '#simple-table tbody tr').first()).toBeVisible({ timeout: 6_000 });
@@ -1048,7 +1056,7 @@ for (const mode of ['build', 'rebalance']) {
 }
 
 test('rebalance: no negative Qty After values at low DARA', { tag: '@SampleHoldings' }, async ({ page }) => {
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await page.locator('#dara').fill('5000');
   await page.locator('#run-btn').click();
   await expect(page.locator('#simple-table')).toBeVisible({ timeout: 4_000 });
@@ -1081,7 +1089,7 @@ function parseNetCash(text) {
 
 // ── 16. Net cash small and NON-NEGATIVE after rebalance with portfolio-derived DARA ────
 test('rebalance: net cash is non-negative and small (self-financing scale)', { tag: '@SampleHoldings' }, async ({ page }) => {
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   // The #holdings-file 'change' handler has one async gap (`await file.text()`); everything after
   // it — parsing, currentHoldingsArray, the rebal-first/last-year dropdowns, auto-inferred DARA —
   // is synchronous but doesn't land until that gap resolves. Clicking Run immediately can race
@@ -1115,6 +1123,7 @@ test('rebalance: net cash is non-negative and small (self-financing scale)', { t
 // (3.0 §Funding the rebalance — the scale is gated on gap/Future-30Y years existing.)
 test('rebalance: gap-free portfolio with interior holes makes no large trades', async ({ page }) => {
   await page.locator('#holdings-file').setInputFiles(await makeLadderFile(page, 'interior-holes.csv', { lastYear: SY + 7, dropYears: [SY + 3, SY + 6] }));
+  await page.locator('#confirm-dara-btn').click();
   await page.locator('#run-btn').click();
   await expect(page.locator('#simple-table')).toBeVisible({ timeout: 4_000 });
 
@@ -1155,6 +1164,7 @@ test('rebalance: gap-free portfolio with interior holes makes no large trades', 
 test('rebalance: Infer DARA over a selected range fills an empty interior year', async ({ page }) => {
   test.setTimeout(20_000);
   await page.locator('#holdings-file').setInputFiles(await makeLadderFile(page, 'interior-holes.csv', { lastYear: SY + 7, dropYears: [SY + 3, SY + 6] }));
+  await page.locator('#confirm-dara-btn').click();
   await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: 4_000 });
 
   await page.locator(`#simple-table tr.fy-group-header[data-fy="${SY + 3}"]`).click({ delay: 650 });
@@ -1185,7 +1195,7 @@ test('rebalance: Infer DARA over a selected range fills an empty interior year',
 // mouse leaves — a same-specificity `:hover` CSS rule used to win over `.selected` and mask the
 // yellow until the cursor moved off the row (3.0 §Selecting rungs).
 test('rebalance: click-drag selection highlights the row under the cursor immediately, before mouseup', async ({ page }) => {
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: 4_000 });
 
   const rows = page.locator('#simple-table tr.fy-group-header');
@@ -1217,7 +1227,7 @@ test('rebalance: click-drag selection highlights the row under the cursor immedi
 // click (press+release, no hold) only toggles expand/collapse and never highlights the row yellow;
 // a press-and-hold past the ~600ms threshold only selects and never toggles.
 test('rebalance: quick click toggles expand/collapse only, press-and-hold selects only', async ({ page }) => {
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: 4_000 });
 
   const row = page.locator('#simple-table tr.fy-group-header').first();
@@ -1239,7 +1249,7 @@ test('rebalance: quick click toggles expand/collapse only, press-and-hold select
 // cursor instead, reading as if the wrong row got selected even though it didn't. The reveal must
 // stay deferred until mouseup.
 test('rebalance: press-and-hold does not reveal the selection toolbar (and shift the table) before mouseup', async ({ page }) => {
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: 4_000 });
 
   const row = page.locator('#simple-table tr.fy-group-header').first();
@@ -1262,7 +1272,7 @@ test('rebalance: press-and-hold does not reveal the selection toolbar (and shift
 // extending the range (3.0 §Selecting rungs). Regression guard, also covers the anchor: the extension
 // must run from the drag's START row, matching standard drag-then-Shift-click convention elsewhere.
 test('rebalance: Shift-click after a click-and-drag extends the selection from the drag start', async ({ page }) => {
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: 4_000 });
 
   const rows = page.locator('#simple-table tr.fy-group-header');
@@ -1287,7 +1297,7 @@ test('rebalance: Shift-click after a click-and-drag extends the selection from t
 
 // ── 18. DARA stays stable across multiple runs ────────────────────────────────
 test('rebalance: Full method does not overwrite DARA when field is already filled', { tag: '@SampleHoldings' }, async ({ page }) => {
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await page.locator('#run-btn').click();
   await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
 
@@ -1305,7 +1315,7 @@ test('rebalance: Full method does not overwrite DARA when field is already fille
 // ── 19. Clearing DARA uses panel default; net cash stays near zero ─────────────
 // ── 20b. DARA stays stable when bracket mode changes ──────────────────────────
 test('rebalance: auto-inferred DARA is re-inferred when bracket mode changes', { tag: '@SampleHoldings' }, async ({ page }) => {
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
 
   // First run — DARA from portfolio ARA
   await page.locator('#run-btn').click();
@@ -1724,7 +1734,7 @@ test('inferring every segment of the ladder drives whole-portfolio net cash towa
 // (re-)loaded holdings file overlays the saved per-year values exactly.
 test('per-year DARA: standalone plan file exports and re-imports per-year values', async ({ page }) => {
   test.setTimeout(20_000);
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: 4_000 });
 
   const rungYear = await page.locator('.fy-dara-input[data-year]').first().getAttribute('data-year');
@@ -1743,7 +1753,7 @@ test('per-year DARA: standalone plan file exports and re-imports per-year values
   // same-file re-selection otherwise doesn't reliably re-fire 'change', mirroring the production
   // Browse-button handler's own workaround for this browser quirk.)
   await page.evaluate(() => { document.getElementById('holdings-file').value = ''; });
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: 4_000 });
   expect(await rung.inputValue(), 'fresh reload is the plain derived Per-Year DARA again').not.toBe('33000');
 
@@ -2083,7 +2093,7 @@ test('Available Cash is offered from coupons already received, only for a ladder
 
 test('DARA plan with no Ref CPI date: used as written, then scaled once a date is supplied', async ({ page }) => {
   test.setTimeout(20_000);
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: 4_000 });
 
   // Hand-written plan: a #fundedYear,dara block and nothing else. No #params line at all, so no
@@ -2139,7 +2149,7 @@ test('DARA plan with no Ref CPI date: used as written, then scaled once a date i
 // Amt After tracked the derived Per-Year DARA not edited, not the imported target, with no error or indication.
 test('per-year DARA: an imported plan is honored exactly at Run on a ladder with a gap block, not silently overwritten by the self-financing scale', { tag: '@SampleHoldings' }, async ({ page }) => {
   test.setTimeout(20_000);
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await expect(page.locator('.fy-dara-input[data-year]').first()).toBeVisible({ timeout: 4_000 });
 
   // Re-export the as-loaded natural derived Per-Year DARA as a #fundedYear,dara plan file, with ONE year spiked to
@@ -2487,7 +2497,7 @@ test('Select maturities picks round-trip through the DARA-plan file', async ({ p
 // formatting) — the calendar exists specifically to compare against real brokerage transactions.
 test('Cash Flow Calendar: amounts show to the penny, for exact comparison against broker values', async ({ page }) => {
   test.setTimeout(20_000);
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await expect(page.locator('#cash-flow-btn')).toBeVisible({ timeout: 4_000 });
   await page.locator('#cash-flow-btn').click();
   await expect(page.locator('#cash-flow-overlay')).toBeVisible();
@@ -2526,7 +2536,7 @@ test('Cash Flow Calendar: amounts show to the penny, for exact comparison agains
 // there is no target portfolio to show. The toggle must stay hidden until Run has produced one.
 test('Cash Flow Calendar: Before/After toggle hidden before a rebalance is rendered', async ({ page }) => {
   test.setTimeout(20_000);
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await expect(page.locator('#cash-flow-btn')).toBeVisible({ timeout: 4_000 });
   await page.locator('#cash-flow-btn').click();
   await expect(page.locator('#cash-flow-overlay')).toBeVisible();
@@ -2538,7 +2548,7 @@ test('Cash Flow Calendar: Before/After toggle hidden before a rebalance is rende
 // than the currently-held portfolio — the two states are expected to differ for a real ladder.
 test('Cash Flow Calendar: Before/After toggle appears after rebalance, switches data source', async ({ page }) => {
   test.setTimeout(20_000);
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await page.locator('#run-btn').click();
   await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
 
@@ -2680,7 +2690,7 @@ async function openCashFlowEvent(page, r, label) {
 }
 
 async function openSimulatedRebalance(page) {
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await page.locator('#run-btn').click();
   await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
   await page.locator('#cash-flow-btn').click();
@@ -2715,7 +2725,7 @@ test('Cash Flow Calendar: Simulated After after a rebalance, the event popup of 
 // that follows targets the common ancestor of press and release, so an outside-click close that
 // looks at the release target closes the popup mid-resize. It has to look at the press instead.
 test('popup resize: dragging the east edge widens the popup and does not close it', async ({ page }) => {
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await page.locator('#run-btn').click();
   await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
 
@@ -2741,7 +2751,7 @@ test('popup resize: dragging the east edge widens the popup and does not close i
 // Dragging the west edge inward past the minimum width must stop, not slide the popup across the
 // screen: the east edge stays where it is once the width clamps.
 test('popup resize: west edge stops at the minimum width instead of sliding', async ({ page }) => {
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await page.locator('#run-btn').click();
   await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
 
@@ -2769,7 +2779,7 @@ test('popup resize: west edge stops at the minimum width instead of sliding', as
 // uses the current vocabulary — active lower / retained lower, not the retired "new lower"/"orig
 // lower" (DD §Active Lower Bracket, §Retained Lower Bracket).
 test('Gap Dur popup: brackets are named by maturity, in current vocabulary', { tag: '@SampleHoldings' }, async ({ page }) => {
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await page.locator('#run-btn').click();
   await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
 
@@ -2788,7 +2798,7 @@ test('Gap Dur popup: brackets are named by maturity, in current vocabulary', { t
 });
 
 test('Gap Dur popup: a bracket weight opens a nested popup, not hover text', { tag: '@SampleHoldings' }, async ({ page }) => {
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await page.locator('#run-btn').click();
   await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
 
@@ -2818,7 +2828,7 @@ test('Gap Dur popup: a bracket weight opens a nested popup, not hover text', { t
 });
 
 test('Gap Dur popup: a bracket weight drill reports the same weight as the row it opens from', { tag: '@SampleHoldings' }, async ({ page }) => {
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await page.locator('#run-btn').click();
   await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
 
@@ -3140,7 +3150,7 @@ const valueOf = (rows, label) => rows.find(r => r.label.toLowerCase() === label.
 const money = s => Number(String(s).replace(/[$,]/g, ''));
 
 test('Index Ratio decimals: a Cost per TIPS drill shows nine decimals and price/100 x ratio x 1,000 reproduces the Cost per TIPS to the cent', async ({ page }) => {
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await page.locator('#run-btn').click();
   await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
   await page.locator('#simple-table tbody tr.fy-group-header').first().click();
@@ -3159,7 +3169,7 @@ test('Index Ratio decimals: a Cost per TIPS drill shows nine decimals and price/
 });
 
 test('Index Ratio decimals: a Inflation-Adjusted Principal per TIPS drill shows the payment ratio to five decimals and 1,000 x ratio equals the Inflation-Adjusted Principal per TIPS', async ({ page }) => {
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await page.locator('#run-btn').click();
   await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
   await page.locator('#simple-table tbody tr.fy-group-header').first().click();
@@ -3175,7 +3185,7 @@ test('Index Ratio decimals: a Inflation-Adjusted Principal per TIPS drill shows 
 
 test('Index Ratio decimals: a Cash Flow Calendar principal or coupon drill shows the payment ratio to five decimals', async ({ page }) => {
   test.setTimeout(20_000);
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await expect(page.locator('#cash-flow-btn')).toBeVisible({ timeout: 4_000 });
   await page.locator('#cash-flow-btn').click();
   const firstYear = page.locator('#cash-flow-content tr.cf-year-header').first();
@@ -3190,7 +3200,7 @@ test('Index Ratio decimals: a Cash Flow Calendar principal or coupon drill shows
 });
 
 test('Index Ratio decimals: a Trade Ticket Cost drill shows nine decimals and reproduces the Cost per TIPS', async ({ page }) => {
-  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await loadSample(page);
   await page.locator('#run-btn').click();
   await expect(page.locator('#simple-table tbody tr').first()).toBeVisible({ timeout: 4_000 });
   await page.locator('#trade-ticket-btn').click();
@@ -3284,4 +3294,15 @@ test('Amount popups: a funded year\'s Amount Before and Amount After popups are 
     await expect(page.locator('#drill-title')).toHaveText(`${year} \u2014 ${label}`);
     await page.locator('#drill-close').click();
   }
+});
+
+test('Rebalance waits for the DARA of holdings with no DARA Plan to be confirmed', async ({ page }) => {
+  await page.locator('#holdings-file').setInputFiles(HOLDINGS_PATH);
+  await expect(page.locator('#confirm-dara-btn')).toBeVisible();
+  await page.locator('#run-btn').click();
+  await expect(page.locator('#status')).toContainText('Confirm the DARA first');
+  await page.locator('#confirm-dara-btn').click();
+  await expect(page.locator('#confirm-dara-btn')).toBeHidden();
+  await page.locator('#run-btn').click();
+  await expect(page.locator('#net-cash-inline')).toBeVisible({ timeout: 4_000 });
 });

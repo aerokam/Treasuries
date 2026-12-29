@@ -314,6 +314,8 @@
       <li><b>Export → Ladder CSV / Holdings</b> become available (the latter is re-importable for your next rebalance).</li>
     </ul>
 
+    <p><b>6. Choose the Gap coverage.</b> <b>Duration matching</b> (default) sizes the Excess TIPS so that they match the duration of the gap years. <b>Use current excess</b> keeps the Excess TIPS you already hold, in whatever years they are, sells what the gap years do not need (earliest maturity year first), and buys any shortfall in the latest 10-year TIPS before the gap years. The <b>Gap coverage</b> box compares the two; click a column to use it.</p>
+
     <p style="margin-top:16px;padding-top:12px;border-top:1px solid #f1f5f9"><b>Using the ladder table.</b></p>
     <ul style="margin:0 0 10px 20px;padding:0">
       <li>A quick click on a funded-year row expands or collapses it, showing or hiding the individual TIPS rows (and any excess TIPS or cover excess sub-row) beneath it.</li>
@@ -655,6 +657,7 @@
          Run completes. -->
     <div class="card-inputs" style="margin-top:8px">
       <button id="run-btn" disabled style="align-self:flex-end">Rebalance Ladder</button>
+      <button type="button" id="confirm-dara-btn" class="menu-select" hidden style="align-self:flex-end">Confirm DARA</button>
       <button id="trade-ticket-btn" style="display:none;padding:2px 10px;font-size:11px;align-self:flex-end" title="Show trade ticket with cost breakdown">Trade Ticket</button>
       <button id="cash-flow-btn" style="display:none;padding:2px 10px;font-size:11px;align-self:flex-end" title="Show coupon and principal payment calendar for held TIPS">Cash Flow</button>
       <div id="duration-links" style="align-self:flex-end"></div>
@@ -732,7 +735,7 @@ import { runBuild } from './src/build-lib.js';
 import { maxLastYear, tipsMaturingAfterExclusion, defaultFirstYear, simulatedPayments } from './src/ladder-core.js';
 import { SYNTHETIC_INDEX_RATIO } from './src/gap-math.js';
 import { renderTable, COLS } from './src/render.js';
-import { rebalanceForApproach, startupHoldingsFile, everyExcessYear } from './src/proto-gap-ui.js';
+import { rebalanceForApproach, resetGapCoverage } from './src/gap-coverage-ui.js';
 import { buildDrillHTML, buildDurationPopupRows, buildWeightedDurationPopupRows, buildWeightedYieldPopupRows, buildWeightedSaYieldPopupRows, buildFuture30yDurationPopupRows, buildIndexRatioDrill, buildRefCpiDrill, buildPIPerBondDrill, buildPreLadderPoolDrill, buildTradeTicketCostDrill, buildTradeTicketAccruedDrill, buildTradeTicketTotalDrill, buildCashFlowDateDrill, buildCashFlowEventDrill, cashFlowEventLabel, simulatedTipsName, fm2, buildGapYearDurationDrill, buildFuture30yYearDurationDrill, buildBracketWeightDrill, buildSyntheticPIDrill, buildSyntheticLMIDrill, buildFuture30yLMIDrill } from './src/drill.js';
 import { showPopup, hidePopup } from './src/popup.js';
 import { makeDraggableResizable } from './src/modal.js';
@@ -956,7 +959,7 @@ async function loadData() {
     const fileInput = document.getElementById('holdings-file');
     if (!fileInput.files.length) {
       try {
-        const sampleName = startupHoldingsFile ?? 'SampleHoldings.csv';
+        const sampleName = 'SampleHoldings.csv';
         const sampleRes = await fetch('./data/' + sampleName);
         if (sampleRes.ok) {
           const blob = await sampleRes.blob();
@@ -971,7 +974,7 @@ async function loadData() {
           // setting up the per-year panel (_panelYearRange) -- the 'change' handler above is async
           // and dispatchEvent doesn't wait for it, so poll briefly rather than race it.
           for (let i = 0; i < 100 && !_panelYearRange; i++) await new Promise(r => setTimeout(r, 50));
-          if (!startupHoldingsFile && _panelYearRange && _holdingsLoadToken === preloadToken) {
+          if (_panelYearRange && _holdingsLoadToken === preloadToken) {
             let planPath = './data/SampleDaraPlan.csv';
             let planRes = await fetch(planPath);
             if (!planRes.ok) { planPath = 'data/SampleDaraPlan.csv'; planRes = await fetch(planPath); }
@@ -1167,6 +1170,7 @@ document.querySelectorAll('.tab-bar .tab-btn').forEach(btn => {
 
     _syncAvailableCashInput();
     document.getElementById('run-btn').textContent = isRebalance ? 'Rebalance Ladder' : 'Build Ladder';
+    _syncConfirmDara();
 
     document.getElementById('output').style.display     = isRebalance && (rebalanceRendered || _rebalBeforeStateShown) ? 'block' : 'none';
     document.getElementById('build-output').style.display = !isRebalance && buildRendered     ? 'block' : 'none';
@@ -2787,6 +2791,9 @@ function updateRebalLastYearDropdown() {
 // Populate _daraByYearStore from portfolio ARA, scaled so Full rebalance is self-financing.
 // Called after any file load or account selection in rebalance mode.
 function _initRebalDaraFromPortfolio() {
+  _daraConfirmed = false;
+  resetGapCoverage();
+  _syncConfirmDara();
   _daraByYearStore = new Map();
   _daraByYearPanelDefault = null;
   _daraManualYears = new Set();
@@ -2817,7 +2824,9 @@ function _initRebalDaraFromPortfolio() {
   // offer, which appends its own row.
   if (!(currentImportedDaraByYear && currentImportedDaraByYear.size > 0)) {
     setStatusHTML('This file contains no DARA Plan, so the Per-Year DARA is derived from its holdings '
-      + 'at the settlement Ref CPI date.');
+      + 'at the settlement Ref CPI date. Not all excess may have been identified: lower the DARA of any year '
+      + 'that holds excess, enter the DARA of any gap year showing 0 that the ladder is to cover, then click '
+      + 'Confirm DARA. Or type one DARA for every year.');
   }
 
   _offerReceivedCouponsAsCash(currentImportedParams);
@@ -2927,6 +2936,7 @@ function _initRebalDaraFromPortfolio() {
   document.getElementById('dara').value = median;
   renderDaraByYearPanel();
   _renderBeforeStatePreview();
+  _syncConfirmDara();
 }
 
 // ─── Before-state preview (3.0 §Before-State Preview and Bracket-Year Excess Detection) ─────────
@@ -2956,7 +2966,7 @@ function _renderBeforeStatePreview() {
   if (rebalanceRendered) return;
 
   const { rows, gapYears, future30yYears } = computeBeforeState({
-    holdings: currentHoldingsArray, tipsMarketData, refCPI: rc, firstYear, lastYear, daraByYear: _daraByYearStore, settlementDate, everyLowerYear: everyExcessYear,
+    holdings: currentHoldingsArray, tipsMarketData, refCPI: rc, firstYear, lastYear, daraByYear: _daraByYearStore, settlementDate,
   });
 
   const summary = { firstYear, lastYear, gapYears, future30yYears, brackets: {}, bracketMode: document.getElementById('bracket-mode')?.value ?? '2bracket',
@@ -3082,6 +3092,7 @@ document.getElementById('dara-plan-import-file').addEventListener('change', asyn
   // -- this is the SAME block format, just imported as its own file. A later re-derivation of the
   // per-year store reads this map rather than re-deriving the portfolio's natural ARA shape.
   currentImportedDaraByYear = new Map(daraMap);
+  _syncConfirmDara();
   // NOT marked manual — an imported plan is a loaded baseline, honored as-is at Run.
   _daraManualYears = new Set();
   _daraByYearPanelDefault = Math.round(vals[Math.floor(vals.length / 2)]);
@@ -3405,6 +3416,21 @@ let _daraByYearPanelDefault = null;
 let _daraByYearStore = new Map();  // year → value; persists across year-range changes
 let _daraManualYears = new Set();  // years the user hand-typed into that year's own row — protected
                                     // from selection Infer/Set DARA (and its auto-cascade); see mode-swap above
+// Rebalance runs only on a DARA the user has stated (3.0 §Confirming the DARA): a DARA Plan from a file, a DARA typed in
+// the DARA field, or the derived Per-Year DARA confirmed with the Confirm DARA button.
+let _daraConfirmed = false;
+function _daraIsConfirmed() { return _daraConfirmed || !!currentImportedDaraByYear?.size; }
+function _syncConfirmDara() {
+  const btn = document.getElementById('confirm-dara-btn');
+  if (btn) btn.hidden = !(currentMode === 'rebalance' && currentHoldingsArray && _daraByYearStore.size && !_daraIsConfirmed());
+}
+function _confirmDara() {
+  _daraConfirmed = true;
+  _bracketAutoCapYears.clear();
+  setStatus('');
+  renderDaraByYearPanel();
+  _syncConfirmDara();
+}
 let _bracketAutoCapYears = new Set();  // years auto-capped to median (bracket excess detected)
 let _lastKnownDara = null;          // last DARA used (including auto-inferred)
 let _daraAutoInferred = false;      // true when DARA field was populated by inferDARAFromCash
@@ -3987,6 +4013,7 @@ document.getElementById('dara').addEventListener('blur', () => {
   if (!isNaN(val) && val >= 1000) {
     _daraByYearPanelDefault = val;
     _daraManualYears.clear();
+    if (currentMode === 'rebalance') { _daraConfirmed = true; _syncConfirmDara(); }
     // Update store and existing input elements in-place — avoids replacing innerHTML
     // (which would destroy any per-year input the user may be clicking into)
     _bracketAutoCapYears.clear();
@@ -4014,6 +4041,7 @@ function _daraStep(delta) {
   inp.value = newVal;
   _daraByYearPanelDefault = newVal;
   _daraManualYears.clear();
+  if (currentMode === 'rebalance') { _daraConfirmed = true; _syncConfirmDara(); }
   for (const [yr] of _daraByYearStore) _daraByYearStore.set(yr, newVal);
   renderDaraByYearPanel();
 }
@@ -4094,6 +4122,8 @@ function _runBuildFromForm() {
 }
 
 // ─── Run handler ──────────────────────────────────────────────────────────────
+document.getElementById('confirm-dara-btn').addEventListener('click', _confirmDara);
+
 document.getElementById('run-btn').addEventListener('click', async () => {
   setStatus('');
   _noteRun();
@@ -4104,6 +4134,11 @@ document.getElementById('run-btn').addEventListener('click', async () => {
     } else {
       const refCPI = lookupRefCpi(refCpiRows, _defaultRefCpiDateStr);
       if (!currentHoldingsArray) { setStatus('Holdings required.', true); return; }
+      if (!_daraIsConfirmed()) {
+        _syncConfirmDara();
+        setStatus('Confirm the DARA first: check the Per-Year DARA, lower any year that holds excess, then click Confirm DARA. Or type one DARA for every year.', true);
+        return;
+      }
 
       let finalDara = _getDefaultDara();
       if (isNaN(finalDara) || finalDara <= 0) {
