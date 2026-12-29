@@ -24,21 +24,19 @@
     font-family: var(--font);
     margin: 0;
     padding: 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 100vh;
   }
 
   .nav-header {
-    width: 100%;
     max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
     gap: 50px;
     padding: 25px;
     border-bottom: 1px solid var(--border);
+    margin-top: 0;
     margin-bottom: 30px;
   }
   .nav-header a {
@@ -62,8 +60,10 @@
     text-align: center;
   }
 
-  .diagram { width: 100%; max-width: 1400px; }
-  .diagram svg { width: 100%; height: auto; display: block; }
+  /* A diagram has a fixed size, so browser zoom enlarges it; a wide one scrolls sideways. */
+  .diagram { max-width: 1100px; margin: 0 auto; }
+  .diagram:has(svg) { max-width: none; }
+  .diagram svg { display: block; }
 
   /* Shapes */
   .entity rect {
@@ -113,13 +113,10 @@
     stroke-linejoin: round;
   }
 
-  .legend text { fill: #6f78a0; font-size: 12px; font-family: var(--font); }
-  .legend rect.sw { fill: var(--entity); stroke: var(--border); }
-  .legend circle.sw { fill: var(--process); stroke: var(--accent); stroke-width: 1.5; }
 
   .notes {
     max-width: 900px;
-    margin-top: 30px;
+    margin: 30px auto 0;
     font-size: 0.8rem;
     color: #7a83aa;
     line-height: 1.7;
@@ -130,22 +127,19 @@
   .flow-label a { cursor: pointer; }
   tspan.lk { fill: #a8b2e0; text-decoration: underline; text-decoration-style: dotted; }
   .flow-label a:hover tspan.lk { fill: #ffffff; }
-</style>
-<style>
-  .cat-band { fill-opacity: 0.13; stroke-opacity: 0.55; stroke-width: 1.5; }
-  .cat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
   .store line { stroke: #4a8a4a; stroke-width: 2; }
   .store:hover line { stroke: #7ada7a; }
   .store .s-name { fill: #a8e6a8; font-size: 13px; }
   a.store { cursor: pointer; text-decoration: none; }
   .process .p-name { font-size: 12.5px; }
-  .process .p-app { fill: #c8d0ea; font-size: 12px; font-style: italic; text-anchor: middle; }
+  .process .p-app { font-size: 10px; font-style: italic; }
   .flow-label { font-size: 12px; }
-  .flow-label a { cursor: pointer; }
-  tspan.lk { fill: #a8b2e0; text-decoration: underline; text-decoration-style: dotted; }
-  .flow-label a:hover tspan.lk { fill: #ffffff; }
+  .module .p-id { fill: #e0b868; font-size: 12px; letter-spacing: 1px; }
+  .off-page { fill: #8b93b8; font-size: 12px; text-anchor: middle; }
+  .cat-band { fill-opacity: 0.13; stroke-opacity: 0.55; stroke-width: 1.5; }
+  .cat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
   .nav-header .spec-link { margin-left: auto; }
-  .diagram { max-width: 1100px; }
+  .diagram svg { margin: 0 auto; }
 </style>
 </head>
 <body>
@@ -159,85 +153,88 @@
 <h1>Level 3 &mdash; 1.1 Download FedInvest prices and calculate yields</h1>
 
 <div class="diagram">
-<svg viewBox="0 0 1100 660" role="img" aria-label="Level 3: 1.1 Download FedInvest prices and calculate yields, three processes from the FedInvest price list to YieldsFromFedInvestPrices (S1) and FedInvestPriceYieldHistory (S26), plus the shared modules its processes call.">
+<svg width="1842" height="776" viewBox="0 0 1417 597" role="img" aria-label="Level 3: 1.1 Download FedInvest prices and calculate yields, three processes from the FedInvest price list to YieldsFromFedInvestPrices (S1) and FedInvestPriceYieldHistory (S26), plus the shared modules its processes call.">
   <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#55558c"/></marker></defs>
-  <path class="flow" d="M 8.0 190.0 Q 162.5 165.3 317.0 190.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="12" y="178"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#fedinvest-daily-price-list"><tspan class="lk">FedInvest daily price list</tspan></a></text>
-  <path class="flow" d="M 8.0 460.0 Q 162.5 435.3 317.0 460.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="12" y="448"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#fedinvest-daily-price-list"><tspan class="lk">FedInvest daily price list</tspan></a></text>
-  <path class="flow" d="M 380.0 75.0 Q 384.2 101.0 380.0 127.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 763.0 325.0 Q 809.0 317.6 855.0 325.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 748.0 366.0 Q 809.0 404.4 855.0 460.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 855.0 480.0 Q 785.6 440.3 732.0 381.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 435.3 213.3 Q 554.1 224.0 644.7 301.7" marker-end="url(#a1)"/>
-  <text class="flow-label" x="615" y="263" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#settlement-date"><tspan class="lk">settlement date</tspan></a></text>
-  <path class="flow" d="M 431.4 427.5 Q 529.0 366.5 640.8 339.1" marker-end="url(#a1)"/>
-  <text class="flow-label" x="597" y="337" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#tips-prices"><tspan class="lk">TIPS prices</tspan></a></text>
-  <path class="flow" d="M 439.2 445.9 Q 536.8 385.0 648.6 357.5" marker-end="url(#a1)"/>
-  <text class="flow-label" x="613" y="391" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#treasury-prices"><tspan class="lk">Treasury prices</tspan></a></text>
-  <a class="store" href="DFD_STORE_S16.html">
-    <rect x="272.5" y="30" width="215" height="40" fill="transparent" stroke="none"/>
-    <line x1="272.5" y1="30" x2="487.5" y2="30"/>
-    <line x1="272.5" y1="70" x2="487.5" y2="70"/>
-    <text class="s-name" x="380" y="55">Bond holidays (S16)</text>
-  </a>
-  <a class="store" href="DFD_STORE_S1.html">
-    <rect x="860" y="305" width="215" height="40" fill="transparent" stroke="none"/>
-    <line x1="860" y1="305" x2="1075" y2="305"/>
-    <line x1="860" y1="345" x2="1075" y2="345"/>
-    <text class="s-name" x="967.5" y="330">YieldsFromFedInvestPrices (S1)</text>
-  </a>
-  <a class="store" href="DFD_STORE_S26.html">
-    <rect x="860" y="450" width="215" height="40" fill="transparent" stroke="none"/>
-    <line x1="860" y1="450" x2="1075" y2="450"/>
-    <line x1="860" y1="490" x2="1075" y2="490"/>
-    <text class="s-name" x="967.5" y="475">FedInvestPriceYieldHistory (S26)</text>
-  </a>
-  <path class="flow" d="M 331.1 285.1 Q 338.5 262.5 352.5 243.3" marker-end="url(#a1)"/>
-  <path class="flow" d="M 477.0 267.3 Q 448.8 251.4 426.9 227.4" marker-end="url(#a1)"/>
-  <path class="flow" d="M 755.3 549.3 Q 590.8 537.0 438.4 473.9" marker-end="url(#a1)"/>
-  <path class="flow" d="M 558.5 303.0 Q 600.6 302.8 640.7 315.8" marker-end="url(#a1)"/>
-  <path class="flow" d="M 661.0 423.2 Q 666.0 400.7 677.9 380.8" marker-end="url(#a1)"/>
-  <path class="flow" d="M 782.0 517.7 Q 741.7 453.6 723.5 380.2" marker-end="url(#a1)"/>
+  <path class="flow" d="M 390.0 372.0 L 461.3 372.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 150.0 72.0 L 160.0 72.0 L 160.0 428.0 L 400.0 428.0 L 400.0 396.0 L 461.3 396.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 390.0 531.0 L 410.0 531.0 L 410.0 419.0 L 471.8 419.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 387.5 285.0 L 400.0 285.0 L 400.0 349.0 L 471.8 349.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 150.0 59.0 L 463.2 59.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 387.5 127.0 L 400.0 127.0 L 400.0 97.0 L 463.2 97.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 900.4 109.0 L 920.4 109.0 L 920.4 131.0 L 978.2 131.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1086.4 160.0 L 1156.4 160.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 972.1 146.0 L 910.4 146.0 L 910.4 123.0 L 900.4 123.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 387.5 255.0 L 410.0 255.0 L 410.0 301.0 L 920.4 301.0 L 920.4 189.0 L 978.2 189.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 900.4 231.0 L 910.4 231.0 L 910.4 175.0 L 972.4 175.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 387.5 157.0 L 400.0 157.0 L 400.0 160.0 L 970.4 160.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 576.0 384.0 L 930.4 384.0 L 930.4 204.0 L 990.6 204.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 576.0 78.0 L 586.0 78.0 L 586.0 59.0 L 930.4 59.0 L 930.4 117.0 L 989.5 117.0" marker-end="url(#a1)"/>
   <a class="process" href="viewer.html#/md/knowledge/1.1_Download_FedInvest_Prices.md#determine-settlement-date">
-    <circle cx="380" cy="190" r="60"/>
-    <text class="p-id" x="380" y="170">1.1.1</text>
-    <text class="p-name" x="380" y="191">Determine</text>
-    <text class="p-name" x="380" y="207">settlement date</text>
+    <circle cx="518" cy="384" r="58"/>
+    <text class="p-id" x="518" y="362">1.1.1</text>
+    <text class="p-name" x="518" y="381">Determine</text>
+    <text class="p-name" x="518" y="397">settlement date</text>
   </a>
   <a class="process" href="viewer.html#/md/knowledge/1.1_Download_FedInvest_Prices.md#select-prices">
-    <circle cx="380" cy="460" r="60"/>
-    <text class="p-id" x="380" y="440">1.1.2</text>
-    <text class="p-name" x="380" y="461">Select</text>
-    <text class="p-name" x="380" y="477">prices</text>
+    <circle cx="518" cy="78" r="58"/>
+    <text class="p-id" x="518" y="56">1.1.2</text>
+    <text class="p-name" x="518" y="75">Select</text>
+    <text class="p-name" x="518" y="91">prices</text>
   </a>
   <a class="process" href="viewer.html#/md/knowledge/1.1_Download_FedInvest_Prices.md#calculate-yields">
-    <circle cx="700" cy="325" r="60"/>
-    <text class="p-id" x="700" y="305">1.1.3</text>
-    <text class="p-name" x="700" y="326">Calculate</text>
-    <text class="p-name" x="700" y="342">yields</text>
+    <circle cx="1028.4" cy="160" r="58"/>
+    <text class="p-id" x="1028.4" y="138">1.1.3</text>
+    <text class="p-name" x="1028.4" y="157">Calculate</text>
+    <text class="p-name" x="1028.4" y="173">yields</text>
+  </a>
+  <a class="store" href="DFD_STORE_S16.html">
+    <rect x="220" y="352" width="170" height="40" fill="transparent" stroke="none"/>
+    <line x1="220" y1="352" x2="390" y2="352"/>
+    <line x1="220" y1="392" x2="390" y2="392"/>
+    <text class="s-name" x="305" y="377">Bond holidays (S16)</text>
+  </a>
+  <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#e1">
+    <rect x="20" y="45" width="130" height="41" rx="3"/>
+    <text class="e-name" x="85" y="70.5">FedInvest (E1)</text>
   </a>
   <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m1">
-    <circle cx="310" cy="326" r="46"/>
-    <text class="p-id" x="310" y="312">M1</text>
-    <text class="m-name" x="310" y="329">csv.js</text>
+    <circle cx="344" cy="531" r="46"/>
+    <text class="p-id" x="344" y="517">M1</text>
+    <text class="m-name" x="344" y="536">csv.js</text>
   </a>
   <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m2">
-    <circle cx="513" cy="296" r="46"/>
-    <text class="p-id" x="513" y="282">M2</text>
-    <text class="m-name" x="513" y="299">settlement.js</text>
-  </a>
-  <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m3">
-    <circle cx="644" cy="466" r="46"/>
-    <text class="p-id" x="644" y="452">M3</text>
-    <text class="m-name" x="644" y="469">bond-math.js</text>
+    <circle cx="344" cy="270" r="46"/>
+    <text class="p-id" x="344" y="256">M2</text>
+    <text class="m-name" x="344" y="275">settlement.js</text>
   </a>
   <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m26">
-    <circle cx="800" cy="560" r="46"/>
-    <text class="p-id" x="800" y="539">M26</text>
-    <text class="m-name" x="800" y="556">fedinvest-</text>
-    <text class="m-name" x="800" y="570">prices.js</text>
+    <circle cx="344" cy="142" r="46"/>
+    <text class="p-id" x="344" y="120">M26</text>
+    <text class="m-name" x="344" y="139">fedinvest-</text>
+    <text class="m-name" x="344" y="153">prices.js</text>
   </a>
+  <a class="store" href="DFD_STORE_S26.html">
+    <rect x="646" y="96" width="254.4" height="40" fill="transparent" stroke="none"/>
+    <line x1="646" y1="96" x2="900.4" y2="96"/>
+    <line x1="646" y1="136" x2="900.4" y2="136"/>
+    <text class="s-name" x="773.2" y="121">FedInvestPriceYieldHistory (S26)</text>
+  </a>
+  <a class="store" href="DFD_STORE_S1.html">
+    <rect x="1156.4" y="140" width="240" height="40" fill="transparent" stroke="none"/>
+    <line x1="1156.4" y1="140" x2="1396.4" y2="140"/>
+    <line x1="1156.4" y1="180" x2="1396.4" y2="180"/>
+    <text class="s-name" x="1276.4" y="165">YieldsFromFedInvestPrices (S1)</text>
+  </a>
+  <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m3">
+    <circle cx="854.4" cy="231" r="46"/>
+    <text class="p-id" x="854.4" y="217">M3</text>
+    <text class="m-name" x="854.4" y="236">bond-math.js</text>
+  </a>
+  <text class="flow-label" x="305" y="444" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#fedinvest-daily-price-list"><tspan class="lk">FedInvest daily price list</tspan></a></text>
+  <text class="flow-label" x="305" y="50" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#fedinvest-daily-price-list"><tspan class="lk">FedInvest daily price list</tspan></a></text>
+  <text class="flow-label" x="773" y="400" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#settlement-date"><tspan class="lk">settlement date</tspan></a></text>
+  <text class="flow-label" x="773" y="35" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#tips-prices"><tspan class="lk">TIPS prices</tspan></a></text>
+  <text class="flow-label" x="773" y="50" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#treasury-prices"><tspan class="lk">Treasury prices</tspan></a></text>
 </svg>
 </div>
 

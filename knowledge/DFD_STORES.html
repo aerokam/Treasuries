@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data stores</title>
+<style>
+  :root {
+    --bg: #0d0d1a;
+    --border: #2a2a4a;
+    --text: #c0c8e0;
+    --accent: #7070cc;
+    --entity: #1a1a2e;
+    --process: #1a2a4e;
+    --store: #1a2e1a;
+    --flow: #55558c;
+    --flow-text: #8b93b8;
+    --font: 'Segoe UI', system-ui, sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    margin: 0;
+    padding: 20px;
+  }
+
+  .nav-header {
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 50px;
+    padding: 25px;
+    border-bottom: 1px solid var(--border);
+    margin-top: 0;
+    margin-bottom: 30px;
+  }
+  .nav-header a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .nav-header a:hover { color: #aaaaff; text-decoration: underline; }
+  .nav-header a.portal-link { font-size: 11px; font-weight: 700; color: #475569; background: #e2e8f0; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 10px; text-decoration: none; letter-spacing: 0.02em; text-transform: none; }
+  .nav-header a.portal-link:hover { background: #1e293b; color: #ffffff; border-color: #1e293b; text-decoration: none; }
+
+  h1 {
+    font-size: 1.5rem;
+    font-weight: 300;
+    letter-spacing: 2px;
+    color: var(--accent);
+    margin: 0 0 25px;
+    text-align: center;
+  }
+
+  /* A diagram has a fixed size, so browser zoom enlarges it; a wide one scrolls sideways. */
+  .diagram { max-width: 1100px; margin: 0 auto; }
+  .diagram:has(svg) { max-width: none; }
+  .diagram svg { display: block; }
+
+  /* Shapes */
+  .entity rect {
+    fill: var(--entity);
+    stroke: var(--border);
+    stroke-width: 1;
+  }
+  .entity:hover rect { stroke: var(--accent); }
+  .entity .e-name { fill: #c8d0ea; font-size: 13.5px; }
+  .entity:hover .e-name { fill: #ffffff; }
+
+  .process circle {
+    fill: var(--process);
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+  .process:hover circle { stroke: #aaaaff; filter: drop-shadow(0 0 12px rgba(112,112,204,0.6)); }
+  .process .p-id { fill: #8fa0d8; font-size: 12px; letter-spacing: 1px; }
+  .process .p-name { fill: #eef0ff; font-size: 15px; font-weight: 600; }
+
+  /* A module: a shared code file called by two or more sibling processes. A square was
+     tried and rejected — a rectangle is already the entity shape, and two rectangular
+     categories on one diagram invites confusing a module for an entity. A circle in this
+     distinct color reads as "process-like, but not a pipeline step of this diagram"
+     instead (DFD_Worklist.md §2.0, knowledge/SharedModules.md). Reuses the process id
+     label class (.p-id) since that role is identical. */
+  .module circle {
+    fill: #3a2e1a;
+    stroke: #cc9a40;
+    stroke-width: 2;
+  }
+  .module:hover circle { stroke: #ffcc66; filter: drop-shadow(0 0 12px rgba(204,154,64,0.6)); }
+  .module .m-name { fill: #eef0ff; font-size: 11.5px; font-weight: 600; }
+
+  a.entity, a.process, a.module { cursor: pointer; text-decoration: none; }
+  a text, g.entity text { text-anchor: middle; font-family: var(--font); }
+
+  /* Flows */
+  .flow { stroke: var(--flow); stroke-width: 1.6; fill: none; }
+  .flow-label {
+    fill: var(--flow-text);
+    font-size: 13px;
+    font-family: var(--font);
+    stroke: var(--bg);
+    stroke-width: 5;
+    paint-order: stroke;
+    stroke-linejoin: round;
+  }
+
+
+  .notes {
+    max-width: 900px;
+    margin: 30px auto 0;
+    font-size: 0.8rem;
+    color: #7a83aa;
+    line-height: 1.7;
+    text-align: center;
+  }
+  .notes a { color: var(--accent); }
+
+  .flow-label a { cursor: pointer; }
+  tspan.lk { fill: #a8b2e0; text-decoration: underline; text-decoration-style: dotted; }
+  .flow-label a:hover tspan.lk { fill: #ffffff; }
+  .store line { stroke: #4a8a4a; stroke-width: 2; }
+  .store:hover line { stroke: #7ada7a; }
+  .store .s-name { fill: #a8e6a8; font-size: 13px; }
+  a.store { cursor: pointer; text-decoration: none; }
+  .process .p-name { font-size: 12.5px; }
+  .process .p-app { font-size: 10px; font-style: italic; }
+  .flow-label { font-size: 12px; }
+  .module .p-id { fill: #e0b868; font-size: 12px; letter-spacing: 1px; }
+  .off-page { fill: #8b93b8; font-size: 12px; text-anchor: middle; }
+  .cat-band { fill-opacity: 0.13; stroke-opacity: 0.55; stroke-width: 1.5; }
+  .cat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
+  .nav-header .spec-link { margin-left: auto; }
+  .diagram svg { margin: 0 auto; }
+</style>
+</head>
+<body>
+
+<div class="nav-header">
+  <a href="../" class="portal-link">&#8592; Portal</a>
+  <a href="javascript:history.back()">&#8593; Back</a>
+</div>
+
+<h1>Data stores</h1>
+
+<div class="diagram">
+<svg width="1300" height="671" viewBox="0 0 1000 516" role="img" aria-label="Every data store.">
+  <a class="store" href="DFD_STORE_S1.html">
+    <rect x="20" y="20" width="300" height="40" fill="transparent" stroke="none"/>
+    <line x1="20" y1="20" x2="320" y2="20"/>
+    <line x1="20" y1="60" x2="320" y2="60"/>
+    <text class="s-name" x="170" y="45">YieldsFromFedInvestPrices (S1)</text>
+  </a>
+  <a class="store" href="DFD_STORE_S2.html">
+    <rect x="20" y="82" width="300" height="40" fill="transparent" stroke="none"/>
+    <line x1="20" y1="82" x2="320" y2="82"/>
+    <line x1="20" y1="122" x2="320" y2="122"/>
+    <text class="s-name" x="170" y="107">TIPS reference data (S2)</text>
+  </a>
+  <a class="store" href="DFD_STORE_S3.html">
+    <rect x="20" y="144" width="300" height="40" fill="transparent" stroke="none"/>
+    <line x1="20" y1="144" x2="320" y2="144"/>
+    <line x1="20" y1="184" x2="320" y2="184"/>
+    <text class="s-name" x="170" y="169">RefCPI (S3)</text>
+  </a>
+  <a class="store" href="DFD_STORE_S5.html">
+    <rect x="20" y="206" width="300" height="40" fill="transparent" stroke="none"/>
+    <line x1="20" y1="206" x2="320" y2="206"/>
+    <line x1="20" y1="246" x2="320" y2="246"/>
+    <text class="s-name" x="170" y="231">Auction results (S5)</text>
+  </a>
+  <a class="store" href="DFD_STORE_S6.html">
+    <rect x="20" y="268" width="300" height="40" fill="transparent" stroke="none"/>
+    <line x1="20" y1="268" x2="320" y2="268"/>
+    <line x1="20" y1="308" x2="320" y2="308"/>
+    <text class="s-name" x="170" y="293">Yield history (S6)</text>
+  </a>
+  <a class="store" href="DFD_STORE_S7.html">
+    <rect x="20" y="330" width="300" height="40" fill="transparent" stroke="none"/>
+    <line x1="20" y1="330" x2="320" y2="330"/>
+    <line x1="20" y1="370" x2="320" y2="370"/>
+    <text class="s-name" x="170" y="355">Market quotes (S7)</text>
+  </a>
+  <a class="store" href="DFD_STORE_S8.html">
+    <rect x="20" y="392" width="300" height="40" fill="transparent" stroke="none"/>
+    <line x1="20" y1="392" x2="320" y2="392"/>
+    <line x1="20" y1="432" x2="320" y2="432"/>
+    <text class="s-name" x="170" y="417">CPI (S8)</text>
+  </a>
+  <a class="store" href="DFD_STORE_S9.html">
+    <rect x="20" y="454" width="300" height="40" fill="transparent" stroke="none"/>
+    <line x1="20" y1="454" x2="320" y2="454"/>
+    <line x1="20" y1="494" x2="320" y2="494"/>
+    <text class="s-name" x="170" y="479">Tentative auction schedule (S9)</text>
+  </a>
+  <a class="store" href="DFD_STORE_S11.html">
+    <rect x="350" y="20" width="300" height="40" fill="transparent" stroke="none"/>
+    <line x1="350" y1="20" x2="650" y2="20"/>
+    <line x1="350" y1="60" x2="650" y2="60"/>
+    <text class="s-name" x="500" y="45">Fund holdings (S11)</text>
+  </a>
+  <a class="store" href="DFD_STORE_S12.html">
+    <rect x="350" y="82" width="300" height="40" fill="transparent" stroke="none"/>
+    <line x1="350" y1="82" x2="650" y2="82"/>
+    <line x1="350" y1="122" x2="650" y2="122"/>
+    <text class="s-name" x="500" y="107">GSW curve parameters (S12)</text>
+  </a>
+  <a class="store" href="DFD_STORE_S13.html">
+    <rect x="350" y="144" width="300" height="40" fill="transparent" stroke="none"/>
+    <line x1="350" y1="144" x2="650" y2="144"/>
+    <line x1="350" y1="184" x2="650" y2="184"/>
+    <text class="s-name" x="500" y="169">Yield curves (S13)</text>
+  </a>
+  <a class="store" href="DFD_STORE_S14.html">
+    <rect x="350" y="206" width="300" height="40" fill="transparent" stroke="none"/>
+    <line x1="350" y1="206" x2="650" y2="206"/>
+    <line x1="350" y1="246" x2="650" y2="246"/>
+    <text class="s-name" x="500" y="231">Breakeven inflation (S14)</text>
+  </a>
+  <a class="store" href="DFD_STORE_S15.html">
+    <rect x="350" y="268" width="300" height="40" fill="transparent" stroke="none"/>
+    <line x1="350" y1="268" x2="650" y2="268"/>
+    <line x1="350" y1="308" x2="650" y2="308"/>
+    <text class="s-name" x="500" y="293">Bid and ask spreads (S15)</text>
+  </a>
+  <a class="store" href="DFD_STORE_S16.html">
+    <rect x="350" y="330" width="300" height="40" fill="transparent" stroke="none"/>
+    <line x1="350" y1="330" x2="650" y2="330"/>
+    <line x1="350" y1="370" x2="650" y2="370"/>
+    <text class="s-name" x="500" y="355">Bond holidays (S16)</text>
+  </a>
+  <a class="store" href="DFD_STORE_S18.html">
+    <rect x="350" y="392" width="300" height="40" fill="transparent" stroke="none"/>
+    <line x1="350" y1="392" x2="650" y2="392"/>
+    <line x1="350" y1="432" x2="650" y2="432"/>
+    <text class="s-name" x="500" y="417">Intraday archive (S18)</text>
+  </a>
+  <a class="store" href="DFD_STORE_S19.html">
+    <rect x="350" y="454" width="300" height="40" fill="transparent" stroke="none"/>
+    <line x1="350" y1="454" x2="650" y2="454"/>
+    <line x1="350" y1="494" x2="650" y2="494"/>
+    <text class="s-name" x="500" y="479">CPI release schedule (S19)</text>
+  </a>
+  <a class="store" href="DFD_STORE_S20.html">
+    <rect x="680" y="20" width="300" height="40" fill="transparent" stroke="none"/>
+    <line x1="680" y1="20" x2="980" y2="20"/>
+    <line x1="680" y1="60" x2="980" y2="60"/>
+    <text class="s-name" x="830" y="45">Taxation documents (S20)</text>
+  </a>
+  <a class="store" href="DFD_STORE_S21.html">
+    <rect x="680" y="82" width="300" height="40" fill="transparent" stroke="none"/>
+    <line x1="680" y1="82" x2="980" y2="82"/>
+    <line x1="680" y1="122" x2="980" y2="122"/>
+    <text class="s-name" x="830" y="107">Deck content (S21)</text>
+  </a>
+  <a class="store" href="DFD_STORE_S22.html">
+    <rect x="680" y="144" width="300" height="40" fill="transparent" stroke="none"/>
+    <line x1="680" y1="144" x2="980" y2="144"/>
+    <line x1="680" y1="184" x2="980" y2="184"/>
+    <text class="s-name" x="830" y="169">Yield curves snapshot (S22)</text>
+  </a>
+  <a class="store" href="DFD_STORE_S23.html">
+    <rect x="680" y="206" width="300" height="40" fill="transparent" stroke="none"/>
+    <line x1="680" y1="206" x2="980" y2="206"/>
+    <line x1="680" y1="246" x2="980" y2="246"/>
+    <text class="s-name" x="830" y="231">Ref CPI NSA and SA snapshot (S23)</text>
+  </a>
+  <a class="store" href="DFD_STORE_S24.html">
+    <rect x="680" y="268" width="300" height="40" fill="transparent" stroke="none"/>
+    <line x1="680" y1="268" x2="980" y2="268"/>
+    <line x1="680" y1="308" x2="980" y2="308"/>
+    <text class="s-name" x="830" y="293">CMT rates (S24)</text>
+  </a>
+  <a class="store" href="DFD_STORE_S25.html">
+    <rect x="680" y="330" width="300" height="40" fill="transparent" stroke="none"/>
+    <line x1="680" y1="330" x2="980" y2="330"/>
+    <line x1="680" y1="370" x2="980" y2="370"/>
+    <text class="s-name" x="830" y="355">R-CMT rates (S25)</text>
+  </a>
+  <a class="store" href="DFD_STORE_S26.html">
+    <rect x="680" y="392" width="300" height="40" fill="transparent" stroke="none"/>
+    <line x1="680" y1="392" x2="980" y2="392"/>
+    <line x1="680" y1="432" x2="980" y2="432"/>
+    <text class="s-name" x="830" y="417">FedInvestPriceYieldHistory (S26)</text>
+  </a>
+</svg>
+</div>
+
+<p class="notes">
+  Each store opens the processes that write it and read it.
+</p>
+
+</body>
+</html>

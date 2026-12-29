@@ -24,21 +24,19 @@
     font-family: var(--font);
     margin: 0;
     padding: 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 100vh;
   }
 
   .nav-header {
-    width: 100%;
     max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
     gap: 50px;
     padding: 25px;
     border-bottom: 1px solid var(--border);
+    margin-top: 0;
     margin-bottom: 30px;
   }
   .nav-header a {
@@ -62,8 +60,10 @@
     text-align: center;
   }
 
-  .diagram { width: 100%; max-width: 1400px; }
-  .diagram svg { width: 100%; height: auto; display: block; }
+  /* A diagram has a fixed size, so browser zoom enlarges it; a wide one scrolls sideways. */
+  .diagram { max-width: 1100px; margin: 0 auto; }
+  .diagram:has(svg) { max-width: none; }
+  .diagram svg { display: block; }
 
   /* Shapes */
   .entity rect {
@@ -113,13 +113,10 @@
     stroke-linejoin: round;
   }
 
-  .legend text { fill: #6f78a0; font-size: 12px; font-family: var(--font); }
-  .legend rect.sw { fill: var(--entity); stroke: var(--border); }
-  .legend circle.sw { fill: var(--process); stroke: var(--accent); stroke-width: 1.5; }
 
   .notes {
     max-width: 900px;
-    margin-top: 30px;
+    margin: 30px auto 0;
     font-size: 0.8rem;
     color: #7a83aa;
     line-height: 1.7;
@@ -130,22 +127,19 @@
   .flow-label a { cursor: pointer; }
   tspan.lk { fill: #a8b2e0; text-decoration: underline; text-decoration-style: dotted; }
   .flow-label a:hover tspan.lk { fill: #ffffff; }
-</style>
-<style>
-  .cat-band { fill-opacity: 0.13; stroke-opacity: 0.55; stroke-width: 1.5; }
-  .cat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
   .store line { stroke: #4a8a4a; stroke-width: 2; }
   .store:hover line { stroke: #7ada7a; }
   .store .s-name { fill: #a8e6a8; font-size: 13px; }
   a.store { cursor: pointer; text-decoration: none; }
   .process .p-name { font-size: 12.5px; }
-  .process .p-app { fill: #c8d0ea; font-size: 12px; font-style: italic; text-anchor: middle; }
+  .process .p-app { font-size: 10px; font-style: italic; }
   .flow-label { font-size: 12px; }
-  .flow-label a { cursor: pointer; }
-  tspan.lk { fill: #a8b2e0; text-decoration: underline; text-decoration-style: dotted; }
-  .flow-label a:hover tspan.lk { fill: #ffffff; }
+  .module .p-id { fill: #e0b868; font-size: 12px; letter-spacing: 1px; }
+  .off-page { fill: #8b93b8; font-size: 12px; text-anchor: middle; }
+  .cat-band { fill-opacity: 0.13; stroke-opacity: 0.55; stroke-width: 1.5; }
+  .cat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
   .nav-header .spec-link { margin-left: auto; }
-  .diagram { max-width: 1010px; }
+  .diagram svg { margin: 0 auto; }
 </style>
 </head>
 <body>
@@ -159,28 +153,28 @@
 <h1>Level 3 &mdash; 1.7 Update yield history</h1>
 
 <div class="diagram">
-<svg viewBox="0 0 1010 180" role="img" aria-label="Level 3: 1.7 Update yield history, one process with the external entity it reads and the data store it reads and writes.">
+<svg width="775" height="203" viewBox="0 0 596 156" role="img" aria-label="Level 3: 1.7 Update yield history, one process with the external entity it reads and the data store it reads and writes.">
   <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#55558c"/></marker></defs>
-  <path class="flow" d="M 270.0 90.0 Q 372.5 90.0 475.0 90.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="276" y="82"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#market-yields"><tspan class="lk">market yields</tspan></a></text>
-  <path class="flow" d="M 594.5 82.0 Q 667.2 82.0 740.0 82.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 740.0 98.0 Q 667.2 98.0 594.5 98.0" marker-end="url(#a1)"/>
-  <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#e5">
-    <rect x="75" y="64" width="190" height="52" rx="3"/>
-    <text class="e-name" x="170" y="95">CNBC (E5)</text>
+  <path class="flow" d="M 390.0 113.0 L 400.0 113.0 L 400.0 107.0 L 467.8 107.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 460.0 78.0 L 400.0 78.0 L 400.0 99.0 L 390.0 99.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 150.0 49.0 L 467.8 49.0" marker-end="url(#a1)"/>
+  <a class="process" href="viewer.html#/md/knowledge/1.7_Update_Yield_History.md">
+    <circle cx="518" cy="78" r="58"/>
+    <text class="p-id" x="518" y="56">1.7</text>
+    <text class="p-name" x="518" y="75">Update yield</text>
+    <text class="p-name" x="518" y="91">history</text>
   </a>
   <a class="store" href="DFD_STORE_S6.html">
-    <rect x="745" y="70" width="235" height="40" fill="transparent" stroke="none"/>
-    <line x1="745" y1="70" x2="980" y2="70"/>
-    <line x1="745" y1="110" x2="980" y2="110"/>
-    <text class="s-name" x="862.5" y="95">Yield history (S6)</text>
+    <rect x="220" y="86" width="170" height="40" fill="transparent" stroke="none"/>
+    <line x1="220" y1="86" x2="390" y2="86"/>
+    <line x1="220" y1="126" x2="390" y2="126"/>
+    <text class="s-name" x="305" y="111">Yield history (S6)</text>
   </a>
-  <a class="process" href="viewer.html#/md/knowledge/1.7_Update_Yield_History.md">
-    <circle cx="535" cy="90" r="60"/>
-    <text class="p-id" x="535" y="70">1.7</text>
-    <text class="p-name" x="535" y="91">Update yield</text>
-    <text class="p-name" x="535" y="107">history</text>
+  <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#e5">
+    <rect x="20" y="28" width="130" height="41" rx="3"/>
+    <text class="e-name" x="85" y="53.5">CNBC (E5)</text>
   </a>
+  <text class="flow-label" x="305" y="40" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#market-yields"><tspan class="lk">market yields</tspan></a></text>
 </svg>
 </div>
 

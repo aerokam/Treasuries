@@ -24,21 +24,19 @@
     font-family: var(--font);
     margin: 0;
     padding: 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 100vh;
   }
 
   .nav-header {
-    width: 100%;
     max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
     gap: 50px;
     padding: 25px;
     border-bottom: 1px solid var(--border);
+    margin-top: 0;
     margin-bottom: 30px;
   }
   .nav-header a {
@@ -62,8 +60,10 @@
     text-align: center;
   }
 
-  .diagram { width: 100%; max-width: 1400px; }
-  .diagram svg { width: 100%; height: auto; display: block; }
+  /* A diagram has a fixed size, so browser zoom enlarges it; a wide one scrolls sideways. */
+  .diagram { max-width: 1100px; margin: 0 auto; }
+  .diagram:has(svg) { max-width: none; }
+  .diagram svg { display: block; }
 
   /* Shapes */
   .entity rect {
@@ -113,13 +113,10 @@
     stroke-linejoin: round;
   }
 
-  .legend text { fill: #6f78a0; font-size: 12px; font-family: var(--font); }
-  .legend rect.sw { fill: var(--entity); stroke: var(--border); }
-  .legend circle.sw { fill: var(--process); stroke: var(--accent); stroke-width: 1.5; }
 
   .notes {
     max-width: 900px;
-    margin-top: 30px;
+    margin: 30px auto 0;
     font-size: 0.8rem;
     color: #7a83aa;
     line-height: 1.7;
@@ -130,22 +127,19 @@
   .flow-label a { cursor: pointer; }
   tspan.lk { fill: #a8b2e0; text-decoration: underline; text-decoration-style: dotted; }
   .flow-label a:hover tspan.lk { fill: #ffffff; }
-</style>
-<style>
-  .cat-band { fill-opacity: 0.13; stroke-opacity: 0.55; stroke-width: 1.5; }
-  .cat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
   .store line { stroke: #4a8a4a; stroke-width: 2; }
   .store:hover line { stroke: #7ada7a; }
   .store .s-name { fill: #a8e6a8; font-size: 13px; }
   a.store { cursor: pointer; text-decoration: none; }
   .process .p-name { font-size: 12.5px; }
-  .process .p-app { fill: #c8d0ea; font-size: 12px; font-style: italic; text-anchor: middle; }
+  .process .p-app { font-size: 10px; font-style: italic; }
   .flow-label { font-size: 12px; }
-  .flow-label a { cursor: pointer; }
-  tspan.lk { fill: #a8b2e0; text-decoration: underline; text-decoration-style: dotted; }
-  .flow-label a:hover tspan.lk { fill: #ffffff; }
+  .module .p-id { fill: #e0b868; font-size: 12px; letter-spacing: 1px; }
+  .off-page { fill: #8b93b8; font-size: 12px; text-anchor: middle; }
+  .cat-band { fill-opacity: 0.13; stroke-opacity: 0.55; stroke-width: 1.5; }
+  .cat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
   .nav-header .spec-link { margin-left: auto; }
-  .diagram { max-width: 1360px; }
+  .diagram svg { margin: 0 auto; }
 </style>
 </head>
 <body>
@@ -158,105 +152,105 @@
 <h1>Level 2 &mdash; Taxation of Treasuries</h1>
 
 <div class="diagram">
-<svg viewBox="0 0 1360 1060" role="img" aria-label="Level 2 for Taxation of Treasuries: five processes reading four data stores. No process writes a data store. Amber circles are the shared modules its processes call.">
+<svg width="2330" height="577" viewBox="0 0 1792 444" role="img" aria-label="Level 2 for Taxation of Treasuries: five processes reading four data stores. No process writes a data store. Amber circles are the shared modules its processes call.">
   <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#55558c"/></marker></defs>
-  <path class="flow" d="M 260.0 250.0 Q 326.3 262.6 385.4 295.3" marker-end="url(#a1)"/>
-  <path class="flow" d="M 260.0 380.0 Q 319.1 347.3 385.4 334.7" marker-end="url(#a1)"/>
-  <path class="flow" d="M 260.0 510.0 Q 318.1 422.6 400.7 357.6" marker-end="url(#a1)"/>
-  <path class="flow" d="M 260.0 740.0 Q 586.0 635.7 912.0 740.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 493.4 345.3 Q 601.6 434.6 676.7 553.3" marker-end="url(#a1)"/>
-  <text class="flow-label" x="657" y="501" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#tips-reference-rows"><tspan class="lk">TIPS reference rows</tspan></a></text>
-  <path class="flow" d="M 478.3 358.5 Q 586.6 447.8 661.7 566.5" marker-end="url(#a1)"/>
-  <text class="flow-label" x="625" y="544" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#daily-ref-cpi"><tspan class="lk">daily Ref CPI</tspan></a></text>
-  <path class="flow" d="M 463.3 371.7 Q 571.6 461.1 646.6 579.7" marker-end="url(#a1)"/>
-  <text class="flow-label" x="627" y="528" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#monthly-cpi-u"><tspan class="lk">monthly CPI-U</tspan></a></text>
-  <path class="flow" d="M 498.0 305.0 Q 705.0 271.9 912.0 305.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="837" y="281" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#tips-reference-rows"><tspan class="lk">TIPS reference rows</tspan></a></text>
-  <path class="flow" d="M 498.0 325.0 Q 705.0 291.9 912.0 325.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="837" y="301" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#daily-ref-cpi"><tspan class="lk">daily Ref CPI</tspan></a></text>
-  <path class="flow" d="M 739.2 567.2 Q 818.2 447.2 930.8 357.8" marker-end="url(#a1)"/>
-  <text class="flow-label" x="883" y="381" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#oid"><tspan class="lk">OID</tspan></a></text>
-  <path class="flow" d="M 930.8 357.8 Q 851.8 477.8 739.2 567.2" marker-end="url(#a1)"/>
-  <text class="flow-label" x="787" y="538" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#oid-calculator-user-selections"><tspan class="lk">OID Calculator User Selections</tspan></a></text>
-  <path class="flow" d="M 970.0 798.0 Q 975.9 835.0 970.0 872.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="983" y="856" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#document-text"><tspan class="lk">Document Text</tspan></a></text>
-  <path class="flow" d="M 1031.0 315.0 Q 1108.0 302.7 1185.0 315.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="1109" y="301" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#charts-and-tables"><tspan class="lk">charts and tables</tspan></a></text>
-  <path class="flow" d="M 1185.0 405.0 Q 1098.8 384.1 1023.5 337.4" marker-end="url(#a1)"/>
-  <text class="flow-label" x="1178" y="397" text-anchor="end"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#oid-calculator-user-selections"><tspan class="lk">OID Calculator User Selections</tspan></a></text>
-  <path class="flow" d="M 460.0 261.0 Q 815.2 157.5 1185.0 170.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="800" y="205" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#charts-and-tables"><tspan class="lk">charts and tables</tspan></a></text>
-  <path class="flow" d="M 1185.0 740.0 Q 1106.5 752.6 1028.0 740.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="1110" y="726" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#document-selection"><tspan class="lk">Document Selection</tspan></a></text>
-  <path class="flow" d="M 1031.0 930.0 Q 1108.0 917.7 1185.0 930.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="1109" y="916" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#charts-and-tables"><tspan class="lk">charts and tables</tspan></a></text>
-  <g class="entity"><rect x="1190" y="100" width="145" height="880" rx="3"/><text class="e-name" x="1262.5" y="530">User</text></g>
-  <path class="flow" d="M 440.0 212.0 Q 443.6 234.5 440.0 257.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 700.0 724.0 Q 695.5 696.0 700.0 668.0" marker-end="url(#a1)"/>
-  <a class="store" href="DFD_STORE_S2.html">
-    <rect x="40" y="230" width="215" height="40" fill="transparent" stroke="none"/>
-    <line x1="40" y1="230" x2="255" y2="230"/>
-    <line x1="40" y1="270" x2="255" y2="270"/>
-    <text class="s-name" x="147.5" y="255">TIPS reference data (S2)</text>
-  </a>
-  <a class="store" href="DFD_STORE_S3.html">
-    <rect x="40" y="360" width="215" height="40" fill="transparent" stroke="none"/>
-    <line x1="40" y1="360" x2="255" y2="360"/>
-    <line x1="40" y1="400" x2="255" y2="400"/>
-    <text class="s-name" x="147.5" y="385">Ref CPI (S3)</text>
-  </a>
-  <a class="store" href="DFD_STORE_S8.html">
-    <rect x="40" y="490" width="215" height="40" fill="transparent" stroke="none"/>
-    <line x1="40" y1="490" x2="255" y2="490"/>
-    <line x1="40" y1="530" x2="255" y2="530"/>
-    <text class="s-name" x="147.5" y="515">CPI (S8)</text>
-  </a>
-  <a class="store" href="DFD_STORE_S20.html">
-    <rect x="40" y="720" width="215" height="40" fill="transparent" stroke="none"/>
-    <line x1="40" y1="720" x2="255" y2="720"/>
-    <line x1="40" y1="760" x2="255" y2="760"/>
-    <text class="s-name" x="147.5" y="745">Taxation documents (S20)</text>
-  </a>
+  <path class="flow" d="M 216.8 204.0 L 288.1 204.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 216.8 280.0 L 226.8 280.0 L 226.8 228.0 L 288.1 228.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 216.8 356.0 L 236.8 356.0 L 236.8 251.0 L 298.6 251.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 395.0 187.0 L 412.8 187.0 L 412.8 20.0 L 1581.2 20.0 L 1581.2 94.0 L 1641.2 94.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 216.8 102.0 L 226.8 102.0 L 226.8 181.0 L 298.6 181.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 669.6 378.0 L 679.6 378.0 L 679.6 365.0 L 745.6 365.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1641.2 121.0 L 1591.2 121.0 L 1591.2 293.0 L 1306.0 293.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1306.0 331.0 L 1601.2 331.0 L 1601.2 130.0 L 1641.2 130.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 669.6 122.0 L 743.3 122.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1641.2 112.0 L 1581.2 112.0 L 1581.2 197.0 L 871.2 197.0 L 871.2 141.0 L 856.1 141.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1309.2 103.0 L 1641.2 103.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 395.0 245.0 L 679.6 245.0 L 679.6 327.0 L 745.6 327.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1201.0 341.0 L 871.2 341.0 L 871.2 365.0 L 855.2 365.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 402.8 216.0 L 1133.2 216.0 L 1133.2 283.0 L 1201.0 283.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 855.2 327.0 L 871.2 327.0 L 871.2 312.0 L 1193.2 312.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 856.1 103.0 L 1193.2 103.0" marker-end="url(#a1)"/>
   <a class="process" href="viewer.html#/md/TaxationOfTreasuries/knowledge/8.1_Load_Oid_Inputs.md">
-    <circle cx="440" cy="315" r="58"/>
-    <text class="p-id" x="440" y="295">8.1</text>
-    <text class="p-name" x="440" y="316">Load OID</text>
-    <text class="p-name" x="440" y="332">inputs</text>
+    <circle cx="344.8" cy="216" r="58"/>
+    <text class="p-id" x="344.8" y="194">8.1</text>
+    <text class="p-name" x="344.8" y="213">Load OID</text>
+    <text class="p-name" x="344.8" y="229">inputs</text>
   </a>
   <a class="process" href="viewer.html#/md/TaxationOfTreasuries/knowledge/8.2_Calculate_Tips_Oid.md">
-    <circle cx="700" cy="610" r="58"/>
-    <text class="p-id" x="700" y="590">8.2</text>
-    <text class="p-name" x="700" y="611">Calculate</text>
-    <text class="p-name" x="700" y="627">TIPS OID</text>
+    <circle cx="800.4" cy="346" r="58"/>
+    <text class="p-id" x="800.4" y="324">8.2</text>
+    <text class="p-name" x="800.4" y="343">Calculate</text>
+    <text class="p-name" x="800.4" y="359">TIPS OID</text>
   </a>
   <a class="process" href="viewer.html#/md/TaxationOfTreasuries/knowledge/8.3_Render_Oid_Calculator.md">
-    <circle cx="970" cy="315" r="58"/>
-    <text class="p-id" x="970" y="295">8.3</text>
-    <text class="p-name" x="970" y="316">Render OID</text>
-    <text class="p-name" x="970" y="332">calculator</text>
+    <circle cx="1251.2" cy="312" r="58"/>
+    <text class="p-id" x="1251.2" y="290">8.3</text>
+    <text class="p-name" x="1251.2" y="309">Render OID</text>
+    <text class="p-name" x="1251.2" y="325">calculator</text>
   </a>
   <a class="process" href="viewer.html#/md/TaxationOfTreasuries/knowledge/8.4_Load_Documents.md">
-    <circle cx="970" cy="740" r="58"/>
-    <text class="p-id" x="970" y="720">8.4</text>
-    <text class="p-name" x="970" y="741">Load</text>
-    <text class="p-name" x="970" y="757">documents</text>
+    <circle cx="801.3333333333334" cy="122" r="58"/>
+    <text class="p-id" x="801.3333333333334" y="100">8.4</text>
+    <text class="p-name" x="801.3333333333334" y="119">Load</text>
+    <text class="p-name" x="801.3333333333334" y="135">documents</text>
   </a>
   <a class="process" href="viewer.html#/md/TaxationOfTreasuries/knowledge/8.5_Render_Documents.md">
-    <circle cx="970" cy="930" r="58"/>
-    <text class="p-id" x="970" y="910">8.5</text>
-    <text class="p-name" x="970" y="931">Render</text>
-    <text class="p-name" x="970" y="947">documents</text>
+    <circle cx="1251.2" cy="103" r="58"/>
+    <text class="p-id" x="1251.2" y="81">8.5</text>
+    <text class="p-name" x="1251.2" y="100">Render</text>
+    <text class="p-name" x="1251.2" y="116">documents</text>
   </a>
+  <a class="store" href="DFD_STORE_S2.html">
+    <rect x="20" y="184" width="196.8" height="40" fill="transparent" stroke="none"/>
+    <line x1="20" y1="184" x2="216.8" y2="184"/>
+    <line x1="20" y1="224" x2="216.8" y2="224"/>
+    <text class="s-name" x="118.4" y="209">TIPS reference data (S2)</text>
+  </a>
+  <a class="store" href="DFD_STORE_S3.html">
+    <rect x="46.80000000000001" y="260" width="170" height="40" fill="transparent" stroke="none"/>
+    <line x1="46.80000000000001" y1="260" x2="216.8" y2="260"/>
+    <line x1="46.80000000000001" y1="300" x2="216.8" y2="300"/>
+    <text class="s-name" x="131.8" y="285">Ref CPI (S3)</text>
+  </a>
+  <a class="store" href="DFD_STORE_S8.html">
+    <rect x="46.80000000000001" y="336" width="170" height="40" fill="transparent" stroke="none"/>
+    <line x1="46.80000000000001" y1="336" x2="216.8" y2="336"/>
+    <line x1="46.80000000000001" y1="376" x2="216.8" y2="376"/>
+    <text class="s-name" x="131.8" y="361">CPI (S8)</text>
+  </a>
+  <g class="entity">
+    <rect x="1641.2" y="85" width="130" height="54" rx="3"/>
+    <text class="e-name" x="1706.2" y="117">User</text>
+  </g>
   <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m13">
-    <circle cx="440" cy="166" r="46"/>
-    <text class="p-id" x="440" y="152">M13</text>
-    <text class="m-name" x="440" y="169">market-data.js</text>
+    <circle cx="170.8" cy="102" r="46"/>
+    <text class="p-id" x="170.8" y="88">M13</text>
+    <text class="m-name" x="170.8" y="107">market-data.js</text>
   </a>
   <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m14">
-    <circle cx="700" cy="770" r="46"/>
-    <text class="p-id" x="700" y="756">M14</text>
-    <text class="m-name" x="700" y="773">ref-cpi.js</text>
+    <circle cx="623.6" cy="378" r="46"/>
+    <text class="p-id" x="623.6" y="364">M14</text>
+    <text class="m-name" x="623.6" y="383">ref-cpi.js</text>
   </a>
+  <a class="store" href="DFD_STORE_S20.html">
+    <rect x="472.8" y="102" width="196.8" height="40" fill="transparent" stroke="none"/>
+    <line x1="472.8" y1="102" x2="669.6" y2="102"/>
+    <line x1="472.8" y1="142" x2="669.6" y2="142"/>
+    <text class="s-name" x="571.2" y="127">Taxation documents (S20)</text>
+  </a>
+  <text class="flow-label" x="1027" y="36" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#charts-and-tables"><tspan class="lk">charts and tables</tspan></a></text>
+  <text class="flow-label" x="1475" y="284" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#oid-calculator-user-selections"><tspan class="lk">OID Calculator User Selections</tspan></a></text>
+  <text class="flow-label" x="1475" y="347" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#charts-and-tables"><tspan class="lk">charts and tables</tspan></a></text>
+  <text class="flow-label" x="1251" y="213" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#document-selection"><tspan class="lk">Document Selection</tspan></a></text>
+  <text class="flow-label" x="1475" y="119" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#charts-and-tables"><tspan class="lk">charts and tables</tspan></a></text>
+  <text class="flow-label" x="571" y="261" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#tips-reference-rows"><tspan class="lk">TIPS reference rows</tspan></a></text>
+  <text class="flow-label" x="571" y="276" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#daily-ref-cpi"><tspan class="lk">daily Ref CPI</tspan></a></text>
+  <text class="flow-label" x="571" y="291" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#monthly-cpi-u"><tspan class="lk">monthly CPI-U</tspan></a></text>
+  <text class="flow-label" x="1027" y="357" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#oid-calculator-user-selections"><tspan class="lk">OID Calculator User Selections</tspan></a></text>
+  <text class="flow-label" x="800" y="232" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#tips-reference-rows"><tspan class="lk">TIPS reference rows</tspan></a></text>
+  <text class="flow-label" x="800" y="247" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#daily-ref-cpi"><tspan class="lk">daily Ref CPI</tspan></a></text>
+  <text class="flow-label" x="1027" y="303" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#oid"><tspan class="lk">OID</tspan></a></text>
+  <text class="flow-label" x="1027" y="119" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#document-text"><tspan class="lk">Document Text</tspan></a></text>
 </svg>
 </div>
 

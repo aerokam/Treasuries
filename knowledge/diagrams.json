@@ -1,0 +1,1369 @@
+{
+ "about": "The processes each data flow diagram shows, with the names drawn for data stores, external entities and shared modules. The arrows come from connections.json. scripts/build-dfd.cjs places everything.",
+ "names": {
+  "E1": {
+   "lines": ["FedInvest"]
+  },
+  "E2": {
+   "lines": ["TreasuryDirect", "SecIndex"]
+  },
+  "E3": {
+   "lines": ["FiscalData"]
+  },
+  "E15": {
+   "lines": ["TreasuryDirect"]
+  },
+  "E4": {
+   "lines": ["BLS"]
+  },
+  "E5": {
+   "lines": ["CNBC"]
+  },
+  "E6": {
+   "lines": ["Market quotes", "source"]
+  },
+  "E13": {
+   "lines": ["Federal Reserve", "FEDS 2008-05"]
+  },
+  "E14": {
+   "lines": ["Treasury Tentative", "Auction Schedule"]
+  },
+  "E16": {
+   "lines": ["Treasury Par", "Yield Curve Rates"]
+  },
+  "E17": {
+   "lines": ["SIFMA U.S. Holiday", "Recommendations"]
+  },
+  "E7": {
+   "lines": ["Vanguard Advisors"]
+  },
+  "E8": {
+   "lines": ["fminvest.com"]
+  },
+  "E9": {
+   "lines": ["PIMCO"]
+  },
+  "E10": {
+   "lines": ["Schwab Asset", "Management"]
+  },
+  "E11": {
+   "lines": ["BondBloxx"]
+  },
+  "E12": {
+   "lines": ["BlackRock iShares"]
+  },
+  "S8": {
+   "lines": ["CPI"]
+  },
+  "S3": {
+   "lines": ["Ref CPI"]
+  },
+  "M1": {
+   "lines": ["csv.js"]
+  },
+  "M11": {
+   "lines": ["chart-keys.js"]
+  },
+  "M12": {
+   "lines": ["chart-time-", "axis.js"]
+  },
+  "M22": {
+   "lines": ["date-", "picker.js"]
+  },
+  "S11": {
+   "lines": ["Fund holdings"]
+  },
+  "S21": {
+   "lines": ["Deck content"]
+  },
+  "S1": {
+   "lines": ["YieldsFromFedInvestPrices"]
+  },
+  "S2": {
+   "lines": ["TIPS reference data"]
+  },
+  "M14": {
+   "lines": ["ref-cpi.js"]
+  },
+  "M3": {
+   "lines": ["bond-math.js"]
+  },
+  "S22": {
+   "lines": ["Yield curves snapshot"]
+  },
+  "S23": {
+   "lines": ["Ref CPI NSA and SA snapshot"]
+  },
+  "M2": {
+   "lines": ["settlement.js"]
+  },
+  "S20": {
+   "lines": ["Taxation documents"]
+  },
+  "M13": {
+   "lines": ["market-data.js"]
+  },
+  "S7": {
+   "lines": ["Market quotes"]
+  },
+  "S13": {
+   "lines": ["Yield curves"]
+  },
+  "S16": {
+   "lines": ["Bond holidays"]
+  },
+  "M24": {
+   "lines": ["tips-reference-", "rows.js"]
+  },
+  "M25": {
+   "lines": ["tips-reference-", "table.js"]
+  },
+  "S5": {
+   "lines": ["Auction results"]
+  },
+  "S9": {
+   "lines": ["Tentative auction schedule"]
+  },
+  "M23": {
+   "lines": ["date-range-", "filter.js"]
+  },
+  "S14": {
+   "lines": ["Breakeven inflation"]
+  },
+  "S15": {
+   "lines": ["Bid and ask spreads"]
+  },
+  "S24": {
+   "lines": ["CMT rates"]
+  },
+  "S25": {
+   "lines": ["R-CMT rates"]
+  },
+  "S12": {
+   "lines": ["GSW curve parameters"]
+  },
+  "S6": {
+   "lines": ["Yield history"]
+  },
+  "S18": {
+   "lines": ["Intraday archive"]
+  },
+  "M15": {
+   "lines": ["sa-yields.js"]
+  },
+  "S19": {
+   "lines": ["CPI release schedule"]
+  },
+  "S26": {
+   "lines": ["FedInvestPriceYieldHistory"]
+  },
+  "M26": {
+   "lines": ["fedinvest-", "prices.js"]
+  },
+  "M4": {
+   "lines": ["market-", "quotes.js"]
+  },
+  "M16": {
+   "lines": ["spot-curve.js"]
+  },
+  "M5": {
+   "lines": ["ladder-", "core.js"]
+  },
+  "M9": {
+   "lines": ["gap-math.js"]
+  },
+  "M10": {
+   "lines": ["shape-math.js"]
+  },
+  "M6": {
+   "lines": ["drill.js"]
+  },
+  "M7": {
+   "lines": ["popup.js"]
+  },
+  "M8": {
+   "lines": ["modal.js"]
+  }
+ },
+ "pages": {
+  "DFD_LEVEL1.html": {
+   "title": "Treasury Investors Portal — Level 1",
+   "h1": "Level 1",
+   "up": ["DFD_LEVEL0.html", "Context Diagram"],
+   "aria": "Level 1: one acquisition process, the R2 data stores as one shape, the repository data stores as one shape, eleven app processes and the user.",
+   "notes": ["Process 1 writes every R2 store drawn here. No app writes one: the apps read, and the scheduled jobs inside process 1 do all the writing.", "Process 1 explodes at Level 2 into those jobs, one per store it writes.", "The user can also download four of those files into a spreadsheet: YieldCurves.csv, BreakevenInflation.csv, BidAskSpreads.csv and FedInvestPriceYieldHistory.json.", "The repository data stores are drawn as one shape as well: Taxation documents (S20), Deck content (S21), Yield curves snapshot (S22) and Ref CPI NSA and SA snapshot (S23). No process writes them. Taxation of Treasuries, Portal Primer and Seasonal Adjustments read them, and Seasonal Adjustments reads nothing else.", "After-Tax TIPS Ladder Calculator is developed and maintained independently. It reads no store and no external entity, so only its flows with the user are drawn, and its bubble opens the app.", "The R2 stores are one shape and the repository stores another; either opens the list of every store.", "External entities are not redrawn at this level: a flow from one is marked with its name.", "Every app exchanges the same pair of flows with the user, labelled once.", "Each app is outlined in the color of its section of the portal index and names that section."],
+   "processes": [
+    {
+     "id": "1",
+     "lines": ["Acquire and", "derive", "reference data"],
+     "href": "DFD_LEVEL2_INGESTION.html"
+    },
+    {
+     "id": "2",
+     "lines": ["Yields", "Monitor"],
+     "href": "DFD_LEVEL2_YIELDSMONITOR.html"
+    },
+    {
+     "id": "3",
+     "lines": ["Yield", "Curves"],
+     "href": "DFD_LEVEL2_YIELDCURVES.html"
+    },
+    {
+     "id": "4",
+     "lines": ["Ladder", "Manager"],
+     "href": "DFD_LEVEL2_TIPSLADDERMANAGER.html"
+    },
+    {
+     "id": "5",
+     "lines": ["Treasury", "Auctions"],
+     "href": "DFD_LEVEL2_TREASURYAUCTIONS.html"
+    },
+    {
+     "id": "6",
+     "lines": ["TIPS", "Reference"],
+     "href": "DFD_LEVEL2_TIPSREFERENCE.html"
+    },
+    {
+     "id": "7",
+     "lines": ["CPI", "Explorer"],
+     "href": "DFD_LEVEL2_CPIEXPLORER.html"
+    },
+    {
+     "id": "8",
+     "lines": ["Taxation of", "Treasuries"],
+     "href": "DFD_LEVEL2_TAXATIONOFTREASURIES.html"
+    },
+    {
+     "id": "9",
+     "lines": ["Fund", "Holdings"],
+     "href": "DFD_LEVEL2_FUNDHOLDINGS.html"
+    },
+    {
+     "id": "10",
+     "lines": ["Portal", "Primer"],
+     "href": "DFD_LEVEL2_PRIMER.html"
+    },
+    {
+     "id": "11",
+     "lines": ["Seasonal", "Adjustments"],
+     "href": "DFD_LEVEL2_SEASONALADJUSTMENTS.html"
+    },
+    {
+     "id": "12",
+     "lines": ["After-Tax TIPS", "Ladder", "Calculator"],
+     "href": "https://mweinb.github.io/after-tax-tips/"
+    }
+   ],
+   "outside": {
+    "12": {
+     "fromUser": ["app inputs"],
+     "toUser": ["app outputs"]
+    }
+   },
+   "categories": [
+    {
+     "label": "Daily Workflow",
+     "color": "#8fbf8f",
+     "ids": ["2", "3", "4"]
+    },
+    {
+     "label": "Reference",
+     "color": "#4aa3d8",
+     "ids": ["5", "6", "7", "8", "9"]
+    },
+    {
+     "label": "Educational",
+     "color": "#a58be8",
+     "ids": ["10", "11"]
+    },
+    {
+     "label": "External",
+     "color": "#e0ac30",
+     "ids": ["12"]
+    }
+   ]
+  },
+  "DFD_LEVEL2_CPIEXPLORER.html": {
+   "title": "CPI Explorer — Level 2",
+   "h1": "Level 2 &mdash; CPI Explorer",
+   "up": ["DFD_LEVEL1.html", "Level 1"],
+   "aria": "Level 2 for CPI Explorer: three processes reading two data stores. No process writes a data store. Amber circles are the shared modules its processes call.",
+   "notes": [
+    "<b>No process here writes a data store.</b> Every flow ends at the user and is gone when the page closes.",
+    "7.1 sends its rows to 7.3 as well as to 7.2: 7.3 bounds the date range by the extent of all three series. 7.1 also states the data status, as <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#charts-and-tables\">charts and tables</a>, to the user.",
+    "<a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#cpi-series\">CPI series</a> is defined in the Data Dictionary &sect;6.6.",
+    "The amber circles are shared modules (<a href=\"viewer.html#/md/knowledge/SharedModules.md\">SharedModules.md</a>), not process steps of this diagram."
+   ],
+   "processes": [
+    {
+     "id": "7.1",
+     "lines": ["Load CPI", "data"],
+     "href": "viewer.html#/md/CpiExplorer/knowledge/7.1_Load_CPI_Data.md"
+    },
+    {
+     "id": "7.2",
+     "lines": ["Calculate", "CPI series"],
+     "href": "viewer.html#/md/CpiExplorer/knowledge/7.2_Calculate_CPI_Series.md"
+    },
+    {
+     "id": "7.3",
+     "lines": ["Render CPI", "chart"],
+     "href": "viewer.html#/md/CpiExplorer/knowledge/7.3_Render_CPI_Chart.md"
+    }
+   ]
+  },
+  "DFD_LEVEL2_FUNDHOLDINGS.html": {
+   "title": "Fund Holdings — Level 2",
+   "h1": "Level 2 &mdash; Fund Holdings",
+   "up": ["DFD_LEVEL1.html", "Level 1"],
+   "aria": "Level 2 for Fund Holdings: two processes reading one data store. No process writes a data store. Amber circles are the shared modules its processes call.",
+   "notes": [
+    "<b>No process here writes a data store.</b> Every flow ends at the user and is gone when the page closes.",
+    "<a href=\"viewer.html#/md/knowledge/1.14_Enrich_Fund_Holdings.md\">1.14</a> writes <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#s11\">Fund holdings (S11)</a>; no process of this app reads an external source.",
+    "9.1 states the fund above the table, so it also sends <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#charts-and-tables\">charts and tables</a> to the user.",
+    "The amber circles are shared modules (<a href=\"viewer.html#/md/knowledge/SharedModules.md\">SharedModules.md</a>), not process steps of this diagram."
+   ],
+   "processes": [
+    {
+     "id": "9.1",
+     "lines": ["Load fund", "holdings"],
+     "href": "viewer.html#/md/FundHoldings/knowledge/9.1_Load_Fund_Holdings.md"
+    },
+    {
+     "id": "9.2",
+     "lines": ["Render fund", "holdings"],
+     "href": "viewer.html#/md/FundHoldings/knowledge/9.2_Render_Fund_Holdings.md"
+    }
+   ]
+  },
+  "DFD_LEVEL2_INGESTION.html": {
+   "title": "Ingestion jobs — Level 2",
+   "h1": "Level 2 &mdash; 1 Acquire and derive reference data",
+   "up": ["DFD_LEVEL1.html", "Level 1"],
+   "aria": "Level 2 for process 1: the ingestion jobs, the external entity each one reads, and one shape that stands for the data stores each one reads and writes.",
+   "notes": [
+    "One process per scheduled job, with the external entity it reads (if any). The <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#2.0-data-stores-s\">Data Stores</a> shape stands for every data store: a job that writes one has an arrow to it, a job that reads one has an arrow from it, and a job that does both has both.",
+    "1.3 and 1.13 read no external source: they calculate from what the retrieving jobs have stored. 1.1, 1.2, 1.4, 1.6, 1.7, 1.12, 1.14, 1.17 and 1.18 read both an external source and one or more stores.",
+    "An entity feeding two or more jobs (FedInvest, FiscalData, BLS, CNBC) is drawn once, with a separately labelled flow to each — the same source, not two sources. FiscalData's two flows here match its two flows in the Data Dictionary; BLS's 1.12 reads one flow and 1.16 reads a second, <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#cpi-release-schedule\">CPI release schedule</a>; CNBC's two jobs read the same flow independently, and so do FedInvest's 1.1 and 1.14.",
+    "1.4 reads two entities, FiscalData and TreasuryDirect, for the one flow <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#auction-results\">auction results</a>.",
+    "E7 through E12 are drawn as one box: the six fund-holdings providers, each with its own entry in the <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md\">Data Dictionary</a>, are otherwise identical in shape from this diagram's point of view — one job reads all six.",
+    "Each job explodes at Level 3, which draws the data stores that job reads and writes and the shared modules it calls. 1.1 decomposes into three processes; every other job is one process there, and its bubble opens the job's process spec, which names the script that implements it and the script that registers its schedule."
+   ],
+   "processes": [
+    {
+     "id": "1.1",
+     "lines": ["Download", "FedInvest prices", "and calculate", "yields"],
+     "href": "DFD_LEVEL3_INGEST_FEDINVEST.html"
+    },
+    {
+     "id": "1.2",
+     "lines": ["Download", "market quotes"],
+     "href": "DFD_LEVEL3_INGEST_MARKETQUOTES.html"
+    },
+    {
+     "id": "1.3",
+     "lines": ["Calculate", "yield curve", "data sets"],
+     "href": "DFD_LEVEL3_INGEST_YIELDCURVEDATA.html"
+    },
+    {
+     "id": "1.4",
+     "lines": ["Fetch auction", "results"],
+     "href": "DFD_LEVEL3_INGEST_AUCTIONRESULTS.html"
+    },
+    {
+     "id": "1.5",
+     "lines": ["Fetch tentative", "auction", "schedule"],
+     "href": "DFD_LEVEL3_INGEST_AUCTIONSCHEDULE.html"
+    },
+    {
+     "id": "1.6",
+     "lines": ["Fetch TIPS", "reference data"],
+     "href": "DFD_LEVEL3_INGEST_TIPSREFERENCE.html"
+    },
+    {
+     "id": "1.7",
+     "lines": ["Update yield", "history"],
+     "href": "DFD_LEVEL3_INGEST_YIELDHISTORY.html"
+    },
+    {
+     "id": "1.8",
+     "lines": ["Archive", "intraday yields"],
+     "href": "DFD_LEVEL3_INGEST_INTRADAYARCHIVE.html"
+    },
+    {
+     "id": "1.12",
+     "lines": ["Fetch CPI", "history"],
+     "href": "DFD_LEVEL3_INGEST_CPIHISTORY.html"
+    },
+    {
+     "id": "1.13",
+     "lines": ["Calculate", "daily Ref CPI"],
+     "href": "DFD_LEVEL3_INGEST_DAILYREFCPI.html"
+    },
+    {
+     "id": "1.14",
+     "lines": ["Enrich fund", "holdings"],
+     "href": "DFD_LEVEL3_INGEST_FUNDHOLDINGS.html"
+    },
+    {
+     "id": "1.15",
+     "lines": ["Fetch GSW", "curve parameters"],
+     "href": "DFD_LEVEL3_INGEST_GSWCURVE.html"
+    },
+    {
+     "id": "1.16",
+     "lines": ["Fetch CPI", "release", "schedule"],
+     "href": "DFD_LEVEL3_INGEST_CPIRELEASESCHEDULE.html"
+    },
+    {
+     "id": "1.17",
+     "lines": ["Check daily", "Ref CPI"],
+     "href": "DFD_LEVEL3_INGEST_CHECKREFCPI.html"
+    },
+    {
+     "id": "1.18",
+     "lines": ["Fetch CMT", "rates"],
+     "href": "DFD_LEVEL3_INGEST_CMTRATES.html"
+    },
+    {
+     "id": "1.19",
+     "lines": ["Update bond", "holidays"],
+     "href": "DFD_LEVEL3_INGEST_BONDHOLIDAYS.html"
+    }
+   ]
+  },
+  "DFD_LEVEL2_PRIMER.html": {
+   "title": "Portal Primer — Level 2",
+   "h1": "Level 2 &mdash; Portal Primer",
+   "up": ["DFD_LEVEL1.html", "Level 1"],
+   "aria": "Level 2 for Portal Primer: four processes reading three data stores and the deck content kept in the app. No process writes a data store. Amber circles are the shared modules its processes call.",
+   "notes": [
+    "<b>No process here writes a data store.</b> Every flow ends at the user and is gone when the page closes.",
+    "<a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#s21\">Deck content (S21)</a> is a file held in the repository, not in R2; no job writes it.",
+    "10.2 also states its source line, as <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#charts-and-tables\">charts and tables</a>, to the user.",
+    "The amber circles are shared modules (<a href=\"viewer.html#/md/knowledge/SharedModules.md\">SharedModules.md</a>), not process steps of this diagram."
+   ],
+   "processes": [
+    {
+     "id": "10.1",
+     "lines": ["Load", "deck"],
+     "href": "viewer.html#/md/Primer/knowledge/10.1_Load_Deck.md"
+    },
+    {
+     "id": "10.2",
+     "lines": ["Load", "market data"],
+     "href": "viewer.html#/md/Primer/knowledge/10.2_Load_Market_Data.md"
+    },
+    {
+     "id": "10.3",
+     "lines": ["Run", "calculators"],
+     "href": "viewer.html#/md/Primer/knowledge/10.3_Run_Calculators.md"
+    },
+    {
+     "id": "10.4",
+     "lines": ["Render", "deck pages"],
+     "href": "viewer.html#/md/Primer/knowledge/10.4_Render_Deck_Pages.md"
+    }
+   ]
+  },
+  "DFD_LEVEL2_SEASONALADJUSTMENTS.html": {
+   "title": "Seasonal Adjustments — Level 2",
+   "h1": "Level 2 &mdash; Seasonal Adjustments",
+   "up": ["DFD_LEVEL1.html", "Level 1"],
+   "aria": "Level 2 for Seasonal Adjustments: two processes reading two snapshot files held in the repository. No process writes a data store. Amber circles are the shared modules its processes call.",
+   "notes": [
+    "<b>No process here writes a data store.</b> Every flow ends at the user and is gone when the page closes.",
+    "The two snapshot files, <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#s22\">Yield curves snapshot (S22)</a> and <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#s23\">Ref CPI NSA and SA snapshot (S23)</a>, are held in the repository, not in R2. No job writes them, and the app reads no R2 store.",
+    "11.1 also states the footer, as <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#charts-and-tables\">charts and tables</a>, to the user.",
+    "The amber circles are shared modules (<a href=\"viewer.html#/md/knowledge/SharedModules.md\">SharedModules.md</a>), not process steps of this diagram."
+   ],
+   "processes": [
+    {
+     "id": "11.1",
+     "lines": ["Load", "snapshot"],
+     "href": "viewer.html#/md/SeasonalAdjustments/knowledge/11.1_Load_Snapshot.md"
+    },
+    {
+     "id": "11.2",
+     "lines": ["Render", "pages"],
+     "href": "viewer.html#/md/SeasonalAdjustments/knowledge/11.2_Render_Pages.md"
+    }
+   ]
+  },
+  "DFD_LEVEL2_TAXATIONOFTREASURIES.html": {
+   "title": "Taxation of Treasuries — Level 2",
+   "h1": "Level 2 &mdash; Taxation of Treasuries",
+   "up": ["DFD_LEVEL1.html", "Level 1"],
+   "aria": "Level 2 for Taxation of Treasuries: five processes reading four data stores. No process writes a data store. Amber circles are the shared modules its processes call.",
+   "notes": [
+    "<b>No process here writes a data store.</b> Every flow ends at the user and is gone when the page closes.",
+    "8.1 to 8.3 are the OID Calculator and 8.4 and 8.5 are the reference documents beside it. <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#s20\">Taxation documents (S20)</a> is held in the repository, not in R2.",
+    "8.1 sends its rows to 8.3 as well as to 8.2: 8.3 lists the CUSIPs of the TIPS reference rows and states the first and last dates of the daily Ref CPI. 8.1 also states that status, or the load error, as <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#charts-and-tables\">charts and tables</a>, to the user.",
+    "8.3 takes the <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#oid-calculator-user-selections\">OID Calculator User Selections</a> from the user and sends them to 8.2. 8.2 sends 8.3 the <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#oid\">OID</a> with its working, or in its place the reason the inputs have no result.",
+    "The amber circles are shared modules (<a href=\"viewer.html#/md/knowledge/SharedModules.md\">SharedModules.md</a>), not process steps of this diagram."
+   ],
+   "processes": [
+    {
+     "id": "8.1",
+     "lines": ["Load OID", "inputs"],
+     "href": "viewer.html#/md/TaxationOfTreasuries/knowledge/8.1_Load_Oid_Inputs.md"
+    },
+    {
+     "id": "8.2",
+     "lines": ["Calculate", "TIPS OID"],
+     "href": "viewer.html#/md/TaxationOfTreasuries/knowledge/8.2_Calculate_Tips_Oid.md"
+    },
+    {
+     "id": "8.3",
+     "lines": ["Render OID", "calculator"],
+     "href": "viewer.html#/md/TaxationOfTreasuries/knowledge/8.3_Render_Oid_Calculator.md"
+    },
+    {
+     "id": "8.4",
+     "lines": ["Load", "documents"],
+     "href": "viewer.html#/md/TaxationOfTreasuries/knowledge/8.4_Load_Documents.md"
+    },
+    {
+     "id": "8.5",
+     "lines": ["Render", "documents"],
+     "href": "viewer.html#/md/TaxationOfTreasuries/knowledge/8.5_Render_Documents.md"
+    }
+   ]
+  },
+  "DFD_LEVEL2_TIPSLADDERMANAGER.html": {
+   "title": "TipsLadderManager — Level 2",
+   "h1": "Level 2 &mdash; TipsLadderManager",
+   "up": ["DFD_LEVEL1.html", "Level 1"],
+   "aria": "Level 2 for TipsLadderManager: six processes reading five data stores and the Explore price files kept in the app, an imported file and typed parameters from the user. No process writes a data store. Amber circles are the shared modules its processes call.",
+   "notes": [
+    "<b>No process here writes a data store.</b> Every flow ends at the user and is gone when the page closes, except the files the Export menu writes.",
+    "4.1 reads Market quotes (S7), the live default; YieldsFromFedInvestPrices (S1) is the same module's dormant fallback and is not drawn.",
+    "The Explore price files are kept in the app and drawn on this diagram only: no job writes them. Explore builds with the interface and the output of Build, so 4.6 feeds 4.3.",
+    "Build and Rebalance are separate processes with separate interfaces; the code they share is in the <a href=\"viewer.html#/md/knowledge/SharedModules.md\">shared modules</a>.",
+    "The amber circles are shared modules (<a href=\"viewer.html#/md/knowledge/SharedModules.md\">SharedModules.md</a>), not process steps of this diagram."
+   ],
+   "processes": [
+    {
+     "id": "4.1",
+     "lines": ["Load market", "data"],
+     "href": "DFD_LEVEL3_TLM_LOAD.html"
+    },
+    {
+     "id": "4.2",
+     "lines": ["Import holdings", "and DARA plan"],
+     "href": "DFD_LEVEL3_TLM_IMPORT.html"
+    },
+    {
+     "id": "4.3",
+     "lines": ["Build", "ladder"],
+     "href": "DFD_LEVEL3_TLM_BUILD.html"
+    },
+    {
+     "id": "4.4",
+     "lines": ["Rebalance", "ladder"],
+     "href": "DFD_LEVEL3_TLM_REBALANCE.html"
+    },
+    {
+     "id": "4.5",
+     "lines": ["Render", "and export"],
+     "href": "DFD_LEVEL3_TLM_RENDER.html"
+    },
+    {
+     "id": "4.6",
+     "lines": ["Explore", "past markets"],
+     "href": "viewer.html#/md/TipsLadderManager/knowledge/4.6_Explore_Past_Markets.md"
+    }
+   ],
+   "extra": [
+    {
+     "key": "explore",
+     "lines": ["Explore price files"],
+     "href": "viewer.html#/md/TipsLadderManager/knowledge/4.6_Explore_Past_Markets.md",
+     "to": "4.6"
+    }
+   ]
+  },
+  "DFD_LEVEL2_TIPSREFERENCE.html": {
+   "title": "TIPS Reference — Level 2",
+   "h1": "Level 2 &mdash; TIPS Reference",
+   "up": ["DFD_LEVEL1.html", "Level 1"],
+   "aria": "Level 2 for TIPS Reference: four processes reading five data stores. No process writes a data store. Amber circles are the shared modules its processes call.",
+   "notes": [
+    "<b>No process here writes a data store.</b> Every flow ends at the user and is gone when the page closes.",
+    "6.1 calls the function that <a href=\"DFD_LEVEL2_TIPSLADDERMANAGER.html\">Ladder Manager</a> also calls to read market data, and reads the SA Yield of each TIPS from <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#s13\">Yield curves (S13)</a>.",
+    "6.4 writes the rows of the table to a csv file the user saves.",
+    "<a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#tips-reference-rows\">TIPS reference rows</a> is defined in the Data Dictionary &sect;6.7.",
+    "The amber circles are shared modules (<a href=\"viewer.html#/md/knowledge/SharedModules.md\">SharedModules.md</a>), not process steps of this diagram."
+   ],
+   "processes": [
+    {
+     "id": "6.1",
+     "lines": ["Load", "TIPS data"],
+     "href": "viewer.html#/md/TipsReference/knowledge/6.1_Load_TIPS_Data.md"
+    },
+    {
+     "id": "6.2",
+     "lines": ["Calculate", "index ratios", "and coupons"],
+     "href": "viewer.html#/md/TipsReference/knowledge/6.2_Calculate_Index_Ratios_And_Coupons.md"
+    },
+    {
+     "id": "6.3",
+     "lines": ["Render", "TIPS table"],
+     "href": "viewer.html#/md/TipsReference/knowledge/6.3_Render_TIPS_Table.md"
+    },
+    {
+     "id": "6.4",
+     "lines": ["Export", "TIPS table"],
+     "href": "viewer.html#/md/TipsReference/knowledge/6.4_Export_TIPS_Table.md"
+    }
+   ]
+  },
+  "DFD_LEVEL2_TREASURYAUCTIONS.html": {
+   "title": "Treasury Auctions — Level 2",
+   "h1": "Level 2 &mdash; Treasury Auctions",
+   "up": ["DFD_LEVEL1.html", "Level 1"],
+   "aria": "Level 2 for Treasury Auctions: four processes reading two data stores and one external entity directly. No process writes a data store. Amber circles are the shared modules its processes call.",
+   "notes": [
+    "<b>No process here writes a data store.</b> Every flow ends at 5.2, 5.3 or 5.4 and is gone when the page closes.",
+    "<a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#e3\">FiscalData (E3)</a> is drawn as a box, in the store column: the app reads its <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#upcoming-auctions\">upcoming auctions</a> live, with no acquisition job between (see <a href=\"viewer.html#/md/knowledge/DFD_Worklist.md\">DFD_Worklist.md</a> &sect;4.0).",
+    "5.3 reads the auction results and the tentative auction schedule from 5.1 to flag an upcoming auction as a TIPS auction.",
+    "5.4 applies the typed filters and the sort that <a href=\"viewer.html#/md/TreasuryAuctions/knowledge/5.2_Render_Historical_Auctions.md\">5.2 Render Historical Auctions</a> specifies.",
+    "The amber circles are shared modules (<a href=\"viewer.html#/md/knowledge/SharedModules.md\">SharedModules.md</a>), not process steps of this diagram."
+   ],
+   "processes": [
+    {
+     "id": "5.1",
+     "lines": ["Load", "auction data"],
+     "href": "viewer.html#/md/TreasuryAuctions/knowledge/5.1_Load_Auction_Data.md"
+    },
+    {
+     "id": "5.2",
+     "lines": ["Render", "Historical", "Auctions"],
+     "href": "viewer.html#/md/TreasuryAuctions/knowledge/5.2_Render_Historical_Auctions.md"
+    },
+    {
+     "id": "5.3",
+     "lines": ["Render", "Upcoming", "Auctions"],
+     "href": "viewer.html#/md/TreasuryAuctions/knowledge/5.3_Render_Upcoming_Auctions.md"
+    },
+    {
+     "id": "5.4",
+     "lines": ["Render", "Tentative", "Schedule"],
+     "href": "viewer.html#/md/TreasuryAuctions/knowledge/5.4_Render_Tentative_Schedule.md"
+    }
+   ]
+  },
+  "DFD_LEVEL2_YIELDCURVES.html": {
+   "title": "Yield Curves — Level 2",
+   "h1": "Level 2 &mdash; Yield Curves",
+   "up": ["DFD_LEVEL1.html", "Level 1"],
+   "aria": "Level 2 for Yield Curves: two processes reading seven data stores. No process writes a data store.",
+   "notes": [
+    "<b>No process here writes a data store.</b> Every flow ends at 3.2 and is gone when the page closes.",
+    "The first three stores are written by <a href=\"DFD_LEVEL3_INGEST_YIELDCURVEDATA.html\">Level 3 of 1.3 Calculate yield curve data sets</a>, a scheduled job; the app calculates none of their values. The CMT rates and R-CMT rates are written by <a href=\"DFD_LEVEL3_INGEST_CMTRATES.html\">Level 3 of 1.18 Fetch CMT rates</a>; 3.1 calculates the breakeven inflation of the CMT from them.",
+    "Each flow is named by the one structure it holds, defined in <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#6.0-data-flows\">Data Dictionary &sect;6.0</a>. Two structures passing between the same two processes are drawn as two flows.",
+    "3.1 reads the GSW curve parameters only when the analysis view is opened with ?gsw, for a reference curve.",
+    "The amber circles are shared modules (<a href=\"viewer.html#/md/knowledge/SharedModules.md\">SharedModules.md</a>), not process steps of this diagram."
+   ],
+   "processes": [
+    {
+     "id": "3.1",
+     "lines": ["Read yield curve", "data sets"],
+     "href": "viewer.html#/md/YieldCurves/knowledge/3.1_Read_Yield_Curve_Data_Sets.md"
+    },
+    {
+     "id": "3.2",
+     "lines": ["Render charts", "and tables"],
+     "href": "DFD_LEVEL3_YC_RENDER.html"
+    }
+   ]
+  },
+  "DFD_LEVEL2_YIELDSMONITOR.html": {
+   "title": "Yields Monitor — Level 2",
+   "h1": "Level 2 &mdash; Yields Monitor",
+   "up": ["DFD_LEVEL1.html", "Level 1"],
+   "aria": "Level 2 for Yields Monitor: seven processes reading seven data stores and one external entity directly. No process writes a data store. Amber circles are the shared modules its processes call.",
+   "notes": [
+    "<b>No process here writes a data store.</b> Every flow ends at 2.5, 2.6 or 2.7 and is gone when the page closes.",
+    "<a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#e5\">CNBC (E5)</a> is drawn as a box, in the store column, since this is the one place a Level 2 diagram in this portal shows an app reading an entity directly, live — no acquisition job stands between it and the app (see <a href=\"viewer.html#/md/knowledge/DFD_Worklist.md\">DFD_Worklist.md</a> §4.0). Its two flows are independently named: <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#market-yields\">market yields</a>, its chart-bar feed, to 2.1; <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#live-quotes\">live quotes</a>, its quote service, to 2.2.",
+    "2.1 explodes at <a href=\"DFD_LEVEL3_YM_ASSEMBLE.html\">Level 3</a>.",
+    "2.3 and 2.4 each read <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#s16\">Bond holidays (S16)</a> directly, to exclude a weekend or holiday bar from their own calculation, rather than through 2.1. 2.5 and 2.6 read it to leave a Bond Holiday out of the points drawn.",
+    "Each flow is named by the one structure it holds, defined in <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#6.0-data-flows\">Data Dictionary &sect;6.4</a>.",
+    "The amber circles are shared modules (<a href=\"viewer.html#/md/knowledge/SharedModules.md\">SharedModules.md</a>), not process steps of this diagram."
+   ],
+   "processes": [
+    {
+     "id": "2.1",
+     "lines": ["Assemble", "range data"],
+     "href": "DFD_LEVEL3_YM_ASSEMBLE.html"
+    },
+    {
+     "id": "2.2",
+     "lines": ["Read live", "quotes"],
+     "href": "viewer.html#/md/YieldsMonitor/knowledge/2.2_Read_Live_Quotes.md"
+    },
+    {
+     "id": "2.3",
+     "lines": ["Calculate", "day change"],
+     "href": "viewer.html#/md/YieldsMonitor/knowledge/2.3_Calculate_Day_Change.md"
+    },
+    {
+     "id": "2.4",
+     "lines": ["Adjust for", "seasonality"],
+     "href": "viewer.html#/md/YieldsMonitor/knowledge/2.4_Adjust_For_Seasonality.md"
+    },
+    {
+     "id": "2.5",
+     "lines": ["Render time", "series"],
+     "href": "viewer.html#/md/YieldsMonitor/knowledge/2.5_Render_Time_Series.md"
+    },
+    {
+     "id": "2.6",
+     "lines": ["Render yield", "curve", "snapshots"],
+     "href": "viewer.html#/md/YieldsMonitor/knowledge/2.6_Render_Yield_Curve_Snapshots.md"
+    },
+    {
+     "id": "2.7",
+     "lines": ["Render", "breakeven", "inflation"],
+     "href": "viewer.html#/md/YieldsMonitor/knowledge/2.7_Render_Breakeven_Inflation.md"
+    }
+   ]
+  },
+  "DFD_LEVEL3_INGEST_AUCTIONRESULTS.html": {
+   "title": "1.4 Fetch auction results — Level 3",
+   "h1": "Level 3 &mdash; 1.4 Fetch auction results",
+   "up": ["DFD_LEVEL2_INGESTION.html", "Level 2 — 1 Acquire and derive reference data"],
+   "aria": "Level 3: 1.4 Fetch auction results, one process with the external entities it reads, the data stores it reads and writes and the shared modules it calls.",
+   "notes": [
+    "The process drills to <a href=\"viewer.html#/md/knowledge/1.4_Fetch_Auction_Results.md\">1.4 Fetch auction results</a>, the process spec.",
+    "The flow entering from the left is <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#auction-results\">auction results</a>, drawn against its two sources on the <a href=\"DFD_LEVEL0.html\">context diagram</a>.",
+    "<a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#s5\">Auction results (S5)</a> has an arrow each way: the run merges what it fetches into what the store already holds.",
+    "The run ends with an error and writes nothing when <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#s5\">Auction results (S5)</a> is missing or lacks a column of the table it reads.",
+    "The amber circles are shared modules (<a href=\"viewer.html#/md/knowledge/SharedModules.md\">SharedModules.md</a>), not process steps of this diagram."
+   ],
+   "processes": [
+    {
+     "id": "1.4",
+     "lines": ["Fetch auction", "results"],
+     "href": "viewer.html#/md/knowledge/1.4_Fetch_Auction_Results.md"
+    }
+   ],
+   "spec": ["viewer.html#/md/knowledge/1.4_Fetch_Auction_Results.md", "1.4 Fetch auction results"]
+  },
+  "DFD_LEVEL3_INGEST_AUCTIONSCHEDULE.html": {
+   "title": "1.5 Fetch tentative auction schedule — Level 3",
+   "h1": "Level 3 &mdash; 1.5 Fetch tentative auction schedule",
+   "up": ["DFD_LEVEL2_INGESTION.html", "Level 2 — 1 Acquire and derive reference data"],
+   "aria": "Level 3: 1.5 Fetch tentative auction schedule, one process with the external entity it reads and the data store it writes.",
+   "notes": [
+    "The process drills to <a href=\"viewer.html#/md/knowledge/1.5_Fetch_Tentative_Auction_Schedule.md\">1.5 Fetch tentative auction schedule</a>, the process spec.",
+    "The flow entering from the left is <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#tentative-auction-schedule\">tentative auction schedule</a>, drawn against its source on the <a href=\"DFD_LEVEL0.html\">context diagram</a>."
+   ],
+   "processes": [
+    {
+     "id": "1.5",
+     "lines": ["Fetch tentative", "auction", "schedule"],
+     "href": "viewer.html#/md/knowledge/1.5_Fetch_Tentative_Auction_Schedule.md"
+    }
+   ],
+   "spec": ["viewer.html#/md/knowledge/1.5_Fetch_Tentative_Auction_Schedule.md", "1.5 Fetch tentative auction schedule"]
+  },
+  "DFD_LEVEL3_INGEST_BONDHOLIDAYS.html": {
+   "title": "1.19 Update bond holidays — Level 3",
+   "h1": "Level 3 &mdash; 1.19 Update bond holidays",
+   "up": ["DFD_LEVEL2_INGESTION.html", "Level 2 — 1 Acquire and derive reference data"],
+   "aria": "Level 3: 1.19 Update bond holidays, one process with the external entity it reads and the data store it writes.",
+   "notes": [
+    "The process drills to <a href=\"viewer.html#/md/knowledge/1.19_Update_Bond_Holidays.md\">1.19 Update bond holidays</a>, the process spec.",
+    "The flow entering from the left is <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#holiday-recommendations\">holiday recommendations</a>, drawn against its source on the <a href=\"DFD_LEVEL0.html\">context diagram</a>.",
+    "The run ends with an error and writes nothing when the dates of <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#s16\">Bond holidays (S16)</a> that SIFMA recommends and the dates the holiday rules give differ from today on, or when SIFMA states no full year through next calendar year."
+   ],
+   "processes": [
+    {
+     "id": "1.19",
+     "lines": ["Update bond", "holidays"],
+     "href": "viewer.html#/md/knowledge/1.19_Update_Bond_Holidays.md"
+    }
+   ],
+   "spec": ["viewer.html#/md/knowledge/1.19_Update_Bond_Holidays.md", "1.19 Update bond holidays"]
+  },
+  "DFD_LEVEL3_INGEST_CHECKREFCPI.html": {
+   "title": "1.17 Check daily Ref CPI — Level 3",
+   "h1": "Level 3 &mdash; 1.17 Check daily Ref CPI",
+   "up": ["DFD_LEVEL2_INGESTION.html", "Level 2 — 1 Acquire and derive reference data"],
+   "aria": "Level 3: 1.17 Check daily Ref CPI, one process with the external entity it reads and the data stores it reads and writes.",
+   "notes": [
+    "The process drills to <a href=\"viewer.html#/md/knowledge/1.17_Check_Daily_Ref_CPI.md\">1.17 Check daily Ref CPI</a>, the process spec.",
+    "The flow entering from the left is <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#daily-ref-cpi\">daily Ref CPI</a>, drawn against its source on the <a href=\"DFD_LEVEL0.html\">context diagram</a>.",
+    "The run is skipped when the day before the current date, on an Eastern clock, is not a Release Date of <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#s19\">CPI release schedule (S19)</a>. The run ends with an error and fetches nothing when <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#s19\">CPI release schedule (S19)</a> cannot be read. The run writes no store: it reports a match, a mismatch, or a range <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#s3\">Ref CPI (S3)</a> holds that TreasuryDirect SecIndex has not yet published."
+   ],
+   "processes": [
+    {
+     "id": "1.17",
+     "lines": ["Check daily", "Ref CPI"],
+     "href": "viewer.html#/md/knowledge/1.17_Check_Daily_Ref_CPI.md"
+    }
+   ],
+   "spec": ["viewer.html#/md/knowledge/1.17_Check_Daily_Ref_CPI.md", "1.17 Check daily Ref CPI"]
+  },
+  "DFD_LEVEL3_INGEST_CMTRATES.html": {
+   "title": "1.18 Fetch CMT rates — Level 3",
+   "h1": "Level 3 &mdash; 1.18 Fetch CMT rates",
+   "up": ["DFD_LEVEL2_INGESTION.html", "Level 2 — 1 Acquire and derive reference data"],
+   "aria": "Level 3: 1.18 Fetch CMT rates, one process with the external entity it reads and the data stores it reads and writes.",
+   "notes": [
+    "The process drills to <a href=\"viewer.html#/md/knowledge/1.18_Fetch_CMT_Rates.md\">1.18 Fetch CMT rates</a>, the process spec.",
+    "The flow entering from the left is <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#cmt-rates\">CMT rates</a>, drawn against its source on the <a href=\"DFD_LEVEL0.html\">context diagram</a>.",
+    "<a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#s24\">CMT rates (S24)</a> has an arrow each way: the run merges what it fetches into what the store already holds.",
+    "<a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#s25\">R-CMT rates (S25)</a> has an arrow each way: the run merges what it fetches into what the store already holds.",
+    "A series writes nothing, and the run ends with an error, when a yearly file cannot be read, has no Date column or a maturity that is not a column of the store, or has a Date that cannot be read or is repeated. A failure in one series does not stop the other."
+   ],
+   "processes": [
+    {
+     "id": "1.18",
+     "lines": ["Fetch CMT", "rates"],
+     "href": "viewer.html#/md/knowledge/1.18_Fetch_CMT_Rates.md"
+    }
+   ],
+   "spec": ["viewer.html#/md/knowledge/1.18_Fetch_CMT_Rates.md", "1.18 Fetch CMT rates"]
+  },
+  "DFD_LEVEL3_INGEST_CPIHISTORY.html": {
+   "title": "1.12 Fetch CPI — Level 3",
+   "h1": "Level 3 &mdash; 1.12 Fetch CPI",
+   "up": ["DFD_LEVEL2_INGESTION.html", "Level 2 — 1 Acquire and derive reference data"],
+   "aria": "Level 3: 1.12 Fetch CPI, one process with the external entity it reads and the data stores it reads and writes.",
+   "notes": [
+    "The process drills to <a href=\"viewer.html#/md/knowledge/1.12_Fetch_CPI.md\">1.12 Fetch CPI</a>, the process spec.",
+    "The flow entering from the left is <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#monthly-cpi-u\">monthly CPI-U</a>, drawn against its source on the <a href=\"DFD_LEVEL0.html\">context diagram</a>.",
+    "The run is skipped when the current date, on an Eastern clock, is not a Release Date of <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#s19\">CPI release schedule (S19)</a>. The run ends with an error and fetches nothing when <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#s19\">CPI release schedule (S19)</a> cannot be read."
+   ],
+   "processes": [
+    {
+     "id": "1.12",
+     "lines": ["Fetch CPI", "history"],
+     "href": "viewer.html#/md/knowledge/1.12_Fetch_CPI.md"
+    }
+   ],
+   "spec": ["viewer.html#/md/knowledge/1.12_Fetch_CPI.md", "1.12 Fetch CPI"]
+  },
+  "DFD_LEVEL3_INGEST_CPIRELEASESCHEDULE.html": {
+   "title": "1.16 Fetch CPI release schedule — Level 3",
+   "h1": "Level 3 &mdash; 1.16 Fetch CPI release schedule",
+   "up": ["DFD_LEVEL2_INGESTION.html", "Level 2 — 1 Acquire and derive reference data"],
+   "aria": "Level 3: 1.16 Fetch CPI release schedule, one process with the external entity it reads and the data store it writes.",
+   "notes": [
+    "The process drills to <a href=\"viewer.html#/md/knowledge/1.16_Fetch_CPI_Release_Schedule.md\">1.16 Fetch CPI release schedule</a>, the process spec.",
+    "The flow entering from the left is <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#cpi-release-schedule\">CPI release schedule</a>, drawn against its source on the <a href=\"DFD_LEVEL0.html\">context diagram</a>.",
+    "The run ends with an error and writes nothing when the release table is missing or has no rows, when a Release Date cannot be read, or when two rows share a Release Date."
+   ],
+   "processes": [
+    {
+     "id": "1.16",
+     "lines": ["Fetch CPI", "release", "schedule"],
+     "href": "viewer.html#/md/knowledge/1.16_Fetch_CPI_Release_Schedule.md"
+    }
+   ],
+   "spec": ["viewer.html#/md/knowledge/1.16_Fetch_CPI_Release_Schedule.md", "1.16 Fetch CPI release schedule"]
+  },
+  "DFD_LEVEL3_INGEST_DAILYREFCPI.html": {
+   "title": "1.13 Calculate daily Ref CPI — Level 3",
+   "h1": "Level 3 &mdash; 1.13 Calculate daily Ref CPI",
+   "up": ["DFD_LEVEL2_INGESTION.html", "Level 2 — 1 Acquire and derive reference data"],
+   "aria": "Level 3: 1.13 Calculate daily Ref CPI, one process with the data stores it reads and writes and the shared modules it calls.",
+   "notes": [
+    "The process drills to <a href=\"viewer.html#/md/knowledge/1.13_Calculate_Daily_Ref_CPI.md\">1.13 Calculate daily Ref CPI</a>, the process spec.",
+    "<a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#s3\">Ref CPI (S3)</a> has an arrow each way: the run merges what it fetches into what the store already holds.",
+    "<a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#s3\">Ref CPI (S3)</a> is not written when <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#s8\">CPI (S8)</a> cannot be read, or when the merged series has a gap of more than one calendar day.",
+    "The amber circles are shared modules (<a href=\"viewer.html#/md/knowledge/SharedModules.md\">SharedModules.md</a>), not process steps of this diagram."
+   ],
+   "processes": [
+    {
+     "id": "1.13",
+     "lines": ["Calculate", "daily Ref CPI"],
+     "href": "viewer.html#/md/knowledge/1.13_Calculate_Daily_Ref_CPI.md"
+    }
+   ],
+   "spec": ["viewer.html#/md/knowledge/1.13_Calculate_Daily_Ref_CPI.md", "1.13 Calculate daily Ref CPI"]
+  },
+  "DFD_LEVEL3_INGEST_FEDINVEST.html": {
+   "title": "1.1 Download FedInvest prices and calculate yields — Level 3",
+   "h1": "Level 3 &mdash; 1.1 Download FedInvest prices and calculate yields",
+   "up": ["DFD_LEVEL2_INGESTION.html", "Level 2 — 1 Acquire and derive reference data"],
+   "aria": "Level 3: 1.1 Download FedInvest prices and calculate yields, three processes from the FedInvest price list to YieldsFromFedInvestPrices (S1) and FedInvestPriceYieldHistory (S26), plus the shared modules its processes call.",
+   "notes": [
+    "Every process here drills to its own section of <a href=\"viewer.html#/md/knowledge/1.1_Download_FedInvest_Prices.md\">1.1 Download FedInvest prices and calculate yields</a>.",
+    "The flow entering from the edge is the FedInvest daily price list, drawn against its source on the <a href=\"DFD_LEVEL0.html\">context diagram</a>. 1.1.1 reads the date it states, and 1.1.2 reads its rows.",
+    "On a Bond Holiday, or when the price list does not state prices for the run date, 1.1.1 produces no settlement date, and neither YieldsFromFedInvestPrices (S1) nor FedInvestPriceYieldHistory (S26) is written.",
+    "The amber circles are shared modules (<a href=\"viewer.html#/md/knowledge/SharedModules.md\">SharedModules.md</a>), not process steps of this diagram."
+   ],
+   "processes": [
+    {
+     "id": "1.1.1",
+     "lines": ["Determine", "settlement date"],
+     "href": "viewer.html#/md/knowledge/1.1_Download_FedInvest_Prices.md#determine-settlement-date"
+    },
+    {
+     "id": "1.1.2",
+     "lines": ["Select", "prices"],
+     "href": "viewer.html#/md/knowledge/1.1_Download_FedInvest_Prices.md#select-prices"
+    },
+    {
+     "id": "1.1.3",
+     "lines": ["Calculate", "yields"],
+     "href": "viewer.html#/md/knowledge/1.1_Download_FedInvest_Prices.md#calculate-yields"
+    }
+   ],
+   "spec": ["viewer.html#/md/knowledge/1.1_Download_FedInvest_Prices.md", "1.1 Download FedInvest prices and calculate yields"]
+  },
+  "DFD_LEVEL3_INGEST_FUNDHOLDINGS.html": {
+   "title": "1.14 Enrich fund holdings — Level 3",
+   "h1": "Level 3 &mdash; 1.14 Enrich fund holdings",
+   "up": ["DFD_LEVEL2_INGESTION.html", "Level 2 — 1 Acquire and derive reference data"],
+   "aria": "Level 3: 1.14 Enrich fund holdings, one process with the external entities it reads, the data stores it reads and writes and the shared modules it calls.",
+   "notes": [
+    "The process drills to <a href=\"viewer.html#/md/knowledge/1.14_Enrich_Fund_Holdings.md\">1.14 Enrich fund holdings</a>, the process spec.",
+    "The flow entering from the left is <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#fund-holdings\">fund holdings</a>, drawn against its sources on the <a href=\"DFD_LEVEL0.html\">context diagram</a>.",
+    "<a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#fedinvest-daily-price-list\">FedInvest daily price list</a> enters from FedInvest (E1), which feeds this job a second flow.",
+    "The amber circles are shared modules (<a href=\"viewer.html#/md/knowledge/SharedModules.md\">SharedModules.md</a>), not process steps of this diagram."
+   ],
+   "processes": [
+    {
+     "id": "1.14",
+     "lines": ["Enrich fund", "holdings"],
+     "href": "viewer.html#/md/knowledge/1.14_Enrich_Fund_Holdings.md"
+    }
+   ],
+   "spec": ["viewer.html#/md/knowledge/1.14_Enrich_Fund_Holdings.md", "1.14 Enrich fund holdings"]
+  },
+  "DFD_LEVEL3_INGEST_GSWCURVE.html": {
+   "title": "1.15 Fetch GSW curve parameters — Level 3",
+   "h1": "Level 3 &mdash; 1.15 Fetch GSW curve parameters",
+   "up": ["DFD_LEVEL2_INGESTION.html", "Level 2 — 1 Acquire and derive reference data"],
+   "aria": "Level 3: 1.15 Fetch GSW curve parameters, one process with the external entity it reads and the data store it writes.",
+   "notes": [
+    "The process drills to <a href=\"viewer.html#/md/knowledge/1.15_Fetch_GSW_Curve_Parameters.md\">1.15 Fetch GSW curve parameters</a>, the process spec.",
+    "The flow entering from the left is <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#gsw-curve-parameters\">GSW curve parameters</a>, drawn against its source on the <a href=\"DFD_LEVEL0.html\">context diagram</a>."
+   ],
+   "processes": [
+    {
+     "id": "1.15",
+     "lines": ["Fetch GSW", "curve parameters"],
+     "href": "viewer.html#/md/knowledge/1.15_Fetch_GSW_Curve_Parameters.md"
+    }
+   ],
+   "spec": ["viewer.html#/md/knowledge/1.15_Fetch_GSW_Curve_Parameters.md", "1.15 Fetch GSW curve parameters"]
+  },
+  "DFD_LEVEL3_INGEST_INTRADAYARCHIVE.html": {
+   "title": "1.8 Archive intraday yields — Level 3",
+   "h1": "Level 3 &mdash; 1.8 Archive intraday yields",
+   "up": ["DFD_LEVEL2_INGESTION.html", "Level 2 — 1 Acquire and derive reference data"],
+   "aria": "Level 3: 1.8 Archive intraday yields, one process with the external entity it reads and the data store it writes.",
+   "notes": [
+    "The process drills to <a href=\"viewer.html#/md/knowledge/1.8_Archive_Intraday_Yields.md\">1.8 Archive intraday yields</a>, the process spec.",
+    "The flow entering from the left is <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#market-yields\">market yields</a>, drawn against its source on the <a href=\"DFD_LEVEL0.html\">context diagram</a>."
+   ],
+   "processes": [
+    {
+     "id": "1.8",
+     "lines": ["Archive", "intraday yields"],
+     "href": "viewer.html#/md/knowledge/1.8_Archive_Intraday_Yields.md"
+    }
+   ],
+   "spec": ["viewer.html#/md/knowledge/1.8_Archive_Intraday_Yields.md", "1.8 Archive intraday yields"]
+  },
+  "DFD_LEVEL3_INGEST_MARKETQUOTES.html": {
+   "title": "1.2 Download market quotes — Level 3",
+   "h1": "Level 3 &mdash; 1.2 Download market quotes",
+   "up": ["DFD_LEVEL2_INGESTION.html", "Level 2 — 1 Acquire and derive reference data"],
+   "aria": "Level 3: 1.2 Download market quotes, one process with the external entity it reads, the data stores it reads and writes and the shared modules it calls.",
+   "notes": [
+    "The process drills to <a href=\"viewer.html#/md/knowledge/1.2_Download_Market_Quotes.md\">1.2 Download market quotes</a>, the process spec.",
+    "The flow entering from the left is <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#market-quotes\">market quotes</a>, drawn against its source on the <a href=\"DFD_LEVEL0.html\">context diagram</a>.",
+    "The run is skipped on a weekend or a Bond Holiday, and <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#s7\">Market quotes (S7)</a> is left unchanged when the capture holds fewer than 10 TIPS rows.",
+    "The amber circles are shared modules (<a href=\"viewer.html#/md/knowledge/SharedModules.md\">SharedModules.md</a>), not process steps of this diagram."
+   ],
+   "processes": [
+    {
+     "id": "1.2",
+     "lines": ["Download", "market quotes"],
+     "href": "viewer.html#/md/knowledge/1.2_Download_Market_Quotes.md"
+    }
+   ],
+   "spec": ["viewer.html#/md/knowledge/1.2_Download_Market_Quotes.md", "1.2 Download market quotes"]
+  },
+  "DFD_LEVEL3_INGEST_TIPSREFERENCE.html": {
+   "title": "1.6 Fetch TIPS reference data — Level 3",
+   "h1": "Level 3 &mdash; 1.6 Fetch TIPS reference data",
+   "up": ["DFD_LEVEL2_INGESTION.html", "Level 2 — 1 Acquire and derive reference data"],
+   "aria": "Level 3: 1.6 Fetch TIPS reference data, one process with the external entity it reads, the data store it reads and writes and the shared modules it calls.",
+   "notes": [
+    "The process drills to <a href=\"viewer.html#/md/knowledge/1.6_Fetch_TIPS_Reference_Data.md\">1.6 Fetch TIPS reference data</a>, the process spec.",
+    "The flow entering from the left is <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#tips-reference-data\">TIPS reference data</a>, drawn against its source on the <a href=\"DFD_LEVEL0.html\">context diagram</a>.",
+    "<a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#s2\">TIPS reference data (S2)</a> has an arrow each way: the run merges what it fetches into what the store already holds.",
+    "The amber circles are shared modules (<a href=\"viewer.html#/md/knowledge/SharedModules.md\">SharedModules.md</a>), not process steps of this diagram."
+   ],
+   "processes": [
+    {
+     "id": "1.6",
+     "lines": ["Fetch TIPS", "reference data"],
+     "href": "viewer.html#/md/knowledge/1.6_Fetch_TIPS_Reference_Data.md"
+    }
+   ],
+   "spec": ["viewer.html#/md/knowledge/1.6_Fetch_TIPS_Reference_Data.md", "1.6 Fetch TIPS reference data"]
+  },
+  "DFD_LEVEL3_INGEST_YIELDCURVEDATA.html": {
+   "title": "1.3 Calculate yield curve data sets — Level 3",
+   "h1": "Level 3 &mdash; 1.3 Calculate yield curve data sets",
+   "up": ["DFD_LEVEL2_INGESTION.html", "Level 2 — 1 Acquire and derive reference data"],
+   "aria": "Level 3 for 1.3 Calculate yield curve data sets: seven processes reading four data stores, the last writing three data stores. Amber circles are the shared modules its processes call.",
+   "notes": [
+    "<b>Only 1.3.7 writes a data store.</b> Every other flow ends at 1.3.7 and is gone when the run ends.",
+    "1.3.1 is the only process that reads a store; the others take their input from each other. It explodes at <a href=\"DFD_LEVEL4_INGEST_YIELDCURVEDATA_PARSE.html\">Level 4</a>.",
+    "Each flow is named by the one structure it holds, defined in <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#6.0-data-flows\">Data Dictionary &sect;6.0</a>. Two structures passing between the same two processes are drawn as two flows.",
+    "The amber circles are shared modules (<a href=\"viewer.html#/md/knowledge/SharedModules.md\">SharedModules.md</a>), not process steps of this diagram."
+   ],
+   "processes": [
+    {
+     "id": "1.3.1",
+     "lines": ["Parse sources", "and calculate", "yields"],
+     "href": "DFD_LEVEL4_INGEST_YIELDCURVEDATA_PARSE.html"
+    },
+    {
+     "id": "1.3.2",
+     "lines": ["Adjust for", "seasonality"],
+     "href": "viewer.html#/md/knowledge/1.3.2_Adjust_For_Seasonality.md"
+    },
+    {
+     "id": "1.3.3",
+     "lines": ["Adjust for", "other effects"],
+     "href": "viewer.html#/md/knowledge/1.3.3_Adjust_For_Other_Effects.md"
+    },
+    {
+     "id": "1.3.4",
+     "lines": ["Fit spot", "yield curves"],
+     "href": "viewer.html#/md/knowledge/1.3.4_Fit_Spot_Yield_Curves.md"
+    },
+    {
+     "id": "1.3.5",
+     "lines": ["Calculate", "breakeven", "inflation"],
+     "href": "viewer.html#/md/knowledge/1.3.5_Calculate_Breakeven_Inflation.md"
+    },
+    {
+     "id": "1.3.6",
+     "lines": ["Calculate", "bid and ask", "spreads"],
+     "href": "viewer.html#/md/knowledge/1.3.6_Calculate_Bid_And_Ask_Spreads.md"
+    },
+    {
+     "id": "1.3.7",
+     "lines": ["Write yield", "curve data sets"],
+     "href": "viewer.html#/md/knowledge/1.3.7_Write_Yield_Curve_Data_Sets.md"
+    }
+   ],
+   "spec": ["viewer.html#/md/knowledge/1.3_Calculate_Yield_Curve_Data_Sets.md", "1.3 Calculate yield curve data sets"]
+  },
+  "DFD_LEVEL3_INGEST_YIELDHISTORY.html": {
+   "title": "1.7 Update yield history — Level 3",
+   "h1": "Level 3 &mdash; 1.7 Update yield history",
+   "up": ["DFD_LEVEL2_INGESTION.html", "Level 2 — 1 Acquire and derive reference data"],
+   "aria": "Level 3: 1.7 Update yield history, one process with the external entity it reads and the data store it reads and writes.",
+   "notes": [
+    "The process drills to <a href=\"viewer.html#/md/knowledge/1.7_Update_Yield_History.md\">1.7 Update yield history</a>, the process spec.",
+    "The flow entering from the left is <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#market-yields\">market yields</a>, drawn against its source on the <a href=\"DFD_LEVEL0.html\">context diagram</a>.",
+    "<a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#s6\">Yield history (S6)</a> has an arrow each way: the run merges what it fetches into what the store already holds."
+   ],
+   "processes": [
+    {
+     "id": "1.7",
+     "lines": ["Update yield", "history"],
+     "href": "viewer.html#/md/knowledge/1.7_Update_Yield_History.md"
+    }
+   ],
+   "spec": ["viewer.html#/md/knowledge/1.7_Update_Yield_History.md", "1.7 Update yield history"]
+  },
+  "DFD_LEVEL3_TLM_BUILD.html": {
+   "title": "TipsLadderManager 4.3 — Level 3",
+   "h1": "Level 3 &mdash; TipsLadderManager 4.3 Build ladder",
+   "up": ["DFD_LEVEL2_TIPSLADDERMANAGER.html", "Level 2 — TipsLadderManager"],
+   "aria": "Level 3: TipsLadderManager 4.3, resolving the ladder's per-year DARA then building it against the shared sizing engine, plus the shared modules each process calls.",
+   "notes": [
+    "M5 (ladder-core.js) is specified in <a href=\"viewer.html#/md/knowledge/SharedModules.md#m5\">SharedModules.md</a>, and the rules it applies in 2.0 TIPS Ladders.",
+    "Built in tandem with 4.4 Rebalance ladder, since both call the same shared sizing engine (ladder-core.js, M5) rather than each carrying its own copy.",
+    "The amber circles are shared modules (<a href=\"viewer.html#/md/knowledge/SharedModules.md\">SharedModules.md</a>), not process steps of this diagram."
+   ],
+   "processes": [
+    {
+     "id": "4.3.1",
+     "lines": ["Resolve per-", "year DARA"],
+     "href": "viewer.html#/md/TipsLadderManager/knowledge/4.3_Build_Ladder.md#resolve-per-year-dara"
+    },
+    {
+     "id": "4.3.2",
+     "lines": ["Build the", "ladder"],
+     "href": "viewer.html#/md/TipsLadderManager/knowledge/4.3_Build_Ladder.md#build-the-ladder"
+    }
+   ]
+  },
+  "DFD_LEVEL3_TLM_IMPORT.html": {
+   "title": "TipsLadderManager 4.2 — Level 3",
+   "h1": "Level 3 &mdash; TipsLadderManager 4.2 Import holdings and DARA plan",
+   "up": ["DFD_LEVEL2_TIPSLADDERMANAGER.html", "Level 2 — TipsLadderManager"],
+   "aria": "Level 3: TipsLadderManager 4.2, two independent processes -- one for a Holdings File's CUSIP rows, one for a DARA Plan File or a trailing DARA block.",
+   "notes": [
+    "Renamed from the Level 2 draft's \"Import holdings\": two distinct uploads (Holdings File, DARA Plan File), not one undifferentiated file.",
+    "See <a href=\"viewer.html#/md/knowledge/DFD_Worklist.md\">DFD_Worklist.md</a> item 27 for what this pass found and logged, including a real code duplicate."
+   ],
+   "processes": [
+    {
+     "id": "4.2.1",
+     "lines": ["Detect and parse", "holdings file"],
+     "href": "viewer.html#/md/TipsLadderManager/knowledge/4.2_Import_Holdings_And_DARA_Plan.md#detect-and-parse-holdings-file"
+    },
+    {
+     "id": "4.2.2",
+     "lines": ["Parse DARA plan", "and parameters"],
+     "href": "viewer.html#/md/TipsLadderManager/knowledge/4.2_Import_Holdings_And_DARA_Plan.md#parse-dara-plan-and-parameters"
+    }
+   ]
+  },
+  "DFD_LEVEL3_TLM_LOAD.html": {
+   "title": "TipsLadderManager 4.1 — Level 3",
+   "h1": "Level 3 &mdash; TipsLadderManager 4.1 Load market data",
+   "up": ["DFD_LEVEL2_TIPSLADDERMANAGER.html", "Level 2 — TipsLadderManager"],
+   "aria": "Level 3: TipsLadderManager 4.1, fetching market quotes and the auxiliary TIPS data they need, then building TIPS market data, plus the shared modules each calls into.",
+   "notes": [
+    "4.1.2 Fetch and parse FedInvest prices is specified but not drawn: a real, dormant code path, never selected in production, so it is not part of this diagram's active flow — see the spec's own note.",
+    "The amber circles are shared modules (<a href=\"viewer.html#/md/knowledge/SharedModules.md\">SharedModules.md</a>), not process steps of this diagram.",
+    "See <a href=\"viewer.html#/md/knowledge/DFD_Worklist.md\">DFD_Worklist.md</a> item 27 for what this pass found and logged."
+   ],
+   "processes": [
+    {
+     "id": "4.1.1",
+     "lines": ["Fetch and parse", "market quotes"],
+     "href": "viewer.html#/md/TipsLadderManager/knowledge/4.1_Load_Market_Data.md#fetch-and-parse-market-quotes"
+    },
+    {
+     "id": "4.1.3",
+     "lines": ["Fetch auxiliary", "TIPS data"],
+     "href": "viewer.html#/md/TipsLadderManager/knowledge/4.1_Load_Market_Data.md#fetch-auxiliary-tips-data"
+    },
+    {
+     "id": "4.1.4",
+     "lines": ["Build TIPS", "market data"],
+     "href": "viewer.html#/md/TipsLadderManager/knowledge/4.1_Load_Market_Data.md#build-tips-market-data"
+    }
+   ]
+  },
+  "DFD_LEVEL3_TLM_REBALANCE.html": {
+   "title": "TipsLadderManager 4.4 — Level 3",
+   "h1": "Level 3 &mdash; TipsLadderManager 4.4 Rebalance ladder",
+   "up": ["DFD_LEVEL2_TIPSLADDERMANAGER.html", "Level 2 — TipsLadderManager"],
+   "aria": "Level 3: TipsLadderManager 4.4, deriving per-year DARA and a before-state preview from holdings, then rebalancing against the shared sizing engine, plus the shared modules each process calls.",
+   "notes": [
+    "4.4.1 and 4.4.2 both run at file-load time, independently of each other and of Run; 4.4.3 runs only on Rebalance Ladder.",
+    "Built in tandem with 4.3 Build ladder, since both call the same shared sizing engine (ladder-core.js, M5) rather than each carrying its own copy.",
+    "The amber circles are shared modules (<a href=\"viewer.html#/md/knowledge/SharedModules.md\">SharedModules.md</a>), not process steps of this diagram."
+   ],
+   "processes": [
+    {
+     "id": "4.4.1",
+     "lines": ["Derive per-year", "DARA from", "holdings or", "DARA plan"],
+     "href": "viewer.html#/md/TipsLadderManager/knowledge/4.4_Rebalance_Ladder.md#derive-per-year-dara-from-holdings-or-dara-plan"
+    },
+    {
+     "id": "4.4.2",
+     "lines": ["Preview before-", "state"],
+     "href": "viewer.html#/md/TipsLadderManager/knowledge/4.4_Rebalance_Ladder.md#preview-before-state"
+    },
+    {
+     "id": "4.4.3",
+     "lines": ["Rebalance the", "ladder"],
+     "href": "viewer.html#/md/TipsLadderManager/knowledge/4.4_Rebalance_Ladder.md#rebalance-the-ladder"
+    }
+   ]
+  },
+  "DFD_LEVEL3_TLM_RENDER.html": {
+   "title": "TipsLadderManager 4.5 — Level 3",
+   "h1": "Level 3 &mdash; TipsLadderManager 4.5 Render and export",
+   "up": ["DFD_LEVEL2_TIPSLADDERMANAGER.html", "Level 2 — TipsLadderManager"],
+   "aria": "Level 3: TipsLadderManager 4.5, drawing the result of the mode on screen as a ladder table, popups, a trade ticket and a cash flow calendar, and writing it out, plus the shared modules its processes call.",
+   "notes": [
+    "4.5.2, 4.5.3 and 4.5.4 each show a popup or a modal, so each calls the shared modules drill.js, popup.js and modal.js.",
+    "The amber circles are shared modules (<a href=\"viewer.html#/md/knowledge/SharedModules.md\">SharedModules.md</a>), not process steps of this diagram.",
+    "The popups, the trade ticket and the cash flow calendar end at the user, as do the Ladder Table and the exports."
+   ],
+   "processes": [
+    {
+     "id": "4.5.1",
+     "lines": ["Render", "ladder table"],
+     "href": "viewer.html#/md/TipsLadderManager/knowledge/4.5.1_Render_Ladder_Table.md"
+    },
+    {
+     "id": "4.5.2",
+     "lines": ["Show drill", "popups"],
+     "href": "viewer.html#/md/TipsLadderManager/knowledge/4.5.2_Show_Drill_Popups.md"
+    },
+    {
+     "id": "4.5.3",
+     "lines": ["Show trade", "ticket"],
+     "href": "viewer.html#/md/TipsLadderManager/knowledge/4.5.3_Show_Trade_Ticket.md"
+    },
+    {
+     "id": "4.5.4",
+     "lines": ["Show cash flow", "calendar"],
+     "href": "viewer.html#/md/TipsLadderManager/knowledge/4.5.4_Show_Cash_Flow_Calendar.md"
+    },
+    {
+     "id": "4.5.5",
+     "lines": ["Export", "ladder table"],
+     "href": "viewer.html#/md/TipsLadderManager/knowledge/4.5.5_Export_Ladder_Table.md"
+    },
+    {
+     "id": "4.5.6",
+     "lines": ["Export holdings", "and DARA plan"],
+     "href": "viewer.html#/md/TipsLadderManager/knowledge/4.5.6_Export_Holdings_And_DARA_Plan.md"
+    }
+   ]
+  },
+  "DFD_LEVEL3_YC_RENDER.html": {
+   "title": "Yield Curves 3.2 — Level 3",
+   "h1": "Level 3 &mdash; Yield Curves 3.2 Render charts and tables",
+   "up": ["DFD_LEVEL2_YIELDCURVES.html", "Level 2 — Yield Curves"],
+   "aria": "Level 3: Yield Curves 3.2, one process per view drawn, plus the shared modules its processes call.",
+   "notes": [
+    "Every process drills to its own section of <a href=\"viewer.html#/md/YieldCurves/knowledge/3.2_Render_Charts_And_Tables.md\">3.2 Render charts and tables</a>, the process spec.",
+    "<b>Nothing here calculates a yield.</b> Every figure drawn is produced upstream and passed in; a view showing a figure no other process produced is a defect in this stage.",
+    "The view selections from 3.2.1 reach every view, and the axis scales from 3.2.2 reach every chart; each fan is labelled once.",
+    "3.2.2 decides what is visible before anything is drawn. Its axis clipping moves the axis and never removes a security, so a table figure can fall outside what the chart shows.",
+    "The amber circles are shared modules (<a href=\"viewer.html#/md/knowledge/SharedModules.md\">SharedModules.md</a>), not process steps of this diagram."
+   ],
+   "processes": [
+    {
+     "id": "3.2.1",
+     "lines": ["Select", "view"],
+     "href": "viewer.html#/md/YieldCurves/knowledge/3.2_Render_Charts_And_Tables.md#select-view"
+    },
+    {
+     "id": "3.2.2",
+     "lines": ["Build", "axis scales"],
+     "href": "viewer.html#/md/YieldCurves/knowledge/3.2_Render_Charts_And_Tables.md#build-scales"
+    },
+    {
+     "id": "3.2.3",
+     "lines": ["Draw", "Treasuries view"],
+     "href": "viewer.html#/md/YieldCurves/knowledge/3.2_Render_Charts_And_Tables.md#draw-treasuries"
+    },
+    {
+     "id": "3.2.4",
+     "lines": ["Draw", "TIPS view"],
+     "href": "viewer.html#/md/YieldCurves/knowledge/3.2_Render_Charts_And_Tables.md#draw-tips"
+    },
+    {
+     "id": "3.2.5",
+     "lines": ["Draw", "breakeven view"],
+     "href": "viewer.html#/md/YieldCurves/knowledge/3.2_Render_Charts_And_Tables.md#draw-breakeven"
+    },
+    {
+     "id": "3.2.6",
+     "lines": ["Draw", "spread view"],
+     "href": "viewer.html#/md/YieldCurves/knowledge/3.2_Render_Charts_And_Tables.md#draw-spreads"
+    },
+    {
+     "id": "3.2.7",
+     "lines": ["Answer", "drill request"],
+     "href": "viewer.html#/md/YieldCurves/knowledge/3.2_Render_Charts_And_Tables.md#answer-a-drill"
+    }
+   ],
+   "spec": ["viewer.html#/md/YieldCurves/knowledge/3.2_Render_Charts_And_Tables.md", "3.2 Render charts and tables"],
+   "once": true
+  },
+  "DFD_LEVEL3_YM_ASSEMBLE.html": {
+   "title": "Yields Monitor 2.1 — Level 3",
+   "h1": "Level 3 &mdash; Yields Monitor 2.1 Assemble range data",
+   "up": ["DFD_LEVEL2_YIELDSMONITOR.html", "Level 2 — Yields Monitor"],
+   "aria": "Level 3: Yields Monitor 2.1, one process per family of UI ranges.",
+   "notes": [
+    "One process per family of UI ranges — 2D/10D, 1Y/2Y/3Y, 10Y/ALL and Custom — each independent: only one is active at a time, so nothing here combines their output. 2.1.5 runs beside the active one when CMTs is checked.",
+    "Every process here drills to its own section of <a href=\"viewer.html#/md/YieldsMonitor/knowledge/2.1_Assemble_Range_Data.md\">2.1 Assemble range data</a>.",
+    "Every process except 2.1.5 also reads <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#market-yields\">market yields</a> live, from <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#e5\">CNBC (E5)</a>'s chart-bar feed, for its own primary feed or its own live tip — only <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#s18\">Intraday archive (S18)</a> and <a href=\"viewer.html#/md/knowledge/DATA_DICTIONARY.md#s6\">Yield history (S6)</a> are the fallbacks drawn here."
+   ],
+   "processes": [
+    {
+     "id": "2.1.1",
+     "lines": ["Assemble", "2D/10D", "range data"],
+     "href": "viewer.html#/md/YieldsMonitor/knowledge/2.1_Assemble_Range_Data.md#assemble-2d-10d-range-data"
+    },
+    {
+     "id": "2.1.2",
+     "lines": ["Assemble", "1Y/2Y/3Y", "range data"],
+     "href": "viewer.html#/md/YieldsMonitor/knowledge/2.1_Assemble_Range_Data.md#assemble-1y-2y-3y-range-data"
+    },
+    {
+     "id": "2.1.3",
+     "lines": ["Assemble", "10Y/ALL", "range data"],
+     "href": "viewer.html#/md/YieldsMonitor/knowledge/2.1_Assemble_Range_Data.md#assemble-10y-all-range-data"
+    },
+    {
+     "id": "2.1.4",
+     "lines": ["Assemble", "Custom", "range data"],
+     "href": "viewer.html#/md/YieldsMonitor/knowledge/2.1_Assemble_Range_Data.md#assemble-custom-range-data"
+    },
+    {
+     "id": "2.1.5",
+     "lines": ["Assemble", "CMT", "range data"],
+     "href": "viewer.html#/md/YieldsMonitor/knowledge/2.1_Assemble_Range_Data.md#assemble-cmt-range-data"
+    }
+   ],
+   "spec": ["viewer.html#/md/YieldsMonitor/knowledge/2.1_Assemble_Range_Data.md", "2.1 Assemble range data"]
+  },
+  "DFD_LEVEL4_INGEST_YIELDCURVEDATA_PARSE.html": {
+   "title": "1.3.1 Parse sources and calculate yields — Level 4",
+   "h1": "Level 4 &mdash; 1.3.1 Parse sources and calculate yields",
+   "up": ["DFD_LEVEL3_INGEST_YIELDCURVEDATA.html", "Level 3 — 1.3 Calculate yield curve data sets"],
+   "aria": "Level 4: 1.3.1, one process per source parsed and three that calculate from what the parses produce, plus the shared modules its processes call.",
+   "notes": [
+    "One process per source parsed, then 1.3.1.5, 1.3.1.6 and 1.3.1.7, which calculate from what the parses produce. The flows marked with a process number are the outputs of 1.3.1 at Level 3.",
+    "Every process here drills to its section of <a href=\"viewer.html#/md/knowledge/1.3.1_Parse_Sources_And_Calculate_Yields.md\">1.3.1 Parse sources and calculate yields</a>.",
+    "1.3.1.3 produces nothing another process here uses: its output leaves 1.3.1 directly, for 1.3.2.",
+    "The amber circles are shared modules (<a href=\"viewer.html#/md/knowledge/SharedModules.md\">SharedModules.md</a>), not process steps of this diagram."
+   ],
+   "processes": [
+    {
+     "id": "1.3.1.1",
+     "lines": ["Parse FedInvest", "prices"],
+     "href": "viewer.html#/md/knowledge/1.3.1_Parse_Sources_And_Calculate_Yields.md#parse-fedinvest-prices"
+    },
+    {
+     "id": "1.3.1.2",
+     "lines": ["Parse market", "quotes"],
+     "href": "viewer.html#/md/knowledge/1.3.1_Parse_Sources_And_Calculate_Yields.md#parse-market-quotes"
+    },
+    {
+     "id": "1.3.1.3",
+     "lines": ["Parse Ref CPI", "and SA factors"],
+     "href": "viewer.html#/md/knowledge/1.3.1_Parse_Sources_And_Calculate_Yields.md#parse-ref-cpi-and-sa-factors"
+    },
+    {
+     "id": "1.3.1.4",
+     "lines": ["Parse bond", "holidays"],
+     "href": "viewer.html#/md/knowledge/1.3.1_Parse_Sources_And_Calculate_Yields.md#parse-bond-holidays"
+    },
+    {
+     "id": "1.3.1.5",
+     "lines": ["Determine", "settlement date"],
+     "href": "viewer.html#/md/knowledge/1.3.1_Parse_Sources_And_Calculate_Yields.md#determine-settlement-date"
+    },
+    {
+     "id": "1.3.1.6",
+     "lines": ["Calculate", "TIPS yields"],
+     "href": "viewer.html#/md/knowledge/1.3.1_Parse_Sources_And_Calculate_Yields.md#calculate-tips-yields"
+    },
+    {
+     "id": "1.3.1.7",
+     "lines": ["Calculate", "Treasury yields"],
+     "href": "viewer.html#/md/knowledge/1.3.1_Parse_Sources_And_Calculate_Yields.md#calculate-treasury-yields"
+    }
+   ],
+   "spec": ["viewer.html#/md/knowledge/1.3.1_Parse_Sources_And_Calculate_Yields.md", "1.3.1 Parse sources and calculate yields"]
+  }
+ }
+}

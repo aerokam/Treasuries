@@ -24,21 +24,19 @@
     font-family: var(--font);
     margin: 0;
     padding: 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 100vh;
   }
 
   .nav-header {
-    width: 100%;
     max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
     gap: 50px;
     padding: 25px;
     border-bottom: 1px solid var(--border);
+    margin-top: 0;
     margin-bottom: 30px;
   }
   .nav-header a {
@@ -62,8 +60,10 @@
     text-align: center;
   }
 
-  .diagram { width: 100%; max-width: 1400px; }
-  .diagram svg { width: 100%; height: auto; display: block; }
+  /* A diagram has a fixed size, so browser zoom enlarges it; a wide one scrolls sideways. */
+  .diagram { max-width: 1100px; margin: 0 auto; }
+  .diagram:has(svg) { max-width: none; }
+  .diagram svg { display: block; }
 
   /* Shapes */
   .entity rect {
@@ -113,13 +113,10 @@
     stroke-linejoin: round;
   }
 
-  .legend text { fill: #6f78a0; font-size: 12px; font-family: var(--font); }
-  .legend rect.sw { fill: var(--entity); stroke: var(--border); }
-  .legend circle.sw { fill: var(--process); stroke: var(--accent); stroke-width: 1.5; }
 
   .notes {
     max-width: 900px;
-    margin-top: 30px;
+    margin: 30px auto 0;
     font-size: 0.8rem;
     color: #7a83aa;
     line-height: 1.7;
@@ -130,22 +127,19 @@
   .flow-label a { cursor: pointer; }
   tspan.lk { fill: #a8b2e0; text-decoration: underline; text-decoration-style: dotted; }
   .flow-label a:hover tspan.lk { fill: #ffffff; }
-</style>
-<style>
-  .cat-band { fill-opacity: 0.13; stroke-opacity: 0.55; stroke-width: 1.5; }
-  .cat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
   .store line { stroke: #4a8a4a; stroke-width: 2; }
   .store:hover line { stroke: #7ada7a; }
   .store .s-name { fill: #a8e6a8; font-size: 13px; }
   a.store { cursor: pointer; text-decoration: none; }
   .process .p-name { font-size: 12.5px; }
-  .process .p-app { fill: #c8d0ea; font-size: 12px; font-style: italic; text-anchor: middle; }
+  .process .p-app { font-size: 10px; font-style: italic; }
   .flow-label { font-size: 12px; }
-  .flow-label a { cursor: pointer; }
-  tspan.lk { fill: #a8b2e0; text-decoration: underline; text-decoration-style: dotted; }
-  .flow-label a:hover tspan.lk { fill: #ffffff; }
+  .module .p-id { fill: #e0b868; font-size: 12px; letter-spacing: 1px; }
+  .off-page { fill: #8b93b8; font-size: 12px; text-anchor: middle; }
+  .cat-band { fill-opacity: 0.13; stroke-opacity: 0.55; stroke-width: 1.5; }
+  .cat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
   .nav-header .spec-link { margin-left: auto; }
-  .diagram { max-width: 1360px; }
+  .diagram svg { margin: 0 auto; }
 </style>
 </head>
 <body>
@@ -158,85 +152,86 @@
 <h1>Level 2 &mdash; CPI Explorer</h1>
 
 <div class="diagram">
-<svg viewBox="0 0 1360 700" role="img" aria-label="Level 2 for CPI Explorer: three processes reading two data stores. No process writes a data store. Amber circles are the shared modules its processes call.">
+<svg width="1923" height="880" viewBox="0 0 1479 677" role="img" aria-label="Level 2 for CPI Explorer: three processes reading two data stores. No process writes a data store. Amber circles are the shared modules its processes call.">
   <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#55558c"/></marker></defs>
-  <path class="flow" d="M 260.0 250.0 Q 326.3 262.6 385.4 295.3" marker-end="url(#a1)"/>
-  <path class="flow" d="M 260.0 380.0 Q 319.1 347.3 385.4 334.7" marker-end="url(#a1)"/>
-  <path class="flow" d="M 492.7 341.2 Q 596.8 394.5 679.1 477.7" marker-end="url(#a1)"/>
-  <text class="flow-label" x="655" y="437" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#monthly-cpi-u"><tspan class="lk">monthly CPI-U</tspan></a></text>
-  <path class="flow" d="M 480.9 357.3 Q 585.0 410.7 667.3 493.8" marker-end="url(#a1)"/>
-  <text class="flow-label" x="643" y="453" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#daily-ref-cpi"><tspan class="lk">daily Ref CPI</tspan></a></text>
-  <path class="flow" d="M 498.0 305.0 Q 705.0 271.9 912.0 305.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="837" y="281" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#monthly-cpi-u"><tspan class="lk">monthly CPI-U</tspan></a></text>
-  <path class="flow" d="M 498.0 325.0 Q 705.0 291.9 912.0 325.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="837" y="301" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#daily-ref-cpi"><tspan class="lk">daily Ref CPI</tspan></a></text>
-  <path class="flow" d="M 764.8 483.2 Q 834.5 404.7 925.2 351.8" marker-end="url(#a1)"/>
-  <text class="flow-label" x="900" y="392" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#cpi-series"><tspan class="lk">CPI series</tspan></a></text>
-  <path class="flow" d="M 1031.0 315.0 Q 1108.0 302.7 1185.0 315.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="1109" y="301" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#charts-and-tables"><tspan class="lk">charts and tables</tspan></a></text>
-  <path class="flow" d="M 1185.0 385.0 Q 1101.1 383.0 1022.0 355.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="1109" y="397" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#view-selections"><tspan class="lk">view selections</tspan></a></text>
-  <path class="flow" d="M 1185.0 520.0 Q 983.0 552.3 781.0 520.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="984" y="508" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#view-selections"><tspan class="lk">view selections</tspan></a></text>
-  <path class="flow" d="M 460.0 261.0 Q 815.2 157.5 1185.0 170.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="800" y="205" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#charts-and-tables"><tspan class="lk">charts and tables</tspan></a></text>
-  <g class="entity"><rect x="1190" y="100" width="145" height="520" rx="3"/><text class="e-name" x="1262.5" y="350">User</text></g>
-  <path class="flow" d="M 444.1 212.0 Q 446.8 234.7 442.3 257.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 1053.7 254.9 Q 1037.5 270.9 1017.1 281.1" marker-end="url(#a1)"/>
-  <path class="flow" d="M 1036.6 415.6 Q 1015.1 392.3 1002.0 363.4" marker-end="url(#a1)"/>
-  <path class="flow" d="M 966.9 152.0 Q 976.3 204.3 968.9 257.0" marker-end="url(#a1)"/>
-  <a class="store" href="DFD_STORE_S8.html">
-    <rect x="40" y="230" width="215" height="40" fill="transparent" stroke="none"/>
-    <line x1="40" y1="230" x2="255" y2="230"/>
-    <line x1="40" y1="270" x2="255" y2="270"/>
-    <text class="s-name" x="147.5" y="255">CPI (S8)</text>
-  </a>
-  <a class="store" href="DFD_STORE_S3.html">
-    <rect x="40" y="360" width="215" height="40" fill="transparent" stroke="none"/>
-    <line x1="40" y1="360" x2="255" y2="360"/>
-    <line x1="40" y1="400" x2="255" y2="400"/>
-    <text class="s-name" x="147.5" y="385">Ref CPI (S3)</text>
-  </a>
+  <path class="flow" d="M 190.0 244.0 L 200.0 244.0 L 200.0 197.0 L 267.8 197.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 190.0 168.0 L 260.0 168.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 368.2 139.0 L 1268.8 139.0 L 1268.8 336.0 L 1328.8 336.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 190.0 66.0 L 200.0 66.0 L 200.0 139.0 L 267.8 139.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1328.8 361.0 L 1278.8 361.0 L 1278.8 618.0 L 712.0 618.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1328.8 353.0 L 1268.8 353.0 L 1268.8 382.0 L 1076.8 382.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1076.8 344.0 L 1328.8 344.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 894.0 491.0 L 904.0 491.0 L 904.0 382.0 L 967.2 382.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 894.0 363.0 L 964.0 363.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 894.0 235.0 L 904.0 235.0 L 904.0 344.0 L 967.2 344.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 368.2 197.0 L 539.2 197.0 L 539.2 599.0 L 599.2 599.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 376.0 168.0 L 386.0 168.0 L 386.0 164.0 L 914.0 164.0 L 914.0 324.0 L 979.1 324.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 712.0 580.0 L 725.2 580.0 L 725.2 593.0 L 914.0 593.0 L 914.0 402.0 L 979.1 402.0" marker-end="url(#a1)"/>
   <a class="process" href="viewer.html#/md/CpiExplorer/knowledge/7.1_Load_CPI_Data.md">
-    <circle cx="440" cy="315" r="58"/>
-    <text class="p-id" x="440" y="295">7.1</text>
-    <text class="p-name" x="440" y="316">Load CPI</text>
-    <text class="p-name" x="440" y="332">data</text>
+    <circle cx="318" cy="168" r="58"/>
+    <text class="p-id" x="318" y="146">7.1</text>
+    <text class="p-name" x="318" y="165">Load CPI</text>
+    <text class="p-name" x="318" y="181">data</text>
   </a>
   <a class="process" href="viewer.html#/md/CpiExplorer/knowledge/7.2_Calculate_CPI_Series.md">
-    <circle cx="720" cy="520" r="58"/>
-    <text class="p-id" x="720" y="500">7.2</text>
-    <text class="p-name" x="720" y="521">Calculate</text>
-    <text class="p-name" x="720" y="537">CPI series</text>
+    <circle cx="657.2" cy="599" r="58"/>
+    <text class="p-id" x="657.2" y="577">7.2</text>
+    <text class="p-name" x="657.2" y="596">Calculate</text>
+    <text class="p-name" x="657.2" y="612">CPI series</text>
   </a>
   <a class="process" href="viewer.html#/md/CpiExplorer/knowledge/7.3_Render_CPI_Chart.md">
-    <circle cx="970" cy="315" r="58"/>
-    <text class="p-id" x="970" y="295">7.3</text>
-    <text class="p-name" x="970" y="316">Render CPI</text>
-    <text class="p-name" x="970" y="332">chart</text>
+    <circle cx="1022" cy="363" r="58"/>
+    <text class="p-id" x="1022" y="341">7.3</text>
+    <text class="p-name" x="1022" y="360">Render CPI</text>
+    <text class="p-name" x="1022" y="376">chart</text>
   </a>
+  <a class="store" href="DFD_STORE_S8.html">
+    <rect x="20" y="224" width="170" height="40" fill="transparent" stroke="none"/>
+    <line x1="20" y1="224" x2="190" y2="224"/>
+    <line x1="20" y1="264" x2="190" y2="264"/>
+    <text class="s-name" x="105" y="249">CPI (S8)</text>
+  </a>
+  <a class="store" href="DFD_STORE_S3.html">
+    <rect x="20" y="148" width="170" height="40" fill="transparent" stroke="none"/>
+    <line x1="20" y1="148" x2="190" y2="148"/>
+    <line x1="20" y1="188" x2="190" y2="188"/>
+    <text class="s-name" x="105" y="173">Ref CPI (S3)</text>
+  </a>
+  <g class="entity">
+    <rect x="1328.8" y="328" width="130" height="41" rx="3"/>
+    <text class="e-name" x="1393.8" y="353.5">User</text>
+  </g>
   <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m1">
-    <circle cx="446" cy="166" r="46"/>
-    <text class="p-id" x="446" y="152">M1</text>
-    <text class="m-name" x="446" y="169">csv.js</text>
+    <circle cx="144" cy="66" r="46"/>
+    <text class="p-id" x="144" y="52">M1</text>
+    <text class="m-name" x="144" y="71">csv.js</text>
   </a>
   <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m11">
-    <circle cx="1091" cy="228" r="46"/>
-    <text class="p-id" x="1091" y="214">M11</text>
-    <text class="m-name" x="1091" y="231">chart-keys.js</text>
+    <circle cx="848" cy="491" r="46"/>
+    <text class="p-id" x="848" y="477">M11</text>
+    <text class="m-name" x="848" y="496">chart-keys.js</text>
   </a>
   <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m12">
-    <circle cx="1062" cy="454" r="46"/>
-    <text class="p-id" x="1062" y="433">M12</text>
-    <text class="m-name" x="1062" y="450">chart-time-</text>
-    <text class="m-name" x="1062" y="464">axis.js</text>
+    <circle cx="848" cy="363" r="46"/>
+    <text class="p-id" x="848" y="341">M12</text>
+    <text class="m-name" x="848" y="360">chart-time-</text>
+    <text class="m-name" x="848" y="374">axis.js</text>
   </a>
   <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m22">
-    <circle cx="966" cy="106" r="46"/>
-    <text class="p-id" x="966" y="85">M22</text>
-    <text class="m-name" x="966" y="102">date-</text>
-    <text class="m-name" x="966" y="116">picker.js</text>
+    <circle cx="848" cy="235" r="46"/>
+    <text class="p-id" x="848" y="213">M22</text>
+    <text class="m-name" x="848" y="232">date-</text>
+    <text class="m-name" x="848" y="246">picker.js</text>
   </a>
+  <text class="flow-label" x="840" y="130" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#charts-and-tables"><tspan class="lk">charts and tables</tspan></a></text>
+  <text class="flow-label" x="1022" y="634" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#view-selections"><tspan class="lk">view selections</tspan></a></text>
+  <text class="flow-label" x="1204" y="398" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#view-selections"><tspan class="lk">view selections</tspan></a></text>
+  <text class="flow-label" x="1204" y="335" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#charts-and-tables"><tspan class="lk">charts and tables</tspan></a></text>
+  <text class="flow-label" x="488" y="213" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#monthly-cpi-u"><tspan class="lk">monthly CPI-U</tspan></a></text>
+  <text class="flow-label" x="488" y="228" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#daily-ref-cpi"><tspan class="lk">daily Ref CPI</tspan></a></text>
+  <text class="flow-label" x="657" y="180" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#monthly-cpi-u"><tspan class="lk">monthly CPI-U</tspan></a></text>
+  <text class="flow-label" x="657" y="195" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#daily-ref-cpi"><tspan class="lk">daily Ref CPI</tspan></a></text>
+  <text class="flow-label" x="840" y="584" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#cpi-series"><tspan class="lk">CPI series</tspan></a></text>
 </svg>
 </div>
 

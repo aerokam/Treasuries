@@ -24,21 +24,19 @@
     font-family: var(--font);
     margin: 0;
     padding: 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 100vh;
   }
 
   .nav-header {
-    width: 100%;
     max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
     gap: 50px;
     padding: 25px;
     border-bottom: 1px solid var(--border);
+    margin-top: 0;
     margin-bottom: 30px;
   }
   .nav-header a {
@@ -62,8 +60,10 @@
     text-align: center;
   }
 
-  .diagram { width: 100%; max-width: 1400px; }
-  .diagram svg { width: 100%; height: auto; display: block; }
+  /* A diagram has a fixed size, so browser zoom enlarges it; a wide one scrolls sideways. */
+  .diagram { max-width: 1100px; margin: 0 auto; }
+  .diagram:has(svg) { max-width: none; }
+  .diagram svg { display: block; }
 
   /* Shapes */
   .entity rect {
@@ -113,13 +113,10 @@
     stroke-linejoin: round;
   }
 
-  .legend text { fill: #6f78a0; font-size: 12px; font-family: var(--font); }
-  .legend rect.sw { fill: var(--entity); stroke: var(--border); }
-  .legend circle.sw { fill: var(--process); stroke: var(--accent); stroke-width: 1.5; }
 
   .notes {
     max-width: 900px;
-    margin-top: 30px;
+    margin: 30px auto 0;
     font-size: 0.8rem;
     color: #7a83aa;
     line-height: 1.7;
@@ -130,6 +127,19 @@
   .flow-label a { cursor: pointer; }
   tspan.lk { fill: #a8b2e0; text-decoration: underline; text-decoration-style: dotted; }
   .flow-label a:hover tspan.lk { fill: #ffffff; }
+  .store line { stroke: #4a8a4a; stroke-width: 2; }
+  .store:hover line { stroke: #7ada7a; }
+  .store .s-name { fill: #a8e6a8; font-size: 13px; }
+  a.store { cursor: pointer; text-decoration: none; }
+  .process .p-name { font-size: 12.5px; }
+  .process .p-app { font-size: 10px; font-style: italic; }
+  .flow-label { font-size: 12px; }
+  .module .p-id { fill: #e0b868; font-size: 12px; letter-spacing: 1px; }
+  .off-page { fill: #8b93b8; font-size: 12px; text-anchor: middle; }
+  .cat-band { fill-opacity: 0.13; stroke-opacity: 0.55; stroke-width: 1.5; }
+  .cat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
+  .nav-header .spec-link { margin-left: auto; }
+  .diagram svg { margin: 0 auto; }
 </style>
 </head>
 <body>
@@ -141,169 +151,113 @@
 <h1>Context Diagram</h1>
 
 <div class="diagram">
-<svg viewBox="0 0 1400 1080" role="img" aria-label="Context diagram: seventeen external data sources and the user exchange data flows with the Treasury Investors Portal.">
-  <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#55558c"/>
-    </marker>
-  </defs>
-
-  <!-- Legend -->
-  <g class="legend">
-    <rect class="sw" x="1150" y="42" width="28" height="15" rx="2"/>
-    <text x="1188" y="54" text-anchor="start">external entity</text>
-    <circle class="sw" cx="1164" cy="80" r="9"/>
-    <text x="1188" y="85" text-anchor="start">process</text>
+<svg width="1370" height="1361" viewBox="0 0 1054 1047" role="img" aria-label="Context diagram: the external data sources and the user exchange data flows with the Treasury Investors Portal.">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#55558c"/></marker></defs>
+  <path class="flow" d="M 213.6 135.0 L 490.0 135.0 L 490.0 432.0 L 536.0 432.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 213.6 220.0 L 480.0 220.0 L 480.0 441.0 L 529.0 441.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 213.6 306.0 L 470.0 306.0 L 470.0 450.0 L 524.3 450.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 213.6 383.0 L 460.0 383.0 L 460.0 459.0 L 521.5 459.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 213.6 468.0 L 520.1 468.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 213.6 554.0 L 460.0 554.0 L 460.0 476.0 L 520.1 476.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 213.6 631.0 L 470.0 631.0 L 470.0 485.0 L 521.5 485.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 213.6 716.0 L 480.0 716.0 L 480.0 494.0 L 524.3 494.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 213.6 810.0 L 490.0 810.0 L 490.0 503.0 L 529.0 503.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 213.6 904.0 L 500.0 904.0 L 500.0 512.0 L 536.0 512.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 213.6 998.0 L 510.0 998.0 L 510.0 521.0 L 547.0 521.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 213.6 49.0 L 500.0 49.0 L 500.0 423.0 L 547.0 423.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 904.0 466.0 L 844.0 466.0 L 844.0 491.0 L 632.8 491.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 632.8 453.0 L 904.0 453.0" marker-end="url(#a1)"/>
+  <g class="entity">
+    <rect x="904" y="439" width="130" height="41" rx="3"/>
+    <text class="e-name" x="969" y="464.5">User</text>
   </g>
-
-  <!-- Flows: the data sources into the process -->
-  <line class="flow" x1="290" y1="66" x2="630.7" y2="385.1" marker-end="url(#arrow)"/>
-  <line class="flow" x1="290" y1="162" x2="622.3" y2="395.4" marker-end="url(#arrow)"/>
-  <line class="flow" x1="290" y1="238" x2="615.6" y2="406.4" marker-end="url(#arrow)"/>
-  <line class="flow" x1="290" y1="258" x2="614.0" y2="409.7" marker-end="url(#arrow)"/>
-  <line class="flow" x1="290" y1="278" x2="612.4" y2="413.2" marker-end="url(#arrow)"/>
-  <line class="flow" x1="290" y1="354" x2="607.5" y2="428.3" marker-end="url(#arrow)"/>
-  <line class="flow" x1="290" y1="439" x2="605.0" y2="447.5" marker-end="url(#arrow)"/>
-  <line class="flow" x1="290" y1="461" x2="605.0" y2="452.5" marker-end="url(#arrow)"/>
-  <line class="flow" x1="290" y1="535" x2="607.0" y2="469.3" marker-end="url(#arrow)"/>
-  <line class="flow" x1="290" y1="557" x2="608.1" y2="474.0" marker-end="url(#arrow)"/>
-  <line class="flow" x1="290" y1="642" x2="614.0" y2="490.3" marker-end="url(#arrow)"/>
-  <line class="flow" x1="290" y1="738" x2="622.3" y2="504.6" marker-end="url(#arrow)"/>
-  <line class="flow" x1="290" y1="834" x2="630.7" y2="514.9" marker-end="url(#arrow)"/>
-  <line class="flow" x1="290" y1="930" x2="638.3" y2="522.2" marker-end="url(#arrow)"/>
-  <line class="flow" x1="290" y1="1026" x2="644.9" y2="527.4" marker-end="url(#arrow)"/>
-
-  <!-- Flows: fund providers E7-E12 share one flow -->
-  <line class="flow" x1="1140" y1="210" x2="1010" y2="450"/>
-  <line class="flow" x1="1140" y1="306" x2="1010" y2="450"/>
-  <line class="flow" x1="1140" y1="402" x2="1010" y2="450"/>
-  <line class="flow" x1="1140" y1="498" x2="1010" y2="450"/>
-  <line class="flow" x1="1140" y1="594" x2="1010" y2="450"/>
-  <line class="flow" x1="1140" y1="690" x2="1010" y2="450"/>
-  <line class="flow" x1="1010" y1="450" x2="797" y2="450" marker-end="url(#arrow)"/>
-
-  <!-- Flows: user -->
-  <line class="flow" x1="675" y1="82" x2="675" y2="356" marker-end="url(#arrow)"/>
-  <line class="flow" x1="725" y1="358" x2="725" y2="84" marker-end="url(#arrow)"/>
-  <line class="flow" x1="775" y1="358" x2="775" y2="84" marker-end="url(#arrow)"/>
-
-  <!-- Flow labels -->
-  <text class="flow-label" x="318" y="84.2" transform="rotate(43.1, 318, 92.2)"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#fedinvest-daily-price-list"><tspan class="lk">FedInvest daily price list</tspan></a></text>
-  <text class="flow-label" x="318" y="173.7" transform="rotate(35.1, 318, 181.7)"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#daily-ref-cpi"><tspan class="lk">daily Ref CPI</tspan></a></text>
-  <text class="flow-label" x="318" y="243.5" transform="rotate(27.3, 318, 251.5)"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#auction-results"><tspan class="lk">auction results</tspan></a></text>
-  <text class="flow-label" x="318" y="262.3" transform="rotate(25.1, 318, 270.3)"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#tips-reference-data"><tspan class="lk">TIPS reference data</tspan></a></text>
-  <text class="flow-label" x="318" y="281.1" transform="rotate(22.8, 318, 289.1)"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#upcoming-auctions"><tspan class="lk">upcoming auctions</tspan></a></text>
-  <text class="flow-label" x="318" y="352.6" transform="rotate(13.2, 318, 360.6)"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#auction-results"><tspan class="lk">auction results</tspan></a></text>
-  <text class="flow-label" x="318" y="431.8" transform="rotate(1.5, 318, 439.8)"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#monthly-cpi-u"><tspan class="lk">monthly CPI-U</tspan></a></text>
-  <text class="flow-label" x="318" y="452.2" transform="rotate(-1.5, 318, 460.2)"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#cpi-release-schedule"><tspan class="lk">CPI release schedule</tspan></a></text>
-  <text class="flow-label" x="318" y="521.0" transform="rotate(-11.7, 318, 529.0)"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#market-yields"><tspan class="lk">market yields</tspan></a></text>
-  <text class="flow-label" x="318" y="541.4" transform="rotate(-14.6, 318, 549.4)"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#live-quotes"><tspan class="lk">live quotes</tspan></a></text>
-  <text class="flow-label" x="318" y="620.9" transform="rotate(-25.1, 318, 628.9)"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#market-quotes"><tspan class="lk">market quotes</tspan></a></text>
-  <text class="flow-label" x="318" y="710.3" transform="rotate(-35.1, 318, 718.3)"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#gsw-curve-parameters"><tspan class="lk">GSW curve parameters</tspan></a></text>
-  <text class="flow-label" x="318" y="799.8" transform="rotate(-43.1, 318, 807.8)"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#tentative-auction-schedule"><tspan class="lk">tentative auction schedule</tspan></a></text>
-  <text class="flow-label" x="318" y="889.2" transform="rotate(-49.5, 318, 897.2)"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#cmt-rates"><tspan class="lk">CMT rates</tspan></a></text>
-  <text class="flow-label" x="318" y="978.7" transform="rotate(-54.6, 318, 986.7)"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#holiday-recommendations"><tspan class="lk">holiday recommendations</tspan></a></text>
-
-  <text class="flow-label" x="902" y="438" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#fund-holdings"><tspan class="lk">fund holdings</tspan></a></text>
-
-  <text class="flow-label" x="663" y="196" text-anchor="end"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#app-inputs"><tspan class="lk">app inputs</tspan></a></text>
-  <text class="flow-label" x="737" y="196"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#app-outputs"><tspan class="lk">app outputs</tspan></a></text>
-  <text class="flow-label" x="787" y="300"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#downloaded-data-sets"><tspan class="lk">downloaded data sets</tspan></a></text>
-
-  <!-- External entities: the data sources -->
+  <a class="process" href="DFD_LEVEL1.html">
+    <circle cx="578" cy="472" r="58"/>
+    <text class="p-id" x="578" y="450">0</text>
+    <text class="p-name" x="578" y="469">Treasury Investors</text>
+    <text class="p-name" x="578" y="485">Portal</text>
+  </a>
   <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#e1">
-    <rect x="30" y="40" width="260" height="52" rx="3"/>
-    <text class="e-name" x="160" y="72">FedInvest</text>
-  </a>
-  <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#e2">
-    <rect x="30" y="136" width="260" height="52" rx="3"/>
-    <text class="e-name" x="160" y="168">TreasuryDirect SecIndex</text>
-  </a>
-  <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#e3">
-    <rect x="30" y="232" width="260" height="52" rx="3"/>
-    <text class="e-name" x="160" y="264">FiscalData</text>
-  </a>
-  <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#e15">
-    <rect x="30" y="328" width="260" height="52" rx="3"/>
-    <text class="e-name" x="160" y="360">TreasuryDirect</text>
-  </a>
-  <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#e4">
-    <rect x="30" y="424" width="260" height="52" rx="3"/>
-    <text class="e-name" x="160" y="456">BLS</text>
-  </a>
-  <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#e5">
-    <rect x="30" y="520" width="260" height="52" rx="3"/>
-    <text class="e-name" x="160" y="552">CNBC</text>
+    <rect x="83.6" y="114" width="130" height="41" rx="3"/>
+    <text class="e-name" x="148.6" y="139.5">FedInvest (E1)</text>
   </a>
   <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#e6">
-    <rect x="30" y="616" width="260" height="52" rx="3"/>
-    <text class="e-name" x="160" y="648">Market quotes source</text>
+    <rect x="83.6" y="191" width="130" height="58" rx="3"/>
+    <text class="e-name" x="148.6" y="216.5">Market quotes</text>
+    <text class="e-name" x="148.6" y="233.5">source (E6)</text>
   </a>
-  <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#e13">
-    <rect x="30" y="712" width="260" height="52" rx="3"/>
-    <text class="e-name" x="160" y="744">Federal Reserve FEDS 2008-05</text>
+  <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#e3">
+    <rect x="77.6" y="285" width="136" height="41" rx="3"/>
+    <text class="e-name" x="145.6" y="310.5">FiscalData (E3)</text>
+  </a>
+  <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#e15">
+    <rect x="41.599999999999994" y="362" width="172" height="41" rx="3"/>
+    <text class="e-name" x="127.6" y="387.5">TreasuryDirect (E15)</text>
   </a>
   <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#e14">
-    <rect x="30" y="808" width="260" height="52" rx="3"/>
-    <text class="e-name" x="160" y="840">Treasury Tentative Auction Schedule</text>
+    <rect x="27.19999999999999" y="439" width="186.4" height="58" rx="3"/>
+    <text class="e-name" x="120.39999999999999" y="464.5">Treasury Tentative</text>
+    <text class="e-name" x="120.39999999999999" y="481.5">Auction Schedule (E14)</text>
+  </a>
+  <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#e5">
+    <rect x="83.6" y="533" width="130" height="41" rx="3"/>
+    <text class="e-name" x="148.6" y="558.5">CNBC (E5)</text>
+  </a>
+  <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#e4">
+    <rect x="83.6" y="610" width="130" height="41" rx="3"/>
+    <text class="e-name" x="148.6" y="635.5">BLS (E4)</text>
+  </a>
+  <a class="entity" href="DFD_FUND_PROVIDERS.html">
+    <rect x="83.6" y="687" width="130" height="58" rx="3"/>
+    <text class="e-name" x="148.6" y="712.5">Fund providers</text>
+    <text class="e-name" x="148.6" y="729.5">(E7-E12)</text>
+  </a>
+  <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#e13">
+    <rect x="56" y="781" width="157.6" height="58" rx="3"/>
+    <text class="e-name" x="134.8" y="806.5">Federal Reserve</text>
+    <text class="e-name" x="134.8" y="823.5">FEDS 2008-05 (E13)</text>
+  </a>
+  <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#e2">
+    <rect x="83.6" y="875" width="130" height="58" rx="3"/>
+    <text class="e-name" x="148.6" y="900.5">TreasuryDirect</text>
+    <text class="e-name" x="148.6" y="917.5">SecIndex (E2)</text>
   </a>
   <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#e16">
-    <rect x="30" y="904" width="260" height="52" rx="3"/>
-    <text class="e-name" x="160" y="936">Treasury Par Yield Curve Rates</text>
+    <rect x="20" y="969" width="193.6" height="58" rx="3"/>
+    <text class="e-name" x="116.8" y="994.5">Treasury Par</text>
+    <text class="e-name" x="116.8" y="1011.5">Yield Curve Rates (E16)</text>
   </a>
   <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#e17">
-    <rect x="30" y="1000" width="260" height="52" rx="3"/>
-    <text class="e-name" x="160" y="1032">SIFMA U.S. Holiday Recommendations</text>
+    <rect x="34.39999999999998" y="20" width="179.20000000000002" height="58" rx="3"/>
+    <text class="e-name" x="123.99999999999999" y="45.5">SIFMA U.S. Holiday</text>
+    <text class="e-name" x="123.99999999999999" y="62.5">Recommendations (E17)</text>
   </a>
-
-  <!-- External entities: fund providers E7-E12 -->
-  <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#e7">
-    <rect x="1140" y="184" width="230" height="52" rx="3"/>
-    <text class="e-name" x="1255" y="216">Vanguard Advisors</text>
-  </a>
-  <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#e8">
-    <rect x="1140" y="280" width="230" height="52" rx="3"/>
-    <text class="e-name" x="1255" y="312">fminvest.com</text>
-  </a>
-  <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#e9">
-    <rect x="1140" y="376" width="230" height="52" rx="3"/>
-    <text class="e-name" x="1255" y="408">PIMCO</text>
-  </a>
-  <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#e10">
-    <rect x="1140" y="472" width="230" height="52" rx="3"/>
-    <text class="e-name" x="1255" y="504">Schwab Asset Management</text>
-  </a>
-  <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#e11">
-    <rect x="1140" y="568" width="230" height="52" rx="3"/>
-    <text class="e-name" x="1255" y="600">BondBloxx</text>
-  </a>
-  <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#e12">
-    <rect x="1140" y="664" width="230" height="52" rx="3"/>
-    <text class="e-name" x="1255" y="696">BlackRock iShares</text>
-  </a>
-
-  <!-- External entity: the user -->
-  <g class="entity">
-    <rect x="585" y="30" width="230" height="52" rx="3"/>
-    <text class="e-name" x="700" y="62">User</text>
-  </g>
-
-  <!-- Process 0 -->
-  <a class="process" href="DFD_LEVEL1.html">
-    <circle cx="700" cy="450" r="95"/>
-    <text class="p-id" x="700" y="424">0</text>
-    <text class="p-name" x="700" y="448">Treasury Investors</text>
-    <text class="p-name" x="700" y="468">Portal</text>
-  </a>
-
+  <text class="flow-label" x="367" y="151" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#fedinvest-daily-price-list"><tspan class="lk">FedInvest daily price list</tspan></a></text>
+  <text class="flow-label" x="367" y="236" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#market-quotes"><tspan class="lk">market quotes</tspan></a></text>
+  <text class="flow-label" x="367" y="322" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#auction-results"><tspan class="lk">auction results</tspan></a></text>
+  <text class="flow-label" x="367" y="337" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#tips-reference-data"><tspan class="lk">TIPS reference data</tspan></a></text>
+  <text class="flow-label" x="367" y="352" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#upcoming-auctions"><tspan class="lk">upcoming auctions</tspan></a></text>
+  <text class="flow-label" x="367" y="399" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#auction-results"><tspan class="lk">auction results</tspan></a></text>
+  <text class="flow-label" x="367" y="484" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#tentative-auction-schedule"><tspan class="lk">tentative auction schedule</tspan></a></text>
+  <text class="flow-label" x="367" y="570" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#market-yields"><tspan class="lk">market yields</tspan></a></text>
+  <text class="flow-label" x="367" y="585" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#live-quotes"><tspan class="lk">live quotes</tspan></a></text>
+  <text class="flow-label" x="367" y="647" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#monthly-cpi-u"><tspan class="lk">monthly CPI-U</tspan></a></text>
+  <text class="flow-label" x="367" y="662" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#cpi-release-schedule"><tspan class="lk">CPI release schedule</tspan></a></text>
+  <text class="flow-label" x="367" y="732" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#fund-holdings"><tspan class="lk">fund holdings</tspan></a></text>
+  <text class="flow-label" x="367" y="826" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#gsw-curve-parameters"><tspan class="lk">GSW curve parameters</tspan></a></text>
+  <text class="flow-label" x="367" y="920" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#daily-ref-cpi"><tspan class="lk">daily Ref CPI</tspan></a></text>
+  <text class="flow-label" x="367" y="1014" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#cmt-rates"><tspan class="lk">CMT rates</tspan></a></text>
+  <text class="flow-label" x="367" y="65" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#holiday-recommendations"><tspan class="lk">holiday recommendations</tspan></a></text>
+  <text class="flow-label" x="770" y="507" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#app-inputs"><tspan class="lk">app inputs</tspan></a></text>
+  <text class="flow-label" x="770" y="429" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#app-outputs"><tspan class="lk">app outputs</tspan></a></text>
+  <text class="flow-label" x="770" y="444" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#downloaded-data-sets"><tspan class="lk">downloaded data sets</tspan></a></text>
 </svg>
 </div>
 
 <p class="notes">
   Process 0 is the whole system. Its data stores are inside it, so they are drawn where they are first shared rather than here.
-  Each of the six fund providers supplies fund holdings together with that fund’s expense ratio and SEC yield.
-  Click any shape to reach its spec: an external entity opens its field-level composition in the <a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md">Data Dictionary</a>.
-  Each flow is named by the one structure it holds. Click a flow name for its definition in <a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#6.0-data-flows">Data Dictionary &sect;6.0</a>. FiscalData supplies three structures, so it has three flows, and CNBC supplies two. FiscalData and TreasuryDirect both supply auction results.
+  The six fund providers are one box, which opens them one by one.
+  Click a flow name for its definition in <a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#6.0-data-flows">Data Dictionary &sect;6.0</a>.
 </p>
 
 </body>

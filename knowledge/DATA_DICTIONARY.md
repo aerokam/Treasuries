@@ -487,9 +487,9 @@
   | `Price Spread %` | the price spread of [Bid and Ask Spreads](#bid-and-ask-spreads), as a percentage |
 
 - <a id="s16"></a>**Bond holidays (S16)**, `BondHolidaysSifma.csv` = `{ Date + Holiday_Name }`
-  *R2 key `misc/BondHolidaysSifma.csv` ([View Preview](https://pub-ba11062b177640459f72e0a88d0261ae.r2.dev/misc/BondHolidaysSifma.csv)). The weekday full closes of the US bond market that [SIFMA U.S. Holiday Recommendations (E17)](#e17) recommends, for every year it states, which is the eleven base US market holidays plus New Year's Day. A holiday SIFMA recommends only an early close for is not in it. Written by [1.19 Update bond holidays](./1.19_Update_Bond_Holidays.md). No header row. `Date` is written as `"Weekday, Month D, YYYY"`. Backs the [Bond Holiday](#bond-holiday) term.*
+  *R2 key `misc/BondHolidaysSifma.csv` ([View Preview](https://pub-ba11062b177640459f72e0a88d0261ae.r2.dev/misc/BondHolidaysSifma.csv)). The weekday full closes of the US bond market that [SIFMA U.S. Holiday Recommendations (E17)](#e17) recommends, for every year it states, which is the eleven base US market holidays plus New Year's Day. A holiday SIFMA recommends only an early close for is not in it. No header row. `Date` is written as `"Weekday, Month D, YYYY"`. Backs the [Bond Holiday](#bond-holiday) term.*
 - <a id="s18"></a>**Intraday archive (S18)**, `{YYYYMMDD}.json` = `@Symbol + @Date + { Feed: { TimeRange + { TradeTime + Close } } } + FetchedAtET`
-  *R2 key `Treasuries/yields-history/intraday-raw/{symbol}/{YYYYMMDD}.json`. One immutable daily snapshot per symbol of the raw feeds [CNBC (E5)](#e5) &middot; [CPI (S8)](#s8) served that day, and `FetchedAtET`, the wall-clock time the snapshot was taken.*
+  *R2 key `Treasuries/yields-history/intraday-raw/{symbol}/{YYYYMMDD}.json`. One immutable daily snapshot per symbol of the raw feeds [CNBC (E5)](#e5) served that day, and `FetchedAtET`, the wall-clock time the snapshot was taken.*
 - <a id="s19"></a>**CPI release schedule (S19)**, `CpiReleaseSchedule.csv` = `{ Reference Month + @Release Date + Release Time }`
   *R2 key `bls/CpiReleaseSchedule.csv` ([View Preview](https://pub-ba11062b177640459f72e0a88d0261ae.r2.dev/bls/CpiReleaseSchedule.csv)). Header row first, then one row per release of the [Monthly CPI-U](#monthly-cpi-u) that [BLS (E4)](#e4) lists, ascending by `Release Date`. The store holds the latest schedule only: each write replaces the previous contents.*
 
@@ -1153,9 +1153,9 @@ Some values are true only until Treasury issues more TIPS. Left inline as approx
 - <a id="tips-reference-data"></a>**TIPS Reference Data** = *the TIPS security records of* [FiscalData (E3)](#e3)
 - <a id="monthly-cpi-u"></a>**Monthly CPI-U** = [BLS (E4)](#e4)
 - <a id="cpi-release-schedule"></a>**CPI Release Schedule** = `{ Reference_Month + Release_Date + Release_Time }` of [BLS (E4)](#e4)
-- <a id="market-yields"></a>**Market Yields** = [CNBC (E5)](#e5) &middot; [CPI (S8)](#s8) chart-bar feed
+- <a id="market-yields"></a>**Market Yields** = [CNBC (E5)](#e5)'s chart-bar feed
 - <a id="market-quotes"></a>**Market Quotes** = [Market quotes source (E6)](#e6)
-- <a id="live-quotes"></a>**Live Quotes** = [CNBC (E5)](#e5) &middot; [CPI (S8)](#s8) quote service
+- <a id="live-quotes"></a>**Live Quotes** = [CNBC (E5)](#e5)'s quote service
 - <a id="fund-holdings"></a>**Fund Holdings** = `[ Vanguard Advisors (E7) | fminvest.com (E8) | PIMCO (E9) | Schwab Asset Management holdings export (E10) | BondBloxx product-page holdings table (E11) | BlackRock iShares (E12) ]`
 - <a id="gsw-curve-parameters"></a>**GSW Curve Parameters** = [Federal Reserve FEDS 2008-05 (E13)](#e13)
 - <a id="cmt-rates"></a>**CMT Rates** = [Treasury Par Yield Curve Rates (E16)](#e16)

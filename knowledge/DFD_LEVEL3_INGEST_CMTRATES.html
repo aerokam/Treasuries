@@ -24,21 +24,19 @@
     font-family: var(--font);
     margin: 0;
     padding: 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 100vh;
   }
 
   .nav-header {
-    width: 100%;
     max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
     gap: 50px;
     padding: 25px;
     border-bottom: 1px solid var(--border);
+    margin-top: 0;
     margin-bottom: 30px;
   }
   .nav-header a {
@@ -62,8 +60,10 @@
     text-align: center;
   }
 
-  .diagram { width: 100%; max-width: 1400px; }
-  .diagram svg { width: 100%; height: auto; display: block; }
+  /* A diagram has a fixed size, so browser zoom enlarges it; a wide one scrolls sideways. */
+  .diagram { max-width: 1100px; margin: 0 auto; }
+  .diagram:has(svg) { max-width: none; }
+  .diagram svg { display: block; }
 
   /* Shapes */
   .entity rect {
@@ -113,13 +113,10 @@
     stroke-linejoin: round;
   }
 
-  .legend text { fill: #6f78a0; font-size: 12px; font-family: var(--font); }
-  .legend rect.sw { fill: var(--entity); stroke: var(--border); }
-  .legend circle.sw { fill: var(--process); stroke: var(--accent); stroke-width: 1.5; }
 
   .notes {
     max-width: 900px;
-    margin-top: 30px;
+    margin: 30px auto 0;
     font-size: 0.8rem;
     color: #7a83aa;
     line-height: 1.7;
@@ -130,22 +127,19 @@
   .flow-label a { cursor: pointer; }
   tspan.lk { fill: #a8b2e0; text-decoration: underline; text-decoration-style: dotted; }
   .flow-label a:hover tspan.lk { fill: #ffffff; }
-</style>
-<style>
-  .cat-band { fill-opacity: 0.13; stroke-opacity: 0.55; stroke-width: 1.5; }
-  .cat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
   .store line { stroke: #4a8a4a; stroke-width: 2; }
   .store:hover line { stroke: #7ada7a; }
   .store .s-name { fill: #a8e6a8; font-size: 13px; }
   a.store { cursor: pointer; text-decoration: none; }
   .process .p-name { font-size: 12.5px; }
-  .process .p-app { fill: #c8d0ea; font-size: 12px; font-style: italic; text-anchor: middle; }
+  .process .p-app { font-size: 10px; font-style: italic; }
   .flow-label { font-size: 12px; }
-  .flow-label a { cursor: pointer; }
-  tspan.lk { fill: #a8b2e0; text-decoration: underline; text-decoration-style: dotted; }
-  .flow-label a:hover tspan.lk { fill: #ffffff; }
+  .module .p-id { fill: #e0b868; font-size: 12px; letter-spacing: 1px; }
+  .off-page { fill: #8b93b8; font-size: 12px; text-anchor: middle; }
+  .cat-band { fill-opacity: 0.13; stroke-opacity: 0.55; stroke-width: 1.5; }
+  .cat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
   .nav-header .spec-link { margin-left: auto; }
-  .diagram { max-width: 1010px; }
+  .diagram svg { margin: 0 auto; }
 </style>
 </head>
 <body>
@@ -159,44 +153,44 @@
 <h1>Level 3 &mdash; 1.18 Fetch CMT rates</h1>
 
 <div class="diagram">
-<svg viewBox="0 0 1010 208" role="img" aria-label="Level 3: 1.18 Fetch CMT rates, one process with the external entity it reads and the data stores it reads and writes.">
+<svg width="1170" height="216" viewBox="0 0 900 166" role="img" aria-label="Level 3: 1.18 Fetch CMT rates, one process with the external entity it reads and the data stores it reads and writes.">
   <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#55558c"/></marker></defs>
-  <path class="flow" d="M 270.0 56.0 Q 373.0 74.7 476.0 93.3" marker-end="url(#a1)"/>
-  <text class="flow-label" x="276" y="48"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#cmt-rates"><tspan class="lk">CMT rates</tspan></a></text>
-  <path class="flow" d="M 270.0 152.0 Q 373.0 133.3 476.0 114.7" marker-end="url(#a1)"/>
-  <path class="flow" d="M 591.1 82.7 Q 664.6 65.4 738.2 48.2" marker-end="url(#a1)"/>
-  <path class="flow" d="M 741.8 63.8 Q 668.3 81.0 594.7 98.2" marker-end="url(#a1)"/>
-  <path class="flow" d="M 594.7 109.8 Q 668.3 127.0 741.8 144.2" marker-end="url(#a1)"/>
-  <path class="flow" d="M 738.2 159.8 Q 664.6 142.6 591.1 125.3" marker-end="url(#a1)"/>
-  <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#e16">
-    <rect x="75" y="30" width="190" height="52" rx="3"/>
-    <text class="e-name" x="170" y="53">Treasury Par</text>
-    <text class="e-name" x="170" y="69">Yield Curve Rates (E16)</text>
-  </a>
-  <a class="store" href="DFD_STORE_S16.html">
-    <rect x="30" y="132" width="235" height="40" fill="transparent" stroke="none"/>
-    <line x1="30" y1="132" x2="265" y2="132"/>
-    <line x1="30" y1="172" x2="265" y2="172"/>
-    <text class="s-name" x="147.5" y="157">Bond holidays (S16)</text>
+  <path class="flow" d="M 709.6 57.0 L 649.6 57.0 L 649.6 66.0 L 638.3 66.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 709.6 133.0 L 649.6 133.0 L 649.6 113.0 L 627.8 113.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 453.6 116.0 L 463.6 116.0 L 463.6 97.0 L 526.8 97.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 627.8 43.0 L 709.6 43.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 638.3 90.0 L 659.6 90.0 L 659.6 119.0 L 709.6 119.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 213.6 59.0 L 526.8 59.0" marker-end="url(#a1)"/>
+  <a class="process" href="viewer.html#/md/knowledge/1.18_Fetch_CMT_Rates.md">
+    <circle cx="581.6" cy="78" r="58"/>
+    <text class="p-id" x="581.6" y="56">1.18</text>
+    <text class="p-name" x="581.6" y="75">Fetch CMT</text>
+    <text class="p-name" x="581.6" y="91">rates</text>
   </a>
   <a class="store" href="DFD_STORE_S24.html">
-    <rect x="745" y="36" width="235" height="40" fill="transparent" stroke="none"/>
-    <line x1="745" y1="36" x2="980" y2="36"/>
-    <line x1="745" y1="76" x2="980" y2="76"/>
-    <text class="s-name" x="862.5" y="61">CMT rates (S24)</text>
+    <rect x="709.6" y="30" width="170" height="40" fill="transparent" stroke="none"/>
+    <line x1="709.6" y1="30" x2="879.6" y2="30"/>
+    <line x1="709.6" y1="70" x2="879.6" y2="70"/>
+    <text class="s-name" x="794.6" y="55">CMT rates (S24)</text>
   </a>
   <a class="store" href="DFD_STORE_S25.html">
-    <rect x="745" y="132" width="235" height="40" fill="transparent" stroke="none"/>
-    <line x1="745" y1="132" x2="980" y2="132"/>
-    <line x1="745" y1="172" x2="980" y2="172"/>
-    <text class="s-name" x="862.5" y="157">R-CMT rates (S25)</text>
+    <rect x="709.6" y="106" width="170" height="40" fill="transparent" stroke="none"/>
+    <line x1="709.6" y1="106" x2="879.6" y2="106"/>
+    <line x1="709.6" y1="146" x2="879.6" y2="146"/>
+    <text class="s-name" x="794.6" y="131">R-CMT rates (S25)</text>
   </a>
-  <a class="process" href="viewer.html#/md/knowledge/1.18_Fetch_CMT_Rates.md">
-    <circle cx="535" cy="104" r="60"/>
-    <text class="p-id" x="535" y="84">1.18</text>
-    <text class="p-name" x="535" y="105">Fetch CMT</text>
-    <text class="p-name" x="535" y="121">rates</text>
+  <a class="store" href="DFD_STORE_S16.html">
+    <rect x="283.6" y="96" width="170" height="40" fill="transparent" stroke="none"/>
+    <line x1="283.6" y1="96" x2="453.6" y2="96"/>
+    <line x1="283.6" y1="136" x2="453.6" y2="136"/>
+    <text class="s-name" x="368.6" y="121">Bond holidays (S16)</text>
   </a>
+  <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#e16">
+    <rect x="20" y="30" width="193.6" height="58" rx="3"/>
+    <text class="e-name" x="116.8" y="55.5">Treasury Par</text>
+    <text class="e-name" x="116.8" y="72.5">Yield Curve Rates (E16)</text>
+  </a>
+  <text class="flow-label" x="369" y="50" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#cmt-rates"><tspan class="lk">CMT rates</tspan></a></text>
 </svg>
 </div>
 

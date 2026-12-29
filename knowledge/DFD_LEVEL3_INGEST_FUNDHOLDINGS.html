@@ -24,21 +24,19 @@
     font-family: var(--font);
     margin: 0;
     padding: 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 100vh;
   }
 
   .nav-header {
-    width: 100%;
     max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
     gap: 50px;
     padding: 25px;
     border-bottom: 1px solid var(--border);
+    margin-top: 0;
     margin-bottom: 30px;
   }
   .nav-header a {
@@ -62,8 +60,10 @@
     text-align: center;
   }
 
-  .diagram { width: 100%; max-width: 1400px; }
-  .diagram svg { width: 100%; height: auto; display: block; }
+  /* A diagram has a fixed size, so browser zoom enlarges it; a wide one scrolls sideways. */
+  .diagram { max-width: 1100px; margin: 0 auto; }
+  .diagram:has(svg) { max-width: none; }
+  .diagram svg { display: block; }
 
   /* Shapes */
   .entity rect {
@@ -113,13 +113,10 @@
     stroke-linejoin: round;
   }
 
-  .legend text { fill: #6f78a0; font-size: 12px; font-family: var(--font); }
-  .legend rect.sw { fill: var(--entity); stroke: var(--border); }
-  .legend circle.sw { fill: var(--process); stroke: var(--accent); stroke-width: 1.5; }
 
   .notes {
     max-width: 900px;
-    margin-top: 30px;
+    margin: 30px auto 0;
     font-size: 0.8rem;
     color: #7a83aa;
     line-height: 1.7;
@@ -130,22 +127,19 @@
   .flow-label a { cursor: pointer; }
   tspan.lk { fill: #a8b2e0; text-decoration: underline; text-decoration-style: dotted; }
   .flow-label a:hover tspan.lk { fill: #ffffff; }
-</style>
-<style>
-  .cat-band { fill-opacity: 0.13; stroke-opacity: 0.55; stroke-width: 1.5; }
-  .cat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
   .store line { stroke: #4a8a4a; stroke-width: 2; }
   .store:hover line { stroke: #7ada7a; }
   .store .s-name { fill: #a8e6a8; font-size: 13px; }
   a.store { cursor: pointer; text-decoration: none; }
   .process .p-name { font-size: 12.5px; }
-  .process .p-app { fill: #c8d0ea; font-size: 12px; font-style: italic; text-anchor: middle; }
+  .process .p-app { font-size: 10px; font-style: italic; }
   .flow-label { font-size: 12px; }
-  .flow-label a { cursor: pointer; }
-  tspan.lk { fill: #a8b2e0; text-decoration: underline; text-decoration-style: dotted; }
-  .flow-label a:hover tspan.lk { fill: #ffffff; }
+  .module .p-id { fill: #e0b868; font-size: 12px; letter-spacing: 1px; }
+  .off-page { fill: #8b93b8; font-size: 12px; text-anchor: middle; }
+  .cat-band { fill-opacity: 0.13; stroke-opacity: 0.55; stroke-width: 1.5; }
+  .cat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
   .nav-header .spec-link { margin-left: auto; }
-  .diagram { max-width: 1010px; }
+  .diagram svg { margin: 0 auto; }
 </style>
 </head>
 <body>
@@ -159,93 +153,93 @@
 <h1>Level 3 &mdash; 1.14 Enrich fund holdings</h1>
 
 <div class="diagram">
-<svg viewBox="0 0 1010 712" role="img" aria-label="Level 3: 1.14 Enrich fund holdings, one process with the external entities it reads, the data stores it reads and writes and the shared modules it calls.">
+<svg width="1087" height="1256" viewBox="0 0 836 966" role="img" aria-label="Level 3: 1.14 Enrich fund holdings, one process with the external entities it reads, the data stores it reads and writes and the shared modules it calls.">
   <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#55558c"/></marker></defs>
-  <path class="flow" d="M 270.0 164.0 Q 378.2 242.4 486.4 320.8" marker-end="url(#a1)"/>
-  <text class="flow-label" x="276" y="156"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#fedinvest-daily-price-list"><tspan class="lk">FedInvest daily price list</tspan></a></text>
-  <path class="flow" d="M 270.0 260.0 Q 374.3 297.8 478.6 335.6" marker-end="url(#a1)"/>
-  <text class="flow-label" x="276" y="252"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#fund-holdings"><tspan class="lk">fund holdings</tspan></a></text>
-  <path class="flow" d="M 270.0 356.0 Q 372.5 356.0 475.0 356.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 270.0 452.0 Q 374.3 414.2 478.6 376.4" marker-end="url(#a1)"/>
-  <path class="flow" d="M 270.0 548.0 Q 378.2 469.6 486.4 391.2" marker-end="url(#a1)"/>
-  <path class="flow" d="M 595.0 356.0 Q 667.5 356.0 740.0 356.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 438.3 118.6 Q 475.4 209.5 512.4 300.4" marker-end="url(#a1)"/>
-  <path class="flow" d="M 535.0 122.0 Q 535.0 209.0 535.0 296.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 631.7 118.6 Q 594.6 209.5 557.6 300.4" marker-end="url(#a1)"/>
-  <path class="flow" d="M 487.2 590.9 Q 505.1 502.9 523.0 414.8" marker-end="url(#a1)"/>
-  <path class="flow" d="M 582.8 590.9 Q 564.9 502.9 547.0 414.8" marker-end="url(#a1)"/>
-  <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#e1">
-    <rect x="75" y="138" width="190" height="52" rx="3"/>
-    <text class="e-name" x="170" y="169">FedInvest (E1)</text>
-  </a>
-  <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#fund-holdings">
-    <rect x="75" y="234" width="190" height="52" rx="3"/>
-    <text class="e-name" x="170" y="257">Fund providers</text>
-    <text class="e-name" x="170" y="273">(E7-E12)</text>
+  <path class="flow" d="M 390.0 168.0 L 420.0 168.0 L 420.0 364.0 L 473.3 364.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 390.0 244.0 L 410.0 244.0 L 410.0 375.0 L 466.2 375.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 390.0 320.0 L 400.0 320.0 L 400.0 385.0 L 462.3 385.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 576.0 401.0 L 646.0 401.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 150.0 328.0 L 160.0 328.0 L 160.0 396.0 L 460.2 396.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 150.0 413.0 L 400.0 413.0 L 400.0 406.0 L 460.2 406.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 390.0 516.0 L 410.0 516.0 L 410.0 417.0 L 462.3 417.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 390.0 644.0 L 420.0 644.0 L 420.0 427.0 L 466.2 427.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 390.0 772.0 L 430.0 772.0 L 430.0 438.0 L 473.3 438.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 390.0 900.0 L 440.0 900.0 L 440.0 448.0 L 484.0 448.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 390.0 66.0 L 430.0 66.0 L 430.0 354.0 L 484.0 354.0" marker-end="url(#a1)"/>
+  <a class="process" href="viewer.html#/md/knowledge/1.14_Enrich_Fund_Holdings.md">
+    <circle cx="518" cy="401" r="58"/>
+    <text class="p-id" x="518" y="379">1.14</text>
+    <text class="p-name" x="518" y="398">Enrich fund</text>
+    <text class="p-name" x="518" y="414">holdings</text>
   </a>
   <a class="store" href="DFD_STORE_S7.html">
-    <rect x="30" y="336" width="235" height="40" fill="transparent" stroke="none"/>
-    <line x1="30" y1="336" x2="265" y2="336"/>
-    <line x1="30" y1="376" x2="265" y2="376"/>
-    <text class="s-name" x="147.5" y="361">Market quotes (S7)</text>
+    <rect x="220" y="148" width="170" height="40" fill="transparent" stroke="none"/>
+    <line x1="220" y1="148" x2="390" y2="148"/>
+    <line x1="220" y1="188" x2="390" y2="188"/>
+    <text class="s-name" x="305" y="173">Market quotes (S7)</text>
   </a>
   <a class="store" href="DFD_STORE_S13.html">
-    <rect x="30" y="432" width="235" height="40" fill="transparent" stroke="none"/>
-    <line x1="30" y1="432" x2="265" y2="432"/>
-    <line x1="30" y1="472" x2="265" y2="472"/>
-    <text class="s-name" x="147.5" y="457">Yield curves (S13)</text>
+    <rect x="220" y="224" width="170" height="40" fill="transparent" stroke="none"/>
+    <line x1="220" y1="224" x2="390" y2="224"/>
+    <line x1="220" y1="264" x2="390" y2="264"/>
+    <text class="s-name" x="305" y="249">Yield curves (S13)</text>
   </a>
   <a class="store" href="DFD_STORE_S16.html">
-    <rect x="30" y="528" width="235" height="40" fill="transparent" stroke="none"/>
-    <line x1="30" y1="528" x2="265" y2="528"/>
-    <line x1="30" y1="568" x2="265" y2="568"/>
-    <text class="s-name" x="147.5" y="553">Bond holidays (S16)</text>
+    <rect x="220" y="300" width="170" height="40" fill="transparent" stroke="none"/>
+    <line x1="220" y1="300" x2="390" y2="300"/>
+    <line x1="220" y1="340" x2="390" y2="340"/>
+    <text class="s-name" x="305" y="325">Bond holidays (S16)</text>
   </a>
   <a class="store" href="DFD_STORE_S11.html">
-    <rect x="745" y="336" width="235" height="40" fill="transparent" stroke="none"/>
-    <line x1="745" y1="336" x2="980" y2="336"/>
-    <line x1="745" y1="376" x2="980" y2="376"/>
-    <text class="s-name" x="862.5" y="361">Fund holdings (S11)</text>
+    <rect x="646" y="381" width="170" height="40" fill="transparent" stroke="none"/>
+    <line x1="646" y1="381" x2="816" y2="381"/>
+    <line x1="646" y1="421" x2="816" y2="421"/>
+    <text class="s-name" x="731" y="406">Fund holdings (S11)</text>
   </a>
-  <a class="process" href="viewer.html#/md/knowledge/1.14_Enrich_Fund_Holdings.md">
-    <circle cx="535" cy="356" r="60"/>
-    <text class="p-id" x="535" y="336">1.14</text>
-    <text class="p-name" x="535" y="357">Enrich fund</text>
-    <text class="p-name" x="535" y="373">holdings</text>
+  <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#e1">
+    <rect x="20" y="307" width="130" height="41" rx="3"/>
+    <text class="e-name" x="85" y="332.5">FedInvest (E1)</text>
+  </a>
+  <a class="entity" href="DFD_FUND_PROVIDERS.html">
+    <rect x="20" y="384" width="130" height="58" rx="3"/>
+    <text class="e-name" x="85" y="409.5">Fund providers</text>
+    <text class="e-name" x="85" y="426.5">(E7-E12)</text>
   </a>
   <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m26">
-    <circle cx="421" cy="76" r="46"/>
-    <text class="p-id" x="421" y="55">M26</text>
-    <text class="m-name" x="421" y="72">fedinvest-</text>
-    <text class="m-name" x="421" y="86">prices.js</text>
+    <circle cx="344" cy="516" r="46"/>
+    <text class="p-id" x="344" y="494">M26</text>
+    <text class="m-name" x="344" y="513">fedinvest-</text>
+    <text class="m-name" x="344" y="527">prices.js</text>
   </a>
   <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m1">
-    <circle cx="535" cy="76" r="46"/>
-    <text class="p-id" x="535" y="62">M1</text>
-    <text class="m-name" x="535" y="79">csv.js</text>
+    <circle cx="344" cy="644" r="46"/>
+    <text class="p-id" x="344" y="630">M1</text>
+    <text class="m-name" x="344" y="649">csv.js</text>
   </a>
   <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m2">
-    <circle cx="649" cy="76" r="46"/>
-    <text class="p-id" x="649" y="62">M2</text>
-    <text class="m-name" x="649" y="79">settlement.js</text>
+    <circle cx="344" cy="772" r="46"/>
+    <text class="p-id" x="344" y="758">M2</text>
+    <text class="m-name" x="344" y="777">settlement.js</text>
   </a>
   <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m3">
-    <circle cx="478" cy="636" r="46"/>
-    <text class="p-id" x="478" y="622">M3</text>
-    <text class="m-name" x="478" y="639">bond-math.js</text>
+    <circle cx="344" cy="900" r="46"/>
+    <text class="p-id" x="344" y="886">M3</text>
+    <text class="m-name" x="344" y="905">bond-math.js</text>
   </a>
   <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m4">
-    <circle cx="592" cy="636" r="46"/>
-    <text class="p-id" x="592" y="615">M4</text>
-    <text class="m-name" x="592" y="632">market-</text>
-    <text class="m-name" x="592" y="646">quotes.js</text>
+    <circle cx="344" cy="66" r="46"/>
+    <text class="p-id" x="344" y="44">M4</text>
+    <text class="m-name" x="344" y="63">market-</text>
+    <text class="m-name" x="344" y="77">quotes.js</text>
   </a>
+  <text class="flow-label" x="305" y="387" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#fedinvest-daily-price-list"><tspan class="lk">FedInvest daily price list</tspan></a></text>
+  <text class="flow-label" x="305" y="429" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#fund-holdings"><tspan class="lk">fund holdings</tspan></a></text>
 </svg>
 </div>
 
 <p class="notes">
   The process drills to <a href="viewer.html#/md/knowledge/1.14_Enrich_Fund_Holdings.md">1.14 Enrich fund holdings</a>, the process spec.
-  The flow entering from the left is <a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#fund-holdings">fund holdings</a>, drawn against undefined on the <a href="DFD_LEVEL0.html">context diagram</a>.
+  The flow entering from the left is <a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#fund-holdings">fund holdings</a>, drawn against its sources on the <a href="DFD_LEVEL0.html">context diagram</a>.
   <a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#fedinvest-daily-price-list">FedInvest daily price list</a> enters from FedInvest (E1), which feeds this job a second flow.
   The amber circles are shared modules (<a href="viewer.html#/md/knowledge/SharedModules.md">SharedModules.md</a>), not process steps of this diagram.
 </p>

@@ -24,21 +24,19 @@
     font-family: var(--font);
     margin: 0;
     padding: 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 100vh;
   }
 
   .nav-header {
-    width: 100%;
     max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
     gap: 50px;
     padding: 25px;
     border-bottom: 1px solid var(--border);
+    margin-top: 0;
     margin-bottom: 30px;
   }
   .nav-header a {
@@ -62,8 +60,10 @@
     text-align: center;
   }
 
-  .diagram { width: 100%; max-width: 1400px; }
-  .diagram svg { width: 100%; height: auto; display: block; }
+  /* A diagram has a fixed size, so browser zoom enlarges it; a wide one scrolls sideways. */
+  .diagram { max-width: 1100px; margin: 0 auto; }
+  .diagram:has(svg) { max-width: none; }
+  .diagram svg { display: block; }
 
   /* Shapes */
   .entity rect {
@@ -113,13 +113,10 @@
     stroke-linejoin: round;
   }
 
-  .legend text { fill: #6f78a0; font-size: 12px; font-family: var(--font); }
-  .legend rect.sw { fill: var(--entity); stroke: var(--border); }
-  .legend circle.sw { fill: var(--process); stroke: var(--accent); stroke-width: 1.5; }
 
   .notes {
     max-width: 900px;
-    margin-top: 30px;
+    margin: 30px auto 0;
     font-size: 0.8rem;
     color: #7a83aa;
     line-height: 1.7;
@@ -130,22 +127,19 @@
   .flow-label a { cursor: pointer; }
   tspan.lk { fill: #a8b2e0; text-decoration: underline; text-decoration-style: dotted; }
   .flow-label a:hover tspan.lk { fill: #ffffff; }
-</style>
-<style>
-  .cat-band { fill-opacity: 0.13; stroke-opacity: 0.55; stroke-width: 1.5; }
-  .cat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
   .store line { stroke: #4a8a4a; stroke-width: 2; }
   .store:hover line { stroke: #7ada7a; }
   .store .s-name { fill: #a8e6a8; font-size: 13px; }
   a.store { cursor: pointer; text-decoration: none; }
   .process .p-name { font-size: 12.5px; }
-  .process .p-app { fill: #c8d0ea; font-size: 12px; font-style: italic; text-anchor: middle; }
+  .process .p-app { font-size: 10px; font-style: italic; }
   .flow-label { font-size: 12px; }
-  .flow-label a { cursor: pointer; }
-  tspan.lk { fill: #a8b2e0; text-decoration: underline; text-decoration-style: dotted; }
-  .flow-label a:hover tspan.lk { fill: #ffffff; }
+  .module .p-id { fill: #e0b868; font-size: 12px; letter-spacing: 1px; }
+  .off-page { fill: #8b93b8; font-size: 12px; text-anchor: middle; }
+  .cat-band { fill-opacity: 0.13; stroke-opacity: 0.55; stroke-width: 1.5; }
+  .cat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
   .nav-header .spec-link { margin-left: auto; }
-  .diagram { max-width: 1100px; }
+  .diagram svg { margin: 0 auto; }
 </style>
 </head>
 <body>
@@ -158,113 +152,111 @@
 <h1>Bond holidays (S16)</h1>
 
 <div class="diagram">
-<svg viewBox="0 0 1100 1664" role="img" aria-label="Bond holidays (S16): the processes that write it and the processes that read it.">
+<svg width="757" height="2376" viewBox="0 0 582 1828" role="img" aria-label="Bond holidays (S16): the processes that write it and the processes that read it.">
   <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#55558c"/></marker></defs>
-  <path class="flow" d="M 199.0 842.0 Q 307.0 837.0 415.0 832.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 685.0 832.0 Q 793.0 474.0 901.0 116.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 685.0 832.0 Q 793.0 540.0 901.0 248.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 685.0 832.0 Q 793.0 606.0 901.0 380.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 685.0 832.0 Q 793.0 672.0 901.0 512.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 685.0 832.0 Q 793.0 738.0 901.0 644.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 685.0 832.0 Q 793.0 804.0 901.0 776.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 685.0 832.0 Q 793.0 870.0 901.0 908.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 685.0 832.0 Q 793.0 936.0 901.0 1040.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 685.0 832.0 Q 793.0 1002.0 901.0 1172.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 685.0 832.0 Q 793.0 1068.0 901.0 1304.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 685.0 832.0 Q 793.0 1134.0 901.0 1436.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 685.0 832.0 Q 793.0 1200.0 901.0 1568.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="140" y="30" text-anchor="middle">written by</text>
-  <text class="flow-label" x="960" y="30" text-anchor="middle">read by</text>
+  <path class="flow" d="M 136.0 846.0 L 206.0 846.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 376.0 921.0 L 396.0 921.0 L 396.0 1598.0 L 446.0 1598.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 376.0 937.0 L 386.0 937.0 L 386.0 1750.0 L 446.0 1750.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 376.0 755.0 L 386.0 755.0 L 386.0 78.0 L 446.0 78.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 376.0 821.0 L 426.0 821.0 L 426.0 686.0 L 446.0 686.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 376.0 888.0 L 416.0 888.0 L 416.0 1294.0 L 446.0 1294.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 376.0 904.0 L 406.0 904.0 L 406.0 1446.0 L 446.0 1446.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 376.0 871.0 L 426.0 871.0 L 426.0 1142.0 L 446.0 1142.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 376.0 788.0 L 406.0 788.0 L 406.0 382.0 L 446.0 382.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 376.0 838.0 L 446.0 838.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 376.0 804.0 L 416.0 804.0 L 416.0 534.0 L 446.0 534.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 376.0 771.0 L 396.0 771.0 L 396.0 230.0 L 446.0 230.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 376.0 854.0 L 436.0 854.0 L 436.0 990.0 L 446.0 990.0" marker-end="url(#a1)"/>
   <a class="store" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#s16">
-    <rect x="420" y="812" width="260" height="40" fill="transparent" stroke="none"/>
-    <line x1="420" y1="812" x2="680" y2="812"/>
-    <line x1="420" y1="852" x2="680" y2="852"/>
-    <text class="s-name" x="550" y="837">Bond holidays (S16)</text>
+    <rect x="206" y="738" width="170" height="216" fill="transparent" stroke="none"/>
+    <line x1="206" y1="738" x2="376" y2="738"/>
+    <line x1="206" y1="954" x2="376" y2="954"/>
+    <text class="s-name" x="291" y="851">Bond holidays (S16)</text>
   </a>
   <a class="process" href="DFD_LEVEL3_INGEST_BONDHOLIDAYS.html">
-    <circle cx="140" cy="842" r="56"/>
-    <text class="p-id" x="140" y="822">1.19</text>
-    <text class="p-name" x="140" y="843">Update bond</text>
-    <text class="p-name" x="140" y="859">holidays</text>
+    <circle cx="78" cy="846" r="58"/>
+    <text class="p-id" x="78" y="824">1.19</text>
+    <text class="p-name" x="78" y="843">Update bond</text>
+    <text class="p-name" x="78" y="859">holidays</text>
   </a>
   <a class="process" href="DFD_LEVEL3_INGEST_FEDINVEST.html">
-    <circle cx="960" cy="116" r="56"/>
-    <text class="p-id" x="960" y="96">1.1.1</text>
-    <text class="p-name" x="960" y="117">Determine</text>
-    <text class="p-name" x="960" y="133">settlement date</text>
+    <circle cx="504" cy="1598" r="58"/>
+    <text class="p-id" x="504" y="1576">1.1.1</text>
+    <text class="p-name" x="504" y="1595">Determine</text>
+    <text class="p-name" x="504" y="1611">settlement date</text>
   </a>
   <a class="process" href="DFD_LEVEL3_INGEST_MARKETQUOTES.html">
-    <circle cx="960" cy="248" r="56"/>
-    <text class="p-id" x="960" y="228">1.2</text>
-    <text class="p-name" x="960" y="249">Download</text>
-    <text class="p-name" x="960" y="265">market quotes</text>
+    <circle cx="504" cy="1750" r="58"/>
+    <text class="p-id" x="504" y="1728">1.2</text>
+    <text class="p-name" x="504" y="1747">Download</text>
+    <text class="p-name" x="504" y="1763">market quotes</text>
   </a>
   <a class="process" href="DFD_LEVEL4_INGEST_YIELDCURVEDATA_PARSE.html">
-    <circle cx="960" cy="380" r="56"/>
-    <text class="p-id" x="960" y="360">1.3.1.4</text>
-    <text class="p-name" x="960" y="381">Parse bond</text>
-    <text class="p-name" x="960" y="397">holidays</text>
+    <circle cx="504" cy="78" r="58"/>
+    <text class="p-id" x="504" y="56">1.3.1.4</text>
+    <text class="p-name" x="504" y="75">Parse bond</text>
+    <text class="p-name" x="504" y="91">holidays</text>
   </a>
   <a class="process" href="DFD_LEVEL3_INGEST_FUNDHOLDINGS.html">
-    <circle cx="960" cy="512" r="56"/>
-    <text class="p-id" x="960" y="492">1.14</text>
-    <text class="p-name" x="960" y="513">Enrich fund</text>
-    <text class="p-name" x="960" y="529">holdings</text>
+    <circle cx="504" cy="686" r="58"/>
+    <text class="p-id" x="504" y="664">1.14</text>
+    <text class="p-name" x="504" y="683">Enrich fund</text>
+    <text class="p-name" x="504" y="699">holdings</text>
   </a>
   <a class="process" href="DFD_LEVEL3_INGEST_CMTRATES.html">
-    <circle cx="960" cy="644" r="56"/>
-    <text class="p-id" x="960" y="624">1.18</text>
-    <text class="p-name" x="960" y="645">Fetch CMT</text>
-    <text class="p-name" x="960" y="661">rates</text>
+    <circle cx="504" cy="1294" r="58"/>
+    <text class="p-id" x="504" y="1272">1.18</text>
+    <text class="p-name" x="504" y="1291">Fetch CMT</text>
+    <text class="p-name" x="504" y="1307">rates</text>
   </a>
   <a class="process" href="DFD_LEVEL2_YIELDSMONITOR.html">
-    <circle cx="960" cy="776" r="56"/>
-    <text class="p-id" x="960" y="756">2.3</text>
-    <text class="p-name" x="960" y="777">Calculate</text>
-    <text class="p-name" x="960" y="793">day change</text>
+    <circle cx="504" cy="1446" r="58"/>
+    <text class="p-id" x="504" y="1424">2.3</text>
+    <text class="p-name" x="504" y="1443">Calculate</text>
+    <text class="p-name" x="504" y="1459">day change</text>
   </a>
   <a class="process" href="DFD_LEVEL2_YIELDSMONITOR.html">
-    <circle cx="960" cy="908" r="56"/>
-    <text class="p-id" x="960" y="888">2.4</text>
-    <text class="p-name" x="960" y="909">Adjust for</text>
-    <text class="p-name" x="960" y="925">seasonality</text>
+    <circle cx="504" cy="1142" r="58"/>
+    <text class="p-id" x="504" y="1120">2.4</text>
+    <text class="p-name" x="504" y="1139">Adjust for</text>
+    <text class="p-name" x="504" y="1155">seasonality</text>
   </a>
   <a class="process" href="DFD_LEVEL2_YIELDSMONITOR.html">
-    <circle cx="960" cy="1040" r="56"/>
-    <text class="p-id" x="960" y="1020">2.5</text>
-    <text class="p-name" x="960" y="1041">Render time</text>
-    <text class="p-name" x="960" y="1057">series</text>
+    <circle cx="504" cy="382" r="58"/>
+    <text class="p-id" x="504" y="360">2.5</text>
+    <text class="p-name" x="504" y="379">Render time</text>
+    <text class="p-name" x="504" y="395">series</text>
   </a>
   <a class="process" href="DFD_LEVEL2_YIELDSMONITOR.html">
-    <circle cx="960" cy="1172" r="56"/>
-    <text class="p-id" x="960" y="1144">2.6</text>
-    <text class="p-name" x="960" y="1165">Render yield</text>
-    <text class="p-name" x="960" y="1181">curve</text>
-    <text class="p-name" x="960" y="1197">snapshots</text>
+    <circle cx="504" cy="838" r="58"/>
+    <text class="p-id" x="504" y="808">2.6</text>
+    <text class="p-name" x="504" y="827">Render yield</text>
+    <text class="p-name" x="504" y="843">curve</text>
+    <text class="p-name" x="504" y="859">snapshots</text>
   </a>
   <a class="process" href="DFD_LEVEL2_YIELDCURVES.html">
-    <circle cx="960" cy="1304" r="56"/>
-    <text class="p-id" x="960" y="1284">3.1</text>
-    <text class="p-name" x="960" y="1305">Read yield curve</text>
-    <text class="p-name" x="960" y="1321">data sets</text>
+    <circle cx="504" cy="534" r="58"/>
+    <text class="p-id" x="504" y="512">3.1</text>
+    <text class="p-name" x="504" y="531">Read yield curve</text>
+    <text class="p-name" x="504" y="547">data sets</text>
   </a>
   <a class="process" href="DFD_LEVEL3_TLM_LOAD.html">
-    <circle cx="960" cy="1436" r="56"/>
-    <text class="p-id" x="960" y="1416">4.1.3</text>
-    <text class="p-name" x="960" y="1437">Fetch auxiliary</text>
-    <text class="p-name" x="960" y="1453">TIPS data</text>
+    <circle cx="504" cy="230" r="58"/>
+    <text class="p-id" x="504" y="208">4.1.3</text>
+    <text class="p-name" x="504" y="227">Fetch auxiliary</text>
+    <text class="p-name" x="504" y="243">TIPS data</text>
   </a>
   <a class="process" href="DFD_LEVEL2_TIPSREFERENCE.html">
-    <circle cx="960" cy="1568" r="56"/>
-    <text class="p-id" x="960" y="1548">6.1</text>
-    <text class="p-name" x="960" y="1569">Load</text>
-    <text class="p-name" x="960" y="1585">TIPS data</text>
+    <circle cx="504" cy="990" r="58"/>
+    <text class="p-id" x="504" y="968">6.1</text>
+    <text class="p-name" x="504" y="987">Load</text>
+    <text class="p-name" x="504" y="1003">TIPS data</text>
   </a>
 </svg>
 </div>
 
 <p class="notes">
-  The store opens <a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#s16">its Data Dictionary entry</a>. A process opens the diagram that draws it.
+  Arrows into the store come from the processes that write it; arrows out of it go to the processes that read it. The store opens <a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#s16">its Data Dictionary entry</a>, and a process opens the diagram that shows it.
 </p>
 
 </body>

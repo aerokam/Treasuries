@@ -24,21 +24,19 @@
     font-family: var(--font);
     margin: 0;
     padding: 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 100vh;
   }
 
   .nav-header {
-    width: 100%;
     max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
     gap: 50px;
     padding: 25px;
     border-bottom: 1px solid var(--border);
+    margin-top: 0;
     margin-bottom: 30px;
   }
   .nav-header a {
@@ -62,8 +60,10 @@
     text-align: center;
   }
 
-  .diagram { width: 100%; max-width: 1400px; }
-  .diagram svg { width: 100%; height: auto; display: block; }
+  /* A diagram has a fixed size, so browser zoom enlarges it; a wide one scrolls sideways. */
+  .diagram { max-width: 1100px; margin: 0 auto; }
+  .diagram:has(svg) { max-width: none; }
+  .diagram svg { display: block; }
 
   /* Shapes */
   .entity rect {
@@ -113,13 +113,10 @@
     stroke-linejoin: round;
   }
 
-  .legend text { fill: #6f78a0; font-size: 12px; font-family: var(--font); }
-  .legend rect.sw { fill: var(--entity); stroke: var(--border); }
-  .legend circle.sw { fill: var(--process); stroke: var(--accent); stroke-width: 1.5; }
 
   .notes {
     max-width: 900px;
-    margin-top: 30px;
+    margin: 30px auto 0;
     font-size: 0.8rem;
     color: #7a83aa;
     line-height: 1.7;
@@ -130,22 +127,19 @@
   .flow-label a { cursor: pointer; }
   tspan.lk { fill: #a8b2e0; text-decoration: underline; text-decoration-style: dotted; }
   .flow-label a:hover tspan.lk { fill: #ffffff; }
-</style>
-<style>
-  .cat-band { fill-opacity: 0.13; stroke-opacity: 0.55; stroke-width: 1.5; }
-  .cat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
   .store line { stroke: #4a8a4a; stroke-width: 2; }
   .store:hover line { stroke: #7ada7a; }
   .store .s-name { fill: #a8e6a8; font-size: 13px; }
   a.store { cursor: pointer; text-decoration: none; }
   .process .p-name { font-size: 12.5px; }
-  .process .p-app { fill: #c8d0ea; font-size: 12px; font-style: italic; text-anchor: middle; }
+  .process .p-app { font-size: 10px; font-style: italic; }
   .flow-label { font-size: 12px; }
-  .flow-label a { cursor: pointer; }
-  tspan.lk { fill: #a8b2e0; text-decoration: underline; text-decoration-style: dotted; }
-  .flow-label a:hover tspan.lk { fill: #ffffff; }
+  .module .p-id { fill: #e0b868; font-size: 12px; letter-spacing: 1px; }
+  .off-page { fill: #8b93b8; font-size: 12px; text-anchor: middle; }
+  .cat-band { fill-opacity: 0.13; stroke-opacity: 0.55; stroke-width: 1.5; }
+  .cat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
   .nav-header .spec-link { margin-left: auto; }
-  .diagram { max-width: 1340px; }
+  .diagram svg { margin: 0 auto; }
 </style>
 </head>
 <body>
@@ -159,147 +153,149 @@
 <h1>Level 4 &mdash; 1.3.1 Parse sources and calculate yields</h1>
 
 <div class="diagram">
-<svg viewBox="0 0 1340 900" role="img" aria-label="Level 4: 1.3.1, one process per source parsed and three that calculate from what the parses produce, plus the shared modules its processes call.">
+<svg width="2201" height="1002" viewBox="0 0 1693 771" role="img" aria-label="Level 4: 1.3.1, one process per source parsed and three that calculate from what the parses produce, plus the shared modules its processes call.">
   <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#55558c"/></marker></defs>
-  <path class="flow" d="M 250.0 150.0 Q 297.0 142.5 344.0 150.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 250.0 300.0 Q 297.0 292.5 344.0 300.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 250.0 450.0 Q 297.0 442.5 344.0 450.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 250.0 600.0 Q 297.0 592.5 344.0 600.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 456.4 157.2 Q 652.3 185.6 829.5 273.8" marker-end="url(#a1)"/>
-  <text class="flow-label" x="768" y="230" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#tips-prices"><tspan class="lk">TIPS prices</tspan></a></text>
-  <path class="flow" d="M 450.5 176.2 Q 646.3 204.7 823.6 292.8" marker-end="url(#a1)"/>
-  <text class="flow-label" x="762" y="250" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#settlement-date"><tspan class="lk">settlement date</tspan></a></text>
-  <path class="flow" d="M 449.8 177.6 Q 671.9 305.8 842.8 496.9" marker-end="url(#a1)"/>
-  <text class="flow-label" x="787" y="419" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#treasury-prices"><tspan class="lk">Treasury prices</tspan></a></text>
-  <path class="flow" d="M 437.2 193.1 Q 659.2 321.3 830.2 512.4" marker-end="url(#a1)"/>
-  <text class="flow-label" x="774" y="434" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#settlement-date"><tspan class="lk">settlement date</tspan></a></text>
-  <path class="flow" d="M 429.9 347.3 Q 542.8 475.6 610.1 632.7" marker-end="url(#a1)"/>
-  <text class="flow-label" x="594" y="568" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#download-date"><tspan class="lk">download date</tspan></a></text>
-  <path class="flow" d="M 456.0 300.0 Q 640.0 270.6 824.0 300.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="758" y="277" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#tips-quotes"><tspan class="lk">TIPS quotes</tspan></a></text>
-  <path class="flow" d="M 450.1 325.0 Q 655.2 389.6 829.9 515.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="771" y="459" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#treasury-quotes"><tspan class="lk">Treasury quotes</tspan></a></text>
-  <path class="flow" d="M 453.1 617.7 Q 523.6 629.3 586.9 662.3" marker-end="url(#a1)"/>
-  <text class="flow-label" x="557" y="633" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#bond-holiday"><tspan class="lk">bond holidays</tspan></a></text>
-  <path class="flow" d="M 669.9 632.7 Q 737.2 475.6 850.1 347.3" marker-end="url(#a1)"/>
-  <text class="flow-label" x="802" y="386" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#settlement-date"><tspan class="lk">settlement date</tspan></a></text>
-  <path class="flow" d="M 688.4 651.8 Q 753.3 598.5 831.6 568.2" marker-end="url(#a1)"/>
-  <text class="flow-label" x="797" y="607" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#settlement-date"><tspan class="lk">settlement date</tspan></a></text>
-  <path class="flow" d="M 454.9 288.8 Q 877.1 129.5 1328.0 110.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="1324" y="102" text-anchor="end"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#download-date"><tspan class="lk">download date</tspan></a>  →  1.3.7</text>
-  <path class="flow" d="M 936.0 300.0 Q 1132.0 268.6 1328.0 300.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="1324" y="292" text-anchor="end"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#tips-yields"><tspan class="lk">TIPS yields</tspan></a>  →  1.3.2 and 1.3.6</text>
-  <path class="flow" d="M 456.0 448.2 Q 889.7 364.3 1328.0 420.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="1324" y="412" text-anchor="end"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#sa-factor"><tspan class="lk">SA factors</tspan></a>  →  1.3.2</text>
-  <path class="flow" d="M 936.0 540.0 Q 1132.0 508.6 1328.0 540.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="1324" y="532" text-anchor="end"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#treasury-yields"><tspan class="lk">Treasury yields</tspan></a>  →  1.3.4 to 1.3.7</text>
-  <path class="flow" d="M 281.5 656.2 Q 216.9 402.9 387.2 204.5" marker-end="url(#a1)"/>
-  <path class="flow" d="M 595.4 101.2 Q 527.7 130.1 454.3 136.4" marker-end="url(#a1)"/>
-  <path class="flow" d="M 628.3 459.6 Q 526.9 410.5 445.9 332.1" marker-end="url(#a1)"/>
-  <path class="flow" d="M 292.0 660.1 Q 320.4 573.4 374.4 499.8" marker-end="url(#a1)"/>
-  <path class="flow" d="M 307.2 672.6 Q 328.5 649.7 355.9 634.5" marker-end="url(#a1)"/>
-  <path class="flow" d="M 466.1 677.1 Q 448.5 662.2 436.4 642.5" marker-end="url(#a1)"/>
-  <path class="flow" d="M 540.9 702.0 Q 562.3 693.5 585.3 692.1" marker-end="url(#a1)"/>
-  <path class="flow" d="M 1030.0 702.9 Q 936.7 538.1 899.5 352.5" marker-end="url(#a1)"/>
-  <path class="flow" d="M 1017.1 710.2 Q 956.0 655.1 915.1 583.6" marker-end="url(#a1)"/>
-  <a class="store" href="DFD_STORE_S1.html">
-    <rect x="40" y="130" width="205" height="40" fill="transparent" stroke="none"/>
-    <line x1="40" y1="130" x2="245" y2="130"/>
-    <line x1="40" y1="170" x2="245" y2="170"/>
-    <text class="s-name" x="142.5" y="155">YieldsFromFedInvestPrices (S1)</text>
-  </a>
-  <a class="store" href="DFD_STORE_S7.html">
-    <rect x="40" y="280" width="205" height="40" fill="transparent" stroke="none"/>
-    <line x1="40" y1="280" x2="245" y2="280"/>
-    <line x1="40" y1="320" x2="245" y2="320"/>
-    <text class="s-name" x="142.5" y="305">Market quotes (S7)</text>
-  </a>
-  <a class="store" href="DFD_STORE_S3.html">
-    <rect x="40" y="430" width="205" height="40" fill="transparent" stroke="none"/>
-    <line x1="40" y1="430" x2="245" y2="430"/>
-    <line x1="40" y1="470" x2="245" y2="470"/>
-    <text class="s-name" x="142.5" y="455">Ref CPI (S3)</text>
-  </a>
-  <a class="store" href="DFD_STORE_S16.html">
-    <rect x="40" y="580" width="205" height="40" fill="transparent" stroke="none"/>
-    <line x1="40" y1="580" x2="245" y2="580"/>
-    <line x1="40" y1="620" x2="245" y2="620"/>
-    <text class="s-name" x="142.5" y="605">Bond holidays (S16)</text>
-  </a>
+  <path class="flow" d="M 686.0 509.0 L 696.0 509.0 L 696.0 493.0 L 756.0 493.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 190.0 474.0 L 200.0 474.0 L 200.0 464.0 L 763.8 464.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 686.0 611.0 L 696.0 611.0 L 696.0 522.0 L 763.8 522.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 190.0 40.0 L 200.0 40.0 L 200.0 108.0 L 263.2 108.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 190.0 142.0 L 200.0 142.0 L 200.0 146.0 L 263.2 146.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 190.0 712.0 L 263.2 712.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 183.8 497.0 L 200.0 497.0 L 200.0 674.0 L 263.2 674.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 190.0 244.0 L 200.0 244.0 L 200.0 250.0 L 267.8 250.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 183.8 451.0 L 210.0 451.0 L 210.0 308.0 L 267.8 308.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 187.5 331.0 L 200.0 331.0 L 200.0 279.0 L 260.0 279.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 187.5 361.0 L 696.0 361.0 L 696.0 308.0 L 763.8 308.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1035.5 293.0 L 1048.0 293.0 L 1048.0 200.0 L 1119.8 200.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1035.5 323.0 L 1048.0 323.0 L 1048.0 356.0 L 1119.8 356.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 374.7 139.0 L 396.0 139.0 L 396.0 242.0 L 696.0 242.0 L 696.0 250.0 L 763.8 250.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 376.0 279.0 L 756.0 279.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 868.8 474.0 L 892.0 474.0 L 892.0 190.0 L 1048.0 190.0 L 1048.0 177.0 L 1109.3 177.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 374.7 115.0 L 386.0 115.0 L 386.0 128.0 L 1048.0 128.0 L 1048.0 130.0 L 1119.8 130.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 868.8 260.0 L 882.0 260.0 L 882.0 153.0 L 1109.3 153.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 868.8 512.0 L 1048.0 512.0 L 1048.0 426.0 L 1119.8 426.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 364.2 162.0 L 386.0 162.0 L 386.0 378.0 L 1048.0 378.0 L 1048.0 379.0 L 1109.3 379.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 868.8 298.0 L 902.0 298.0 L 902.0 403.0 L 1109.3 403.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1224.0 165.0 L 1460.0 165.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 376.0 693.0 L 756.0 693.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1224.0 391.0 L 1460.0 391.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 364.2 92.0 L 386.0 92.0 L 386.0 81.0 L 756.0 81.0" marker-end="url(#a1)"/>
   <a class="process" href="viewer.html#/md/knowledge/1.3.1_Parse_Sources_And_Calculate_Yields.md#parse-fedinvest-prices">
-    <circle cx="400" cy="150" r="56"/>
-    <text class="p-id" x="400" y="130">1.3.1.1</text>
-    <text class="p-name" x="400" y="151">Parse FedInvest</text>
-    <text class="p-name" x="400" y="167">prices</text>
+    <circle cx="814" cy="493" r="58"/>
+    <text class="p-id" x="814" y="471">1.3.1.1</text>
+    <text class="p-name" x="814" y="490">Parse FedInvest</text>
+    <text class="p-name" x="814" y="506">prices</text>
   </a>
   <a class="process" href="viewer.html#/md/knowledge/1.3.1_Parse_Sources_And_Calculate_Yields.md#parse-market-quotes">
-    <circle cx="400" cy="300" r="56"/>
-    <text class="p-id" x="400" y="280">1.3.1.2</text>
-    <text class="p-name" x="400" y="301">Parse market</text>
-    <text class="p-name" x="400" y="317">quotes</text>
+    <circle cx="318" cy="127" r="58"/>
+    <text class="p-id" x="318" y="105">1.3.1.2</text>
+    <text class="p-name" x="318" y="124">Parse market</text>
+    <text class="p-name" x="318" y="140">quotes</text>
   </a>
   <a class="process" href="viewer.html#/md/knowledge/1.3.1_Parse_Sources_And_Calculate_Yields.md#parse-ref-cpi-and-sa-factors">
-    <circle cx="400" cy="450" r="56"/>
-    <text class="p-id" x="400" y="430">1.3.1.3</text>
-    <text class="p-name" x="400" y="451">Parse Ref CPI</text>
-    <text class="p-name" x="400" y="467">and SA factors</text>
+    <circle cx="318" cy="693" r="58"/>
+    <text class="p-id" x="318" y="671">1.3.1.3</text>
+    <text class="p-name" x="318" y="690">Parse Ref CPI</text>
+    <text class="p-name" x="318" y="706">and SA factors</text>
   </a>
   <a class="process" href="viewer.html#/md/knowledge/1.3.1_Parse_Sources_And_Calculate_Yields.md#parse-bond-holidays">
-    <circle cx="400" cy="600" r="56"/>
-    <text class="p-id" x="400" y="580">1.3.1.4</text>
-    <text class="p-name" x="400" y="601">Parse bond</text>
-    <text class="p-name" x="400" y="617">holidays</text>
+    <circle cx="318" cy="279" r="58"/>
+    <text class="p-id" x="318" y="257">1.3.1.4</text>
+    <text class="p-name" x="318" y="276">Parse bond</text>
+    <text class="p-name" x="318" y="292">holidays</text>
   </a>
   <a class="process" href="viewer.html#/md/knowledge/1.3.1_Parse_Sources_And_Calculate_Yields.md#determine-settlement-date">
-    <circle cx="640" cy="680" r="56"/>
-    <text class="p-id" x="640" y="660">1.3.1.5</text>
-    <text class="p-name" x="640" y="681">Determine</text>
-    <text class="p-name" x="640" y="697">settlement date</text>
+    <circle cx="814" cy="279" r="58"/>
+    <text class="p-id" x="814" y="257">1.3.1.5</text>
+    <text class="p-name" x="814" y="276">Determine</text>
+    <text class="p-name" x="814" y="292">settlement date</text>
   </a>
   <a class="process" href="viewer.html#/md/knowledge/1.3.1_Parse_Sources_And_Calculate_Yields.md#calculate-tips-yields">
-    <circle cx="880" cy="300" r="56"/>
-    <text class="p-id" x="880" y="280">1.3.1.6</text>
-    <text class="p-name" x="880" y="301">Calculate</text>
-    <text class="p-name" x="880" y="317">TIPS yields</text>
+    <circle cx="1166" cy="165" r="58"/>
+    <text class="p-id" x="1166" y="143">1.3.1.6</text>
+    <text class="p-name" x="1166" y="162">Calculate</text>
+    <text class="p-name" x="1166" y="178">TIPS yields</text>
   </a>
   <a class="process" href="viewer.html#/md/knowledge/1.3.1_Parse_Sources_And_Calculate_Yields.md#calculate-treasury-yields">
-    <circle cx="880" cy="540" r="56"/>
-    <text class="p-id" x="880" y="520">1.3.1.7</text>
-    <text class="p-name" x="880" y="541">Calculate</text>
-    <text class="p-name" x="880" y="557">Treasury yields</text>
+    <circle cx="1166" cy="391" r="58"/>
+    <text class="p-id" x="1166" y="369">1.3.1.7</text>
+    <text class="p-name" x="1166" y="388">Calculate</text>
+    <text class="p-name" x="1166" y="404">Treasury yields</text>
+  </a>
+  <a class="store" href="DFD_STORE_S1.html">
+    <rect x="446" y="489" width="240" height="40" fill="transparent" stroke="none"/>
+    <line x1="446" y1="489" x2="686" y2="489"/>
+    <line x1="446" y1="529" x2="686" y2="529"/>
+    <text class="s-name" x="566" y="514">YieldsFromFedInvestPrices (S1)</text>
   </a>
   <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m1">
-    <circle cx="271" cy="701" r="46"/>
-    <text class="p-id" x="271" y="687">M1</text>
-    <text class="m-name" x="271" y="704">csv.js</text>
-  </a>
-  <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m4">
-    <circle cx="666" cy="486" r="46"/>
-    <text class="p-id" x="666" y="465">M4</text>
-    <text class="m-name" x="666" y="482">market-</text>
-    <text class="m-name" x="666" y="496">quotes.js</text>
-  </a>
-  <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m2">
-    <circle cx="496" cy="712" r="46"/>
-    <text class="p-id" x="496" y="698">M2</text>
-    <text class="m-name" x="496" y="715">settlement.js</text>
-  </a>
-  <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m3">
-    <circle cx="1046" cy="746" r="46"/>
-    <text class="p-id" x="1046" y="732">M3</text>
-    <text class="m-name" x="1046" y="749">bond-math.js</text>
+    <circle cx="144" cy="474" r="46"/>
+    <text class="p-id" x="144" y="460">M1</text>
+    <text class="m-name" x="144" y="479">csv.js</text>
   </a>
   <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m26">
-    <circle cx="640" cy="90" r="46"/>
-    <text class="p-id" x="640" y="69">M26</text>
-    <text class="m-name" x="640" y="86">fedinvest-</text>
-    <text class="m-name" x="640" y="100">prices.js</text>
+    <circle cx="640" cy="611" r="46"/>
+    <text class="p-id" x="640" y="589">M26</text>
+    <text class="m-name" x="640" y="608">fedinvest-</text>
+    <text class="m-name" x="640" y="622">prices.js</text>
   </a>
+  <a class="store" href="DFD_STORE_S7.html">
+    <rect x="20" y="20" width="170" height="40" fill="transparent" stroke="none"/>
+    <line x1="20" y1="20" x2="190" y2="20"/>
+    <line x1="20" y1="60" x2="190" y2="60"/>
+    <text class="s-name" x="105" y="45">Market quotes (S7)</text>
+  </a>
+  <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m4">
+    <circle cx="144" cy="142" r="46"/>
+    <text class="p-id" x="144" y="120">M4</text>
+    <text class="m-name" x="144" y="139">market-</text>
+    <text class="m-name" x="144" y="153">quotes.js</text>
+  </a>
+  <a class="store" href="DFD_STORE_S3.html">
+    <rect x="20" y="692" width="170" height="40" fill="transparent" stroke="none"/>
+    <line x1="20" y1="692" x2="190" y2="692"/>
+    <line x1="20" y1="732" x2="190" y2="732"/>
+    <text class="s-name" x="105" y="717">Ref CPI (S3)</text>
+  </a>
+  <a class="store" href="DFD_STORE_S16.html">
+    <rect x="20" y="224" width="170" height="40" fill="transparent" stroke="none"/>
+    <line x1="20" y1="224" x2="190" y2="224"/>
+    <line x1="20" y1="264" x2="190" y2="264"/>
+    <text class="s-name" x="105" y="249">Bond holidays (S16)</text>
+  </a>
+  <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m2">
+    <circle cx="144" cy="346" r="46"/>
+    <text class="p-id" x="144" y="332">M2</text>
+    <text class="m-name" x="144" y="351">settlement.js</text>
+  </a>
+  <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m3">
+    <circle cx="992" cy="308" r="46"/>
+    <text class="p-id" x="992" y="294">M3</text>
+    <text class="m-name" x="992" y="313">bond-math.js</text>
+  </a>
+  <text class="off-page" x="1517.5" y="169">to 1.3.2, 1.3.6</text>
+  <text class="off-page" x="789" y="697">to 1.3.2</text>
+  <text class="off-page" x="1566.5" y="395">to 1.3.4, 1.3.5, 1.3.6, 1.3.7</text>
+  <text class="off-page" x="789" y="85">to 1.3.7</text>
+  <text class="flow-label" x="566" y="258" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#download-date"><tspan class="lk">download date</tspan></a></text>
+  <text class="flow-label" x="566" y="295" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#bond-holiday"><tspan class="lk">bond holidays</tspan></a></text>
+  <text class="flow-label" x="990" y="206" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#tips-prices"><tspan class="lk">TIPS prices</tspan></a></text>
+  <text class="flow-label" x="990" y="221" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#settlement-date"><tspan class="lk">settlement date</tspan></a></text>
+  <text class="flow-label" x="814" y="144" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#tips-quotes"><tspan class="lk">TIPS quotes</tspan></a></text>
+  <text class="flow-label" x="990" y="169" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#settlement-date"><tspan class="lk">settlement date</tspan></a></text>
+  <text class="flow-label" x="990" y="528" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#treasury-prices"><tspan class="lk">Treasury prices</tspan></a></text>
+  <text class="flow-label" x="990" y="543" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#settlement-date"><tspan class="lk">settlement date</tspan></a></text>
+  <text class="flow-label" x="814" y="394" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#treasury-quotes"><tspan class="lk">Treasury quotes</tspan></a></text>
+  <text class="flow-label" x="990" y="419" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#settlement-date"><tspan class="lk">settlement date</tspan></a></text>
+  <text class="flow-label" x="1342" y="156" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#tips-yields"><tspan class="lk">TIPS yields</tspan></a></text>
+  <text class="flow-label" x="566" y="709" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#sa-factor"><tspan class="lk">SA factors</tspan></a></text>
+  <text class="flow-label" x="1342" y="407" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#treasury-yields"><tspan class="lk">Treasury yields</tspan></a></text>
+  <text class="flow-label" x="566" y="97" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#download-date"><tspan class="lk">download date</tspan></a></text>
 </svg>
 </div>
 
 <p class="notes">
-  One process per source parsed, then 1.3.1.5, 1.3.1.6 and 1.3.1.7, which calculate from what the parses produce. The four flows leaving on the right are the outputs of 1.3.1 at Level 3.
+  One process per source parsed, then 1.3.1.5, 1.3.1.6 and 1.3.1.7, which calculate from what the parses produce. The flows marked with a process number are the outputs of 1.3.1 at Level 3.
   Every process here drills to its section of <a href="viewer.html#/md/knowledge/1.3.1_Parse_Sources_And_Calculate_Yields.md">1.3.1 Parse sources and calculate yields</a>.
   1.3.1.3 produces nothing another process here uses: its output leaves 1.3.1 directly, for 1.3.2.
   The amber circles are shared modules (<a href="viewer.html#/md/knowledge/SharedModules.md">SharedModules.md</a>), not process steps of this diagram.

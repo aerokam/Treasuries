@@ -24,21 +24,19 @@
     font-family: var(--font);
     margin: 0;
     padding: 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 100vh;
   }
 
   .nav-header {
-    width: 100%;
     max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
     gap: 50px;
     padding: 25px;
     border-bottom: 1px solid var(--border);
+    margin-top: 0;
     margin-bottom: 30px;
   }
   .nav-header a {
@@ -62,8 +60,10 @@
     text-align: center;
   }
 
-  .diagram { width: 100%; max-width: 1400px; }
-  .diagram svg { width: 100%; height: auto; display: block; }
+  /* A diagram has a fixed size, so browser zoom enlarges it; a wide one scrolls sideways. */
+  .diagram { max-width: 1100px; margin: 0 auto; }
+  .diagram:has(svg) { max-width: none; }
+  .diagram svg { display: block; }
 
   /* Shapes */
   .entity rect {
@@ -113,13 +113,10 @@
     stroke-linejoin: round;
   }
 
-  .legend text { fill: #6f78a0; font-size: 12px; font-family: var(--font); }
-  .legend rect.sw { fill: var(--entity); stroke: var(--border); }
-  .legend circle.sw { fill: var(--process); stroke: var(--accent); stroke-width: 1.5; }
 
   .notes {
     max-width: 900px;
-    margin-top: 30px;
+    margin: 30px auto 0;
     font-size: 0.8rem;
     color: #7a83aa;
     line-height: 1.7;
@@ -130,22 +127,19 @@
   .flow-label a { cursor: pointer; }
   tspan.lk { fill: #a8b2e0; text-decoration: underline; text-decoration-style: dotted; }
   .flow-label a:hover tspan.lk { fill: #ffffff; }
-</style>
-<style>
-  .cat-band { fill-opacity: 0.13; stroke-opacity: 0.55; stroke-width: 1.5; }
-  .cat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
   .store line { stroke: #4a8a4a; stroke-width: 2; }
   .store:hover line { stroke: #7ada7a; }
   .store .s-name { fill: #a8e6a8; font-size: 13px; }
   a.store { cursor: pointer; text-decoration: none; }
   .process .p-name { font-size: 12.5px; }
-  .process .p-app { fill: #c8d0ea; font-size: 12px; font-style: italic; text-anchor: middle; }
+  .process .p-app { font-size: 10px; font-style: italic; }
   .flow-label { font-size: 12px; }
-  .flow-label a { cursor: pointer; }
-  tspan.lk { fill: #a8b2e0; text-decoration: underline; text-decoration-style: dotted; }
-  .flow-label a:hover tspan.lk { fill: #ffffff; }
+  .module .p-id { fill: #e0b868; font-size: 12px; letter-spacing: 1px; }
+  .off-page { fill: #8b93b8; font-size: 12px; text-anchor: middle; }
+  .cat-band { fill-opacity: 0.13; stroke-opacity: 0.55; stroke-width: 1.5; }
+  .cat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
   .nav-header .spec-link { margin-left: auto; }
-  .diagram { max-width: 1360px; }
+  .diagram svg { margin: 0 auto; }
 </style>
 </head>
 <body>
@@ -158,63 +152,65 @@
 <h1>Level 2 &mdash; Seasonal Adjustments</h1>
 
 <div class="diagram">
-<svg viewBox="0 0 1360 700" role="img" aria-label="Level 2 for Seasonal Adjustments: two processes reading two snapshot files held in the repository. No process writes a data store. Amber circles are the shared modules its processes call.">
+<svg width="1580" height="536" viewBox="0 0 1215 412" role="img" aria-label="Level 2 for Seasonal Adjustments: two processes reading two snapshot files held in the repository. No process writes a data store. Amber circles are the shared modules its processes call.">
   <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#55558c"/></marker></defs>
-  <path class="flow" d="M 260.0 290.0 Q 336.2 301.9 404.8 337.1" marker-end="url(#a1)"/>
-  <path class="flow" d="M 260.0 420.0 Q 328.7 384.9 404.8 372.9" marker-end="url(#a1)"/>
-  <path class="flow" d="M 518.0 345.0 Q 690.0 317.5 862.0 345.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="800" y="323" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#sao-yields"><tspan class="lk">SAO yields</tspan></a></text>
-  <path class="flow" d="M 518.0 365.0 Q 690.0 337.5 862.0 365.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="800" y="343" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#sa-factor"><tspan class="lk">SA factors</tspan></a></text>
-  <path class="flow" d="M 981.0 347.0 Q 1083.0 330.7 1185.0 347.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="1084" y="333" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#charts-and-tables"><tspan class="lk">charts and tables</tspan></a></text>
-  <path class="flow" d="M 1185.0 389.0 Q 1081.9 398.3 981.0 375.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="1084" y="409" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#view-selections"><tspan class="lk">view selections</tspan></a></text>
-  <path class="flow" d="M 490.0 407.0 Q 849.7 427.9 1185.0 560.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="800" y="540" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#charts-and-tables"><tspan class="lk">charts and tables</tspan></a></text>
-  <g class="entity"><rect x="1190" y="100" width="145" height="520" rx="3"/><text class="e-name" x="1262.5" y="350">User</text></g>
-  <path class="flow" d="M 464.1 252.0 Q 466.8 274.7 462.3 297.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 410.2 445.7 Q 417.9 424.0 432.1 405.8" marker-end="url(#a1)"/>
-  <path class="flow" d="M 924.1 252.0 Q 926.8 274.7 922.3 297.0" marker-end="url(#a1)"/>
-  <a class="store" href="DFD_STORE_S22.html">
-    <rect x="40" y="270" width="215" height="40" fill="transparent" stroke="none"/>
-    <line x1="40" y1="270" x2="255" y2="270"/>
-    <line x1="40" y1="310" x2="255" y2="310"/>
-    <text class="s-name" x="147.5" y="295">Yield curves snapshot</text>
-  </a>
-  <a class="store" href="DFD_STORE_S23.html">
-    <rect x="40" y="400" width="215" height="40" fill="transparent" stroke="none"/>
-    <line x1="40" y1="400" x2="255" y2="400"/>
-    <line x1="40" y1="440" x2="255" y2="440"/>
-    <text class="s-name" x="147.5" y="425">Ref CPI NSA and SA snapshot</text>
-  </a>
+  <path class="flow" d="M 281.6 168.0 L 352.9 168.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 281.6 244.0 L 291.6 244.0 L 291.6 192.0 L 352.9 192.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 464.4 199.0 L 477.6 199.0 L 477.6 314.0 L 1004.4 314.0 L 1004.4 249.0 L 1064.4 249.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 281.6 346.0 L 301.6 346.0 L 301.6 215.0 L 363.4 215.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 281.6 66.0 L 291.6 66.0 L 291.6 145.0 L 363.4 145.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1064.4 239.0 L 812.4 239.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 812.4 201.0 L 1004.4 201.0 L 1004.4 228.0 L 1064.4 228.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 629.6 244.0 L 639.6 244.0 L 639.6 239.0 L 702.8 239.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 464.4 161.0 L 639.6 161.0 L 639.6 201.0 L 702.8 201.0" marker-end="url(#a1)"/>
   <a class="process" href="viewer.html#/md/SeasonalAdjustments/knowledge/11.1_Load_Snapshot.md">
-    <circle cx="460" cy="355" r="58"/>
-    <text class="p-id" x="460" y="335">11.1</text>
-    <text class="p-name" x="460" y="356">Load</text>
-    <text class="p-name" x="460" y="372">snapshot</text>
+    <circle cx="409.6" cy="180" r="58"/>
+    <text class="p-id" x="409.6" y="158">11.1</text>
+    <text class="p-name" x="409.6" y="177">Load</text>
+    <text class="p-name" x="409.6" y="193">snapshot</text>
   </a>
   <a class="process" href="viewer.html#/md/SeasonalAdjustments/knowledge/11.2_Render_Pages.md">
-    <circle cx="920" cy="355" r="58"/>
-    <text class="p-id" x="920" y="335">11.2</text>
-    <text class="p-name" x="920" y="356">Render</text>
-    <text class="p-name" x="920" y="372">pages</text>
+    <circle cx="757.6" cy="220" r="58"/>
+    <text class="p-id" x="757.6" y="198">11.2</text>
+    <text class="p-name" x="757.6" y="217">Render</text>
+    <text class="p-name" x="757.6" y="233">pages</text>
   </a>
+  <a class="store" href="DFD_STORE_S22.html">
+    <rect x="63.20000000000002" y="148" width="218.4" height="40" fill="transparent" stroke="none"/>
+    <line x1="63.20000000000002" y1="148" x2="281.6" y2="148"/>
+    <line x1="63.20000000000002" y1="188" x2="281.6" y2="188"/>
+    <text class="s-name" x="172.40000000000003" y="173">Yield curves snapshot (S22)</text>
+  </a>
+  <a class="store" href="DFD_STORE_S23.html">
+    <rect x="20" y="224" width="261.6" height="40" fill="transparent" stroke="none"/>
+    <line x1="20" y1="224" x2="281.6" y2="224"/>
+    <line x1="20" y1="264" x2="281.6" y2="264"/>
+    <text class="s-name" x="150.8" y="249">Ref CPI NSA and SA snapshot (S23)</text>
+  </a>
+  <g class="entity">
+    <rect x="1064.4" y="218" width="130" height="41" rx="3"/>
+    <text class="e-name" x="1129.4" y="243.5">User</text>
+  </g>
   <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m1">
-    <circle cx="466" cy="206" r="46"/>
-    <text class="p-id" x="466" y="192">M1</text>
-    <text class="m-name" x="466" y="209">csv.js</text>
+    <circle cx="235.60000000000002" cy="346" r="46"/>
+    <text class="p-id" x="235.60000000000002" y="332">M1</text>
+    <text class="m-name" x="235.60000000000002" y="351">csv.js</text>
   </a>
   <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m2">
-    <circle cx="388" cy="486" r="46"/>
-    <text class="p-id" x="388" y="472">M2</text>
-    <text class="m-name" x="388" y="489">settlement.js</text>
+    <circle cx="235.60000000000002" cy="66" r="46"/>
+    <text class="p-id" x="235.60000000000002" y="52">M2</text>
+    <text class="m-name" x="235.60000000000002" y="71">settlement.js</text>
   </a>
   <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m3">
-    <circle cx="926" cy="206" r="46"/>
-    <text class="p-id" x="926" y="192">M3</text>
-    <text class="m-name" x="926" y="209">bond-math.js</text>
+    <circle cx="583.6" cy="244" r="46"/>
+    <text class="p-id" x="583.6" y="230">M3</text>
+    <text class="m-name" x="583.6" y="249">bond-math.js</text>
   </a>
+  <text class="flow-label" x="758" y="330" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#charts-and-tables"><tspan class="lk">charts and tables</tspan></a></text>
+  <text class="flow-label" x="940" y="255" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#view-selections"><tspan class="lk">view selections</tspan></a></text>
+  <text class="flow-label" x="940" y="192" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#charts-and-tables"><tspan class="lk">charts and tables</tspan></a></text>
+  <text class="flow-label" x="584" y="137" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#sao-yields"><tspan class="lk">SAO yields</tspan></a></text>
+  <text class="flow-label" x="584" y="152" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#sa-factor"><tspan class="lk">SA factors</tspan></a></text>
 </svg>
 </div>
 

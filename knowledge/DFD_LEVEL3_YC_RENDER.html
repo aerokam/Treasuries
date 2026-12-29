@@ -24,21 +24,19 @@
     font-family: var(--font);
     margin: 0;
     padding: 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 100vh;
   }
 
   .nav-header {
-    width: 100%;
     max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
     gap: 50px;
     padding: 25px;
     border-bottom: 1px solid var(--border);
+    margin-top: 0;
     margin-bottom: 30px;
   }
   .nav-header a {
@@ -62,8 +60,10 @@
     text-align: center;
   }
 
-  .diagram { width: 100%; max-width: 1400px; }
-  .diagram svg { width: 100%; height: auto; display: block; }
+  /* A diagram has a fixed size, so browser zoom enlarges it; a wide one scrolls sideways. */
+  .diagram { max-width: 1100px; margin: 0 auto; }
+  .diagram:has(svg) { max-width: none; }
+  .diagram svg { display: block; }
 
   /* Shapes */
   .entity rect {
@@ -113,13 +113,10 @@
     stroke-linejoin: round;
   }
 
-  .legend text { fill: #6f78a0; font-size: 12px; font-family: var(--font); }
-  .legend rect.sw { fill: var(--entity); stroke: var(--border); }
-  .legend circle.sw { fill: var(--process); stroke: var(--accent); stroke-width: 1.5; }
 
   .notes {
     max-width: 900px;
-    margin-top: 30px;
+    margin: 30px auto 0;
     font-size: 0.8rem;
     color: #7a83aa;
     line-height: 1.7;
@@ -130,22 +127,19 @@
   .flow-label a { cursor: pointer; }
   tspan.lk { fill: #a8b2e0; text-decoration: underline; text-decoration-style: dotted; }
   .flow-label a:hover tspan.lk { fill: #ffffff; }
-</style>
-<style>
-  .cat-band { fill-opacity: 0.13; stroke-opacity: 0.55; stroke-width: 1.5; }
-  .cat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
   .store line { stroke: #4a8a4a; stroke-width: 2; }
   .store:hover line { stroke: #7ada7a; }
   .store .s-name { fill: #a8e6a8; font-size: 13px; }
   a.store { cursor: pointer; text-decoration: none; }
   .process .p-name { font-size: 12.5px; }
-  .process .p-app { fill: #c8d0ea; font-size: 12px; font-style: italic; text-anchor: middle; }
+  .process .p-app { font-size: 10px; font-style: italic; }
   .flow-label { font-size: 12px; }
-  .flow-label a { cursor: pointer; }
-  tspan.lk { fill: #a8b2e0; text-decoration: underline; text-decoration-style: dotted; }
-  .flow-label a:hover tspan.lk { fill: #ffffff; }
+  .module .p-id { fill: #e0b868; font-size: 12px; letter-spacing: 1px; }
+  .off-page { fill: #8b93b8; font-size: 12px; text-anchor: middle; }
+  .cat-band { fill-opacity: 0.13; stroke-opacity: 0.55; stroke-width: 1.5; }
+  .cat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
   .nav-header .spec-link { margin-left: auto; }
-  .diagram { max-width: 1030px; }
+  .diagram svg { margin: 0 auto; }
 </style>
 </head>
 <body>
@@ -159,139 +153,158 @@
 <h1>Level 3 &mdash; Yield Curves 3.2 Render charts and tables</h1>
 
 <div class="diagram">
-<svg viewBox="0 -52 1030 1032" role="img" aria-label="Level 3: Yield Curves 3.2, one process per view drawn, plus the shared modules its processes call.">
+<svg width="2257" height="1470" viewBox="0 0 1736 1131" role="img" aria-label="Level 3: Yield Curves 3.2, one process per view drawn, plus the shared modules its processes call.">
   <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#55558c"/></marker></defs>
-  <path class="flow" d="M 20.0 114.0 Q 304.7 85.2 584.1 146.8" marker-end="url(#a1)"/>
-  <text class="flow-label" x="24" y="108"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#treasury-yields"><tspan class="lk">Treasury yields</tspan></a>  ←  3.1</text>
-  <path class="flow" d="M 20.0 138.0 Q 302.9 98.3 584.0 148.9" marker-end="url(#a1)"/>
-  <text class="flow-label" x="24" y="132"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#spot-yield-curves"><tspan class="lk">spot yield curves</tspan></a>  ←  3.1</text>
-  <path class="flow" d="M 20.0 162.0 Q 301.1 111.4 584.0 151.1" marker-end="url(#a1)"/>
-  <text class="flow-label" x="24" y="156"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#download-date"><tspan class="lk">download date</tspan></a>  ←  3.1</text>
-  <path class="flow" d="M 20.0 186.0 Q 299.4 124.5 584.1 153.2" marker-end="url(#a1)"/>
-  <text class="flow-label" x="24" y="180"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#cmt"><tspan class="lk">CMT</tspan></a>  ←  3.1</text>
-  <path class="flow" d="M 20.0 314.0 Q 304.7 285.2 584.1 346.8" marker-end="url(#a1)"/>
-  <text class="flow-label" x="24" y="308"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#sao-yields"><tspan class="lk">SAO yields</tspan></a>  ←  3.1</text>
-  <path class="flow" d="M 20.0 338.0 Q 302.9 298.3 584.0 348.9" marker-end="url(#a1)"/>
-  <text class="flow-label" x="24" y="332"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#spot-yield-curves"><tspan class="lk">spot yield curves</tspan></a>  ←  3.1</text>
-  <path class="flow" d="M 20.0 362.0 Q 301.1 311.4 584.0 351.1" marker-end="url(#a1)"/>
-  <text class="flow-label" x="24" y="356"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#download-date"><tspan class="lk">download date</tspan></a>  ←  3.1</text>
-  <path class="flow" d="M 20.0 386.0 Q 299.4 324.5 584.1 353.2" marker-end="url(#a1)"/>
-  <text class="flow-label" x="24" y="380"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#r-cmt"><tspan class="lk">R-CMT</tspan></a>  ←  3.1</text>
-  <path class="flow" d="M 20.0 530.0 Q 302.0 484.9 584.0 530.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="24" y="524"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#breakeven-inflation"><tspan class="lk">breakeven inflation</tspan></a>  ←  3.1</text>
-  <path class="flow" d="M 20.0 700.0 Q 302.0 654.9 584.0 700.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="24" y="694"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#bid-and-ask-spreads"><tspan class="lk">bid and ask spreads</tspan></a>  ←  3.1</text>
-  <path class="flow" d="M 865.0 240.0 Q 612.0 280.5 359.0 240.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="450" y="260" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#view-selections"><tspan class="lk">view selections</tspan></a></text>
-  <path class="flow" d="M 699.0 150.0 Q 782.0 136.7 865.0 150.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 699.0 350.0 Q 782.0 336.7 865.0 350.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 699.0 530.0 Q 782.0 516.7 865.0 530.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 699.0 700.0 Q 782.0 686.7 865.0 700.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 439.0 880.0 Q 652.0 845.9 865.0 880.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="783" y="136" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#charts-and-tables"><tspan class="lk">charts and tables</tspan></a></text>
-  <text class="flow-label" x="653" y="866" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#drill-popup"><tspan class="lk">drill popup</tspan></a></text>
-  <g class="entity"><rect x="870" y="90" width="145" height="800" rx="3"/><text class="e-name" x="942.5" y="490">User</text></g>
-  <path class="flow" d="M 300.0 296.0 Q 319.8 420.0 300.0 544.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="317" y="496" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#view-selections"><tspan class="lk">view selections</tspan></a></text>
-  <path class="flow" d="M 354.1 225.7 Q 465.1 176.5 585.9 164.3" marker-end="url(#a1)"/>
-  <path class="flow" d="M 353.3 257.2 Q 476.0 276.3 586.7 332.8" marker-end="url(#a1)"/>
-  <path class="flow" d="M 342.6 276.3 Q 487.4 364.6 597.4 493.7" marker-end="url(#a1)"/>
-  <path class="flow" d="M 333.3 285.0 Q 499.6 448.1 606.7 655.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 333.8 555.3 Q 441.1 353.2 606.2 194.7" marker-end="url(#a1)"/>
-  <text class="flow-label" x="540" y="244" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#axis-scales"><tspan class="lk">axis scales</tspan></a></text>
-  <path class="flow" d="M 345.1 566.8 Q 455.3 455.0 594.9 383.2" marker-end="url(#a1)"/>
-  <path class="flow" d="M 354.8 588.7 Q 466.2 546.6 585.2 541.3" marker-end="url(#a1)"/>
-  <path class="flow" d="M 353.7 615.8 Q 475.5 631.4 586.3 684.2" marker-end="url(#a1)"/>
-  <path class="flow" d="M 615.3 400.3 Q 544.4 631.9 404.7 829.7" marker-end="url(#a1)"/>
-  <text class="flow-label" x="463" y="759" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#drill-request"><tspan class="lk">drill request</tspan></a></text>
-  <path class="flow" d="M 199.0 244.1 Q 221.4 239.6 244.0 242.3" marker-end="url(#a1)"/>
-  <path class="flow" d="M 199.0 604.1 Q 221.4 599.6 244.0 602.3" marker-end="url(#a1)"/>
-  <path class="flow" d="M 740.0 587.3 Q 549.8 654.3 356.0 598.4" marker-end="url(#a1)"/>
-  <path class="flow" d="M 781.0 367.4 Q 739.4 273.4 670.5 197.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 686.8 47.8 Q 679.2 75.3 663.3 99.1" marker-end="url(#a1)"/>
-  <path class="flow" d="M 771.4 542.4 Q 741.7 363.7 657.8 203.1" marker-end="url(#a1)"/>
-  <path class="flow" d="M 762.4 391.3 Q 725.9 385.1 693.1 367.9" marker-end="url(#a1)"/>
-  <path class="flow" d="M 516.8 107.0 Q 581.2 195.7 614.7 300.1" marker-end="url(#a1)"/>
-  <path class="flow" d="M 749.7 614.3 Q 721.0 645.2 684.1 665.5" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1586.0 384.0 L 1546.0 384.0 L 1546.0 40.0 L 308.0 40.0 L 308.0 274.0 L 281.0 274.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 112.0 315.0 L 182.0 315.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 464.0 472.0 L 534.0 472.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 457.8 795.0 L 474.0 795.0 L 474.0 501.0 L 541.8 501.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1027.6 756.0 L 1037.6 756.0 L 1037.6 492.0 L 1536.0 492.0 L 1536.0 435.0 L 1586.0 435.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 839.1 578.0 L 861.6 578.0 L 861.6 715.0 L 928.6 715.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 841.6 748.0 L 912.2 748.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 464.0 818.0 L 851.6 818.0 L 851.6 764.0 L 912.2 764.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1024.4 397.0 L 1037.6 397.0 L 1037.6 455.0 L 1526.0 455.0 L 1526.0 422.0 L 1586.0 422.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 839.1 548.0 L 861.6 548.0 L 861.6 417.0 L 926.7 417.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 841.6 378.0 L 911.6 378.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1027.6 140.0 L 1536.0 140.0 L 1536.0 397.0 L 1586.0 397.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1027.6 1030.0 L 1047.6 1030.0 L 1047.6 529.0 L 1546.0 529.0 L 1546.0 448.0 L 1586.0 448.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 457.8 841.0 L 474.0 841.0 L 474.0 1007.0 L 660.0 1007.0 L 660.0 1018.0 L 912.9 1018.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1375.6 282.0 L 1526.0 282.0 L 1526.0 410.0 L 1586.0 410.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1189.6 385.0 L 1199.6 385.0 L 1199.6 311.0 L 1267.4 311.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 297.4 323.0 L 328.0 323.0 L 328.0 369.0 L 474.0 369.0 L 474.0 443.0 L 541.8 443.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 292.3 340.0 L 318.0 340.0 L 318.0 948.0 L 871.6 948.0 L 871.6 797.0 L 928.6 797.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 648.7 484.0 L 670.0 484.0 L 670.0 645.0 L 851.6 645.0 L 851.6 731.0 L 917.3 731.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 297.4 307.0 L 851.6 307.0 L 851.6 359.0 L 914.8 359.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 648.7 460.0 L 851.6 460.0 L 851.6 397.0 L 914.8 397.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 292.3 290.0 L 318.0 290.0 L 318.0 140.0 L 911.6 140.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 638.2 437.0 L 660.0 437.0 L 660.0 165.0 L 851.6 165.0 L 851.6 169.0 L 919.4 169.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 281.0 356.0 L 308.0 356.0 L 308.0 1090.0 L 851.6 1090.0 L 851.6 1065.0 L 923.4 1065.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 638.2 507.0 L 660.0 507.0 L 660.0 973.0 L 851.6 973.0 L 851.6 995.0 L 923.4 995.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1024.4 359.0 L 1037.6 359.0 L 1037.6 282.0 L 1259.6 282.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 650.0 854.0 L 670.0 854.0 L 670.0 843.0 L 861.6 843.0 L 861.6 781.0 L 917.3 781.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 650.0 208.0 L 670.0 208.0 L 670.0 202.0 L 861.6 202.0 L 861.6 339.0 L 926.7 339.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 650.0 76.0 L 660.0 76.0 L 660.0 65.0 L 851.6 65.0 L 851.6 111.0 L 919.4 111.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 650.0 1043.0 L 851.6 1043.0 L 851.6 1042.0 L 912.9 1042.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1027.6 245.0 L 1199.6 245.0 L 1199.6 253.0 L 1267.4 253.0" marker-end="url(#a1)"/>
   <a class="process" href="viewer.html#/md/YieldCurves/knowledge/3.2_Render_Charts_And_Tables.md#select-view">
-    <circle cx="300" cy="240" r="56"/>
-    <text class="p-id" x="300" y="220">3.2.1</text>
-    <text class="p-name" x="300" y="241">Select</text>
-    <text class="p-name" x="300" y="257">view</text>
+    <circle cx="240" cy="315" r="58"/>
+    <text class="p-id" x="240" y="293">3.2.1</text>
+    <text class="p-name" x="240" y="312">Select</text>
+    <text class="p-name" x="240" y="328">view</text>
   </a>
   <a class="process" href="viewer.html#/md/YieldCurves/knowledge/3.2_Render_Charts_And_Tables.md#build-scales">
-    <circle cx="300" cy="600" r="56"/>
-    <text class="p-id" x="300" y="580">3.2.2</text>
-    <text class="p-name" x="300" y="601">Build</text>
-    <text class="p-name" x="300" y="617">axis scales</text>
+    <circle cx="592" cy="472" r="58"/>
+    <text class="p-id" x="592" y="450">3.2.2</text>
+    <text class="p-name" x="592" y="469">Build</text>
+    <text class="p-name" x="592" y="485">axis scales</text>
   </a>
   <a class="process" href="viewer.html#/md/YieldCurves/knowledge/3.2_Render_Charts_And_Tables.md#draw-treasuries">
-    <circle cx="640" cy="150" r="56"/>
-    <text class="p-id" x="640" y="130">3.2.3</text>
-    <text class="p-name" x="640" y="151">Draw</text>
-    <text class="p-name" x="640" y="167">Treasuries view</text>
+    <circle cx="969.6" cy="756" r="58"/>
+    <text class="p-id" x="969.6" y="734">3.2.3</text>
+    <text class="p-name" x="969.6" y="753">Draw</text>
+    <text class="p-name" x="969.6" y="769">Treasuries view</text>
   </a>
   <a class="process" href="viewer.html#/md/YieldCurves/knowledge/3.2_Render_Charts_And_Tables.md#draw-tips">
-    <circle cx="640" cy="350" r="56"/>
-    <text class="p-id" x="640" y="330">3.2.4</text>
-    <text class="p-name" x="640" y="351">Draw</text>
-    <text class="p-name" x="640" y="367">TIPS view</text>
+    <circle cx="969.6" cy="378" r="58"/>
+    <text class="p-id" x="969.6" y="356">3.2.4</text>
+    <text class="p-name" x="969.6" y="375">Draw</text>
+    <text class="p-name" x="969.6" y="391">TIPS view</text>
   </a>
   <a class="process" href="viewer.html#/md/YieldCurves/knowledge/3.2_Render_Charts_And_Tables.md#draw-breakeven">
-    <circle cx="640" cy="530" r="56"/>
-    <text class="p-id" x="640" y="510">3.2.5</text>
-    <text class="p-name" x="640" y="531">Draw</text>
-    <text class="p-name" x="640" y="547">breakeven view</text>
+    <circle cx="969.6" cy="140" r="58"/>
+    <text class="p-id" x="969.6" y="118">3.2.5</text>
+    <text class="p-name" x="969.6" y="137">Draw</text>
+    <text class="p-name" x="969.6" y="153">breakeven view</text>
   </a>
   <a class="process" href="viewer.html#/md/YieldCurves/knowledge/3.2_Render_Charts_And_Tables.md#draw-spreads">
-    <circle cx="640" cy="700" r="56"/>
-    <text class="p-id" x="640" y="680">3.2.6</text>
-    <text class="p-name" x="640" y="701">Draw</text>
-    <text class="p-name" x="640" y="717">spread view</text>
+    <circle cx="969.6" cy="1030" r="58"/>
+    <text class="p-id" x="969.6" y="1008">3.2.6</text>
+    <text class="p-name" x="969.6" y="1027">Draw</text>
+    <text class="p-name" x="969.6" y="1043">spread view</text>
   </a>
   <a class="process" href="viewer.html#/md/YieldCurves/knowledge/3.2_Render_Charts_And_Tables.md#answer-a-drill">
-    <circle cx="380" cy="880" r="56"/>
-    <text class="p-id" x="380" y="860">3.2.7</text>
-    <text class="p-name" x="380" y="881">Answer</text>
-    <text class="p-name" x="380" y="897">drill request</text>
+    <circle cx="1317.6" cy="282" r="58"/>
+    <text class="p-id" x="1317.6" y="260">3.2.7</text>
+    <text class="p-name" x="1317.6" y="279">Answer</text>
+    <text class="p-name" x="1317.6" y="295">drill request</text>
   </a>
+  <g class="entity">
+    <rect x="1586" y="371" width="130" height="90" rx="3"/>
+    <text class="e-name" x="1651" y="421">User</text>
+  </g>
   <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m22">
-    <circle cx="153" cy="246" r="46"/>
-    <text class="p-id" x="153" y="225">M22</text>
-    <text class="m-name" x="153" y="242">date-</text>
-    <text class="m-name" x="153" y="256">picker.js</text>
+    <circle cx="66" cy="315" r="46"/>
+    <text class="p-id" x="66" y="293">M22</text>
+    <text class="m-name" x="66" y="312">date-</text>
+    <text class="m-name" x="66" y="326">picker.js</text>
   </a>
   <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m11">
-    <circle cx="153" cy="606" r="46"/>
-    <text class="p-id" x="153" y="592">M11</text>
-    <text class="m-name" x="153" y="609">chart-keys.js</text>
+    <circle cx="418" cy="472" r="46"/>
+    <text class="p-id" x="418" y="458">M11</text>
+    <text class="m-name" x="418" y="477">chart-keys.js</text>
   </a>
   <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m12">
-    <circle cx="786" cy="586" r="46"/>
-    <text class="p-id" x="786" y="565">M12</text>
-    <text class="m-name" x="786" y="582">chart-time-</text>
-    <text class="m-name" x="786" y="596">axis.js</text>
+    <circle cx="418" cy="818" r="46"/>
+    <text class="p-id" x="418" y="796">M12</text>
+    <text class="m-name" x="418" y="815">chart-time-</text>
+    <text class="m-name" x="418" y="829">axis.js</text>
   </a>
   <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m2">
-    <circle cx="806" cy="406" r="46"/>
-    <text class="p-id" x="806" y="392">M2</text>
-    <text class="m-name" x="806" y="409">settlement.js</text>
+    <circle cx="795.6" cy="563" r="46"/>
+    <text class="p-id" x="795.6" y="549">M2</text>
+    <text class="m-name" x="795.6" y="568">settlement.js</text>
   </a>
   <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m3">
-    <circle cx="706" cy="6" r="46"/>
-    <text class="p-id" x="706" y="-8">M3</text>
-    <text class="m-name" x="706" y="9">bond-math.js</text>
+    <circle cx="795.6" cy="748" r="46"/>
+    <text class="p-id" x="795.6" y="734">M3</text>
+    <text class="m-name" x="795.6" y="753">bond-math.js</text>
   </a>
   <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m16">
-    <circle cx="496" cy="66" r="46"/>
-    <text class="p-id" x="496" y="52">M16</text>
-    <text class="m-name" x="496" y="69">spot-curve.js</text>
+    <circle cx="795.6" cy="378" r="46"/>
+    <text class="p-id" x="795.6" y="364">M16</text>
+    <text class="m-name" x="795.6" y="383">spot-curve.js</text>
   </a>
   <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m14">
-    <circle cx="286" cy="766" r="46"/>
-    <text class="p-id" x="286" y="752">M14</text>
-    <text class="m-name" x="286" y="769">ref-cpi.js</text>
+    <circle cx="1143.6" cy="385" r="46"/>
+    <text class="p-id" x="1143.6" y="371">M14</text>
+    <text class="m-name" x="1143.6" y="390">ref-cpi.js</text>
   </a>
+  <text class="off-page" x="617" y="858">from 3.1</text>
+  <text class="off-page" x="617" y="212">from 3.1</text>
+  <text class="off-page" x="617" y="80">from 3.1</text>
+  <text class="off-page" x="617" y="1047">from 3.1</text>
+  <text class="off-page" x="994.6" y="249">from 3.1</text>
+  <text class="flow-label" x="970" y="31" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#view-selections"><tspan class="lk">view selections</tspan></a></text>
+  <text class="flow-label" x="1318" y="508" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#charts-and-tables"><tspan class="lk">charts and tables</tspan></a></text>
+  <text class="flow-label" x="1318" y="471" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#charts-and-tables"><tspan class="lk">charts and tables</tspan></a></text>
+  <text class="flow-label" x="1318" y="156" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#charts-and-tables"><tspan class="lk">charts and tables</tspan></a></text>
+  <text class="flow-label" x="1318" y="545" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#charts-and-tables"><tspan class="lk">charts and tables</tspan></a></text>
+  <text class="flow-label" x="1481" y="298" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#drill-popup"><tspan class="lk">drill popup</tspan></a></text>
+  <text class="flow-label" x="416" y="385" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#view-selections"><tspan class="lk">view selections</tspan></a></text>
+  <text class="flow-label" x="592" y="939" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#view-selections"><tspan class="lk">view selections</tspan></a></text>
+  <text class="flow-label" x="781" y="661" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#axis-scales"><tspan class="lk">axis scales</tspan></a></text>
+  <text class="flow-label" x="592" y="323" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#view-selections"><tspan class="lk">view selections</tspan></a></text>
+  <text class="flow-label" x="781" y="476" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#axis-scales"><tspan class="lk">axis scales</tspan></a></text>
+  <text class="flow-label" x="592" y="156" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#view-selections"><tspan class="lk">view selections</tspan></a></text>
+  <text class="flow-label" x="781" y="181" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#axis-scales"><tspan class="lk">axis scales</tspan></a></text>
+  <text class="flow-label" x="592" y="1106" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#view-selections"><tspan class="lk">view selections</tspan></a></text>
+  <text class="flow-label" x="781" y="989" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#axis-scales"><tspan class="lk">axis scales</tspan></a></text>
+  <text class="flow-label" x="1144" y="298" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#drill-request"><tspan class="lk">drill request</tspan></a></text>
+  <text class="flow-label" x="781" y="859" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#treasury-yields"><tspan class="lk">Treasury yields</tspan></a></text>
+  <text class="flow-label" x="781" y="874" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#spot-yield-curves"><tspan class="lk">spot yield curves</tspan></a></text>
+  <text class="flow-label" x="781" y="889" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#cmt"><tspan class="lk">CMT</tspan></a></text>
+  <text class="flow-label" x="781" y="904" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#settlement-date"><tspan class="lk">settlement date</tspan></a></text>
+  <text class="flow-label" x="781" y="919" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#download-date"><tspan class="lk">download date</tspan></a></text>
+  <text class="flow-label" x="781" y="218" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#sao-yields"><tspan class="lk">SAO yields</tspan></a></text>
+  <text class="flow-label" x="781" y="233" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#spot-yield-curves"><tspan class="lk">spot yield curves</tspan></a></text>
+  <text class="flow-label" x="781" y="248" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#r-cmt"><tspan class="lk">R-CMT</tspan></a></text>
+  <text class="flow-label" x="781" y="263" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#settlement-date"><tspan class="lk">settlement date</tspan></a></text>
+  <text class="flow-label" x="781" y="278" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#download-date"><tspan class="lk">download date</tspan></a></text>
+  <text class="flow-label" x="781" y="81" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#breakeven-inflation"><tspan class="lk">breakeven inflation</tspan></a></text>
+  <text class="flow-label" x="781" y="96" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#settlement-date"><tspan class="lk">settlement date</tspan></a></text>
+  <text class="flow-label" x="781" y="111" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#download-date"><tspan class="lk">download date</tspan></a></text>
+  <text class="flow-label" x="781" y="1059" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#bid-and-ask-spreads"><tspan class="lk">bid and ask spreads</tspan></a></text>
+  <text class="flow-label" x="1144" y="261" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#sao-yields"><tspan class="lk">SAO yields</tspan></a></text>
 </svg>
 </div>
 

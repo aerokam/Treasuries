@@ -24,21 +24,19 @@
     font-family: var(--font);
     margin: 0;
     padding: 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 100vh;
   }
 
   .nav-header {
-    width: 100%;
     max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
     gap: 50px;
     padding: 25px;
     border-bottom: 1px solid var(--border);
+    margin-top: 0;
     margin-bottom: 30px;
   }
   .nav-header a {
@@ -62,8 +60,10 @@
     text-align: center;
   }
 
-  .diagram { width: 100%; max-width: 1400px; }
-  .diagram svg { width: 100%; height: auto; display: block; }
+  /* A diagram has a fixed size, so browser zoom enlarges it; a wide one scrolls sideways. */
+  .diagram { max-width: 1100px; margin: 0 auto; }
+  .diagram:has(svg) { max-width: none; }
+  .diagram svg { display: block; }
 
   /* Shapes */
   .entity rect {
@@ -113,13 +113,10 @@
     stroke-linejoin: round;
   }
 
-  .legend text { fill: #6f78a0; font-size: 12px; font-family: var(--font); }
-  .legend rect.sw { fill: var(--entity); stroke: var(--border); }
-  .legend circle.sw { fill: var(--process); stroke: var(--accent); stroke-width: 1.5; }
 
   .notes {
     max-width: 900px;
-    margin-top: 30px;
+    margin: 30px auto 0;
     font-size: 0.8rem;
     color: #7a83aa;
     line-height: 1.7;
@@ -130,22 +127,19 @@
   .flow-label a { cursor: pointer; }
   tspan.lk { fill: #a8b2e0; text-decoration: underline; text-decoration-style: dotted; }
   .flow-label a:hover tspan.lk { fill: #ffffff; }
-</style>
-<style>
-  .cat-band { fill-opacity: 0.13; stroke-opacity: 0.55; stroke-width: 1.5; }
-  .cat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
   .store line { stroke: #4a8a4a; stroke-width: 2; }
   .store:hover line { stroke: #7ada7a; }
   .store .s-name { fill: #a8e6a8; font-size: 13px; }
   a.store { cursor: pointer; text-decoration: none; }
   .process .p-name { font-size: 12.5px; }
-  .process .p-app { fill: #c8d0ea; font-size: 12px; font-style: italic; text-anchor: middle; }
+  .process .p-app { font-size: 10px; font-style: italic; }
   .flow-label { font-size: 12px; }
-  .flow-label a { cursor: pointer; }
-  tspan.lk { fill: #a8b2e0; text-decoration: underline; text-decoration-style: dotted; }
-  .flow-label a:hover tspan.lk { fill: #ffffff; }
+  .module .p-id { fill: #e0b868; font-size: 12px; letter-spacing: 1px; }
+  .off-page { fill: #8b93b8; font-size: 12px; text-anchor: middle; }
+  .cat-band { fill-opacity: 0.13; stroke-opacity: 0.55; stroke-width: 1.5; }
+  .cat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
   .nav-header .spec-link { margin-left: auto; }
-  .diagram { max-width: 1180px; }
+  .diagram svg { margin: 0 auto; }
 </style>
 </head>
 <body>
@@ -158,33 +152,40 @@
 <h1>Level 3 &mdash; TipsLadderManager 4.2 Import holdings and DARA plan</h1>
 
 <div class="diagram">
-<svg viewBox="0 0 1180 560" role="img" aria-label="Level 3: TipsLadderManager 4.2, two independent processes -- one for a Holdings File's CUSIP rows, one for a DARA Plan File or a trailing DARA block.">
+<svg width="1209" height="416" viewBox="0 0 930 320" role="img" aria-label="Level 3: TipsLadderManager 4.2, two independent processes -- one for a Holdings File's CUSIP rows, one for a DARA Plan File or a trailing DARA block.">
   <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#55558c"/></marker></defs>
-  <path class="flow" d="M 265.0 90.0 Q 350.3 114.2 423.8 163.9" marker-end="url(#a1)"/>
-  <text class="flow-label" x="269" y="74"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#tips-market-data"><tspan class="lk">TIPS market data</tspan></a>  ←  4.1</text>
-  <path class="flow" d="M 210.0 200.0 Q 313.4 179.5 418.0 192.3" marker-end="url(#a1)"/>
-  <text class="flow-label" x="217" y="214"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#holdings-file"><tspan class="lk">Holdings File</tspan></a></text>
-  <path class="flow" d="M 210.0 385.0 Q 315.0 374.1 418.1 396.6" marker-end="url(#a1)"/>
-  <text class="flow-label" x="217" y="376"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#holdings-file"><tspan class="lk">Holdings File</tspan></a></text>
-  <path class="flow" d="M 210.0 420.0 Q 312.9 395.6 418.2 404.6" marker-end="url(#a1)"/>
-  <text class="flow-label" x="217" y="434"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#dara-plan-file"><tspan class="lk">DARA Plan File</tspan></a></text>
-  <g class="entity"><rect x="60" y="165" width="145" height="260" rx="3"/><text class="e-name" x="132.5" y="300">User</text></g>
-  <path class="flow" d="M 542.0 190.0 Q 855.0 139.9 1168.0 190.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="1164" y="182" text-anchor="end"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#holdings"><tspan class="lk">holdings</tspan></a>  →  4.4</text>
-  <path class="flow" d="M 542.0 400.0 Q 855.0 349.9 1168.0 400.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="1164" y="392" text-anchor="end"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#dara-plan"><tspan class="lk">DARA plan</tspan></a>  →  4.3 and 4.4</text>
+  <path class="flow" d="M 745.6 175.0 L 685.6 175.0 L 685.6 97.0 L 455.2 97.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 745.6 188.0 L 468.4 188.0 L 468.4 211.0 L 455.2 211.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 100.0 78.0 L 342.4 78.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 455.2 249.0 L 745.6 249.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 455.2 59.0 L 745.6 59.0" marker-end="url(#a1)"/>
   <a class="process" href="viewer.html#/md/TipsLadderManager/knowledge/4.2_Import_Holdings_And_DARA_Plan.md#detect-and-parse-holdings-file">
-    <circle cx="480" cy="190" r="62"/>
-    <text class="p-id" x="480" y="170">4.2.1</text>
-    <text class="p-name" x="480" y="191">Detect and parse</text>
-    <text class="p-name" x="480" y="207">holdings file</text>
+    <circle cx="400.4" cy="78" r="58"/>
+    <text class="p-id" x="400.4" y="56">4.2.1</text>
+    <text class="p-name" x="400.4" y="75">Detect and parse</text>
+    <text class="p-name" x="400.4" y="91">holdings file</text>
   </a>
   <a class="process" href="viewer.html#/md/TipsLadderManager/knowledge/4.2_Import_Holdings_And_DARA_Plan.md#parse-dara-plan-and-parameters">
-    <circle cx="480" cy="400" r="62"/>
-    <text class="p-id" x="480" y="380">4.2.2</text>
-    <text class="p-name" x="480" y="401">Parse DARA plan</text>
-    <text class="p-name" x="480" y="417">and parameters</text>
+    <circle cx="400.4" cy="230" r="58"/>
+    <text class="p-id" x="400.4" y="208">4.2.2</text>
+    <text class="p-name" x="400.4" y="227">Parse DARA plan</text>
+    <text class="p-name" x="400.4" y="243">and parameters</text>
   </a>
+  <g class="entity">
+    <rect x="745.6" y="161" width="130" height="41" rx="3"/>
+    <text class="e-name" x="810.6" y="186.5">User</text>
+  </g>
+  <text class="off-page" x="60" y="82">from 4.1.4</text>
+  <text class="off-page" x="827.6" y="253">to 4.3.1, 4.4.1, 4.5.6</text>
+  <text class="off-page" x="827.6" y="63">to 4.4.1, 4.4.2, 4.5.4</text>
+  <text class="flow-label" x="602" y="113" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#holdings-file"><tspan class="lk">Holdings File</tspan></a></text>
+  <text class="flow-label" x="602" y="204" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#holdings-file"><tspan class="lk">Holdings File</tspan></a></text>
+  <text class="flow-label" x="602" y="219" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#dara-plan-file"><tspan class="lk">DARA Plan File</tspan></a></text>
+  <text class="flow-label" x="221" y="94" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#tips-market-data"><tspan class="lk">TIPS market data</tspan></a></text>
+  <text class="flow-label" x="602" y="265" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#dara-plan"><tspan class="lk">DARA plan</tspan></a></text>
+  <text class="flow-label" x="602" y="280" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#per-year-dara"><tspan class="lk">per-year DARA</tspan></a></text>
+  <text class="flow-label" x="602" y="295" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#construction-parameters"><tspan class="lk">construction parameters</tspan></a></text>
+  <text class="flow-label" x="602" y="75" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#holdings"><tspan class="lk">holdings</tspan></a></text>
 </svg>
 </div>
 

@@ -24,21 +24,19 @@
     font-family: var(--font);
     margin: 0;
     padding: 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 100vh;
   }
 
   .nav-header {
-    width: 100%;
     max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
     gap: 50px;
     padding: 25px;
     border-bottom: 1px solid var(--border);
+    margin-top: 0;
     margin-bottom: 30px;
   }
   .nav-header a {
@@ -62,8 +60,10 @@
     text-align: center;
   }
 
-  .diagram { width: 100%; max-width: 1400px; }
-  .diagram svg { width: 100%; height: auto; display: block; }
+  /* A diagram has a fixed size, so browser zoom enlarges it; a wide one scrolls sideways. */
+  .diagram { max-width: 1100px; margin: 0 auto; }
+  .diagram:has(svg) { max-width: none; }
+  .diagram svg { display: block; }
 
   /* Shapes */
   .entity rect {
@@ -113,13 +113,10 @@
     stroke-linejoin: round;
   }
 
-  .legend text { fill: #6f78a0; font-size: 12px; font-family: var(--font); }
-  .legend rect.sw { fill: var(--entity); stroke: var(--border); }
-  .legend circle.sw { fill: var(--process); stroke: var(--accent); stroke-width: 1.5; }
 
   .notes {
     max-width: 900px;
-    margin-top: 30px;
+    margin: 30px auto 0;
     font-size: 0.8rem;
     color: #7a83aa;
     line-height: 1.7;
@@ -130,22 +127,19 @@
   .flow-label a { cursor: pointer; }
   tspan.lk { fill: #a8b2e0; text-decoration: underline; text-decoration-style: dotted; }
   .flow-label a:hover tspan.lk { fill: #ffffff; }
-</style>
-<style>
-  .cat-band { fill-opacity: 0.13; stroke-opacity: 0.55; stroke-width: 1.5; }
-  .cat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
   .store line { stroke: #4a8a4a; stroke-width: 2; }
   .store:hover line { stroke: #7ada7a; }
   .store .s-name { fill: #a8e6a8; font-size: 13px; }
   a.store { cursor: pointer; text-decoration: none; }
   .process .p-name { font-size: 12.5px; }
-  .process .p-app { fill: #c8d0ea; font-size: 12px; font-style: italic; text-anchor: middle; }
+  .process .p-app { font-size: 10px; font-style: italic; }
   .flow-label { font-size: 12px; }
-  .flow-label a { cursor: pointer; }
-  tspan.lk { fill: #a8b2e0; text-decoration: underline; text-decoration-style: dotted; }
-  .flow-label a:hover tspan.lk { fill: #ffffff; }
+  .module .p-id { fill: #e0b868; font-size: 12px; letter-spacing: 1px; }
+  .off-page { fill: #8b93b8; font-size: 12px; text-anchor: middle; }
+  .cat-band { fill-opacity: 0.13; stroke-opacity: 0.55; stroke-width: 1.5; }
+  .cat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
   .nav-header .spec-link { margin-left: auto; }
-  .diagram { max-width: 1100px; }
+  .diagram svg { margin: 0 auto; }
 </style>
 </head>
 <body>
@@ -158,28 +152,26 @@
 <h1>Yield curves snapshot (S22)</h1>
 
 <div class="diagram">
-<svg viewBox="0 0 1100 212" role="img" aria-label="Yield curves snapshot (S22): the processes that write it and the processes that read it.">
+<svg width="579" height="203" viewBox="0 0 445 156" role="img" aria-label="Yield curves snapshot (S22): the processes that write it and the processes that read it.">
   <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#55558c"/></marker></defs>
-  <path class="flow" d="M 685.0 106.0 Q 793.0 111.0 901.0 116.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="140" y="30" text-anchor="middle">no process writes it</text>
-  <text class="flow-label" x="960" y="30" text-anchor="middle">read by</text>
+  <path class="flow" d="M 238.4 78.0 L 308.4 78.0" marker-end="url(#a1)"/>
   <a class="store" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#s22">
-    <rect x="420" y="86" width="260" height="40" fill="transparent" stroke="none"/>
-    <line x1="420" y1="86" x2="680" y2="86"/>
-    <line x1="420" y1="126" x2="680" y2="126"/>
-    <text class="s-name" x="550" y="111">Yield curves snapshot (S22)</text>
+    <rect x="20" y="58" width="218.4" height="40" fill="transparent" stroke="none"/>
+    <line x1="20" y1="58" x2="238.4" y2="58"/>
+    <line x1="20" y1="98" x2="238.4" y2="98"/>
+    <text class="s-name" x="129.2" y="83">Yield curves snapshot (S22)</text>
   </a>
   <a class="process" href="DFD_LEVEL2_SEASONALADJUSTMENTS.html">
-    <circle cx="960" cy="116" r="56"/>
-    <text class="p-id" x="960" y="96">11.1</text>
-    <text class="p-name" x="960" y="117">Load</text>
-    <text class="p-name" x="960" y="133">snapshot</text>
+    <circle cx="366.4" cy="78" r="58"/>
+    <text class="p-id" x="366.4" y="56">11.1</text>
+    <text class="p-name" x="366.4" y="75">Load</text>
+    <text class="p-name" x="366.4" y="91">snapshot</text>
   </a>
 </svg>
 </div>
 
 <p class="notes">
-  The store opens <a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#s22">its Data Dictionary entry</a>. A process opens the diagram that draws it.
+  Arrows into the store come from the processes that write it; arrows out of it go to the processes that read it. The store opens <a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#s22">its Data Dictionary entry</a>, and a process opens the diagram that shows it.
 </p>
 
 </body>

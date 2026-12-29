@@ -24,21 +24,19 @@
     font-family: var(--font);
     margin: 0;
     padding: 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 100vh;
   }
 
   .nav-header {
-    width: 100%;
     max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
     gap: 50px;
     padding: 25px;
     border-bottom: 1px solid var(--border);
+    margin-top: 0;
     margin-bottom: 30px;
   }
   .nav-header a {
@@ -62,8 +60,10 @@
     text-align: center;
   }
 
-  .diagram { width: 100%; max-width: 1400px; }
-  .diagram svg { width: 100%; height: auto; display: block; }
+  /* A diagram has a fixed size, so browser zoom enlarges it; a wide one scrolls sideways. */
+  .diagram { max-width: 1100px; margin: 0 auto; }
+  .diagram:has(svg) { max-width: none; }
+  .diagram svg { display: block; }
 
   /* Shapes */
   .entity rect {
@@ -113,13 +113,10 @@
     stroke-linejoin: round;
   }
 
-  .legend text { fill: #6f78a0; font-size: 12px; font-family: var(--font); }
-  .legend rect.sw { fill: var(--entity); stroke: var(--border); }
-  .legend circle.sw { fill: var(--process); stroke: var(--accent); stroke-width: 1.5; }
 
   .notes {
     max-width: 900px;
-    margin-top: 30px;
+    margin: 30px auto 0;
     font-size: 0.8rem;
     color: #7a83aa;
     line-height: 1.7;
@@ -130,22 +127,19 @@
   .flow-label a { cursor: pointer; }
   tspan.lk { fill: #a8b2e0; text-decoration: underline; text-decoration-style: dotted; }
   .flow-label a:hover tspan.lk { fill: #ffffff; }
-</style>
-<style>
-  .cat-band { fill-opacity: 0.13; stroke-opacity: 0.55; stroke-width: 1.5; }
-  .cat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
   .store line { stroke: #4a8a4a; stroke-width: 2; }
   .store:hover line { stroke: #7ada7a; }
   .store .s-name { fill: #a8e6a8; font-size: 13px; }
   a.store { cursor: pointer; text-decoration: none; }
   .process .p-name { font-size: 12.5px; }
-  .process .p-app { fill: #c8d0ea; font-size: 12px; font-style: italic; text-anchor: middle; }
+  .process .p-app { font-size: 10px; font-style: italic; }
   .flow-label { font-size: 12px; }
-  .flow-label a { cursor: pointer; }
-  tspan.lk { fill: #a8b2e0; text-decoration: underline; text-decoration-style: dotted; }
-  .flow-label a:hover tspan.lk { fill: #ffffff; }
+  .module .p-id { fill: #e0b868; font-size: 12px; letter-spacing: 1px; }
+  .off-page { fill: #8b93b8; font-size: 12px; text-anchor: middle; }
+  .cat-band { fill-opacity: 0.13; stroke-opacity: 0.55; stroke-width: 1.5; }
+  .cat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
   .nav-header .spec-link { margin-left: auto; }
-  .diagram { max-width: 1180px; }
+  .diagram svg { margin: 0 auto; }
 </style>
 </head>
 <body>
@@ -158,51 +152,56 @@
 <h1>Level 3 &mdash; TipsLadderManager 4.3 Build ladder</h1>
 
 <div class="diagram">
-<svg viewBox="0 0 1180 480" role="img" aria-label="Level 3: TipsLadderManager 4.3, resolving the ladder's per-year DARA then building it against the shared sizing engine, plus the shared modules each process calls.">
+<svg width="1879" height="575" viewBox="0 0 1445 442" role="img" aria-label="Level 3: TipsLadderManager 4.3, resolving the ladder's per-year DARA then building it against the shared sizing engine, plus the shared modules each process calls.">
   <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#55558c"/></marker></defs>
-  <path class="flow" d="M 265.0 80.0 Q 323.1 108.7 369.4 154.1" marker-end="url(#a1)"/>
-  <text class="flow-label" x="269" y="64"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#tips-market-data"><tspan class="lk">TIPS market data</tspan></a>  ←  4.1</text>
-  <path class="flow" d="M 265.0 120.0 Q 317.8 134.4 363.5 164.5" marker-end="url(#a1)"/>
-  <text class="flow-label" x="269" y="136"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#dara-plan"><tspan class="lk">DARA plan</tspan></a>  ←  4.2</text>
-  <path class="flow" d="M 210.0 190.0 Q 284.0 178.2 358.0 190.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="217" y="182"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#ladder-parameters"><tspan class="lk">ladder parameters</tspan></a></text>
-  <g class="entity"><rect x="60" y="100" width="145" height="180" rx="3"/><text class="e-name" x="132.5" y="285">User</text></g>
-  <path class="flow" d="M 420.0 252.0 Q 423.7 275.0 420.0 298.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="432" y="287" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#per-year-dara"><tspan class="lk">per-year DARA</tspan></a></text>
-  <path class="flow" d="M 870.1 217.0 Q 674.1 236.4 481.9 193.7" marker-end="url(#a1)"/>
-  <path class="flow" d="M 504.6 105.4 Q 487.5 129.0 463.8 146.2" marker-end="url(#a1)"/>
-  <path class="flow" d="M 871.9 233.5 Q 684.6 319.8 479.7 343.3" marker-end="url(#a1)"/>
-  <path class="flow" d="M 870.0 360.0 Q 676.0 391.0 482.0 360.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 482.0 360.0 Q 825.0 538.4 1168.0 360.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="1164" y="352" text-anchor="end"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#build-result"><tspan class="lk">build result</tspan></a>  →  4.5</text>
+  <path class="flow" d="M 1162.6 262.0 L 594.6 262.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 409.3 81.0 L 421.8 81.0 L 421.8 214.0 L 489.6 214.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 411.8 376.0 L 421.8 376.0 L 421.8 272.0 L 489.6 272.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 409.3 51.0 L 769.8 51.0 L 769.8 93.0 L 837.6 93.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 759.8 122.0 L 829.8 122.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 594.6 224.0 L 769.8 224.0 L 769.8 151.0 L 837.6 151.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 233.0 243.0 L 481.8 243.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 945.8 122.0 L 1162.6 122.0" marker-end="url(#a1)"/>
   <a class="process" href="viewer.html#/md/TipsLadderManager/knowledge/4.3_Build_Ladder.md#resolve-per-year-dara">
-    <circle cx="420" cy="190" r="62"/>
-    <text class="p-id" x="420" y="170">4.3.1</text>
-    <text class="p-name" x="420" y="191">Resolve per-</text>
-    <text class="p-name" x="420" y="207">year DARA</text>
+    <circle cx="539.8" cy="243" r="58"/>
+    <text class="p-id" x="539.8" y="221">4.3.1</text>
+    <text class="p-name" x="539.8" y="240">Resolve per-</text>
+    <text class="p-name" x="539.8" y="256">year DARA</text>
   </a>
   <a class="process" href="viewer.html#/md/TipsLadderManager/knowledge/4.3_Build_Ladder.md#build-the-ladder">
-    <circle cx="420" cy="360" r="62"/>
-    <text class="p-id" x="420" y="340">4.3.2</text>
-    <text class="p-name" x="420" y="361">Build the</text>
-    <text class="p-name" x="420" y="377">ladder</text>
+    <circle cx="887.8" cy="122" r="58"/>
+    <text class="p-id" x="887.8" y="100">4.3.2</text>
+    <text class="p-name" x="887.8" y="119">Build the</text>
+    <text class="p-name" x="887.8" y="135">ladder</text>
   </a>
+  <g class="entity">
+    <rect x="1162.6" y="241" width="130" height="41" rx="3"/>
+    <text class="e-name" x="1227.6" y="266.5">User</text>
+  </g>
   <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m5">
-    <circle cx="920" cy="220" r="50"/>
-    <text class="p-id" x="920" y="199">M5</text>
-    <text class="m-name" x="920" y="216">ladder-</text>
-    <text class="m-name" x="920" y="230">core.js</text>
+    <circle cx="365.8" cy="66" r="46"/>
+    <text class="p-id" x="365.8" y="44">M5</text>
+    <text class="m-name" x="365.8" y="63">ladder-</text>
+    <text class="m-name" x="365.8" y="77">core.js</text>
   </a>
   <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m14">
-    <circle cx="540" cy="70" r="50"/>
-    <text class="p-id" x="540" y="56">M14</text>
-    <text class="m-name" x="540" y="73">ref-cpi.js</text>
+    <circle cx="365.8" cy="376" r="46"/>
+    <text class="p-id" x="365.8" y="362">M14</text>
+    <text class="m-name" x="365.8" y="381">ref-cpi.js</text>
   </a>
   <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m3">
-    <circle cx="920" cy="360" r="50"/>
-    <text class="p-id" x="920" y="346">M3</text>
-    <text class="m-name" x="920" y="363">bond-math.js</text>
+    <circle cx="713.8" cy="122" r="46"/>
+    <text class="p-id" x="713.8" y="108">M3</text>
+    <text class="m-name" x="713.8" y="127">bond-math.js</text>
   </a>
+  <text class="off-page" x="126.5" y="247">from 4.1.4, 4.2.2, 4.5.1, 4.6</text>
+  <text class="off-page" x="1293.6" y="126">to 4.5.1, 4.5.3, 4.5.4, 4.5.5, 4.5.6</text>
+  <text class="flow-label" x="888" y="278" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#ladder-parameters"><tspan class="lk">ladder parameters</tspan></a></text>
+  <text class="flow-label" x="714" y="215" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#per-year-dara"><tspan class="lk">per-year DARA</tspan></a></text>
+  <text class="flow-label" x="357" y="259" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#tips-market-data"><tspan class="lk">TIPS market data</tspan></a></text>
+  <text class="flow-label" x="357" y="274" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#dara-plan"><tspan class="lk">DARA plan</tspan></a></text>
+  <text class="flow-label" x="357" y="289" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#ladder-parameters"><tspan class="lk">ladder parameters</tspan></a></text>
+  <text class="flow-label" x="1054" y="113" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#build-result"><tspan class="lk">build result</tspan></a></text>
 </svg>
 </div>
 

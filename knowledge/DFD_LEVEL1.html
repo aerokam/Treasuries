@@ -24,21 +24,19 @@
     font-family: var(--font);
     margin: 0;
     padding: 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 100vh;
   }
 
   .nav-header {
-    width: 100%;
     max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
     gap: 50px;
     padding: 25px;
     border-bottom: 1px solid var(--border);
+    margin-top: 0;
     margin-bottom: 30px;
   }
   .nav-header a {
@@ -62,8 +60,10 @@
     text-align: center;
   }
 
-  .diagram { width: 100%; max-width: 1400px; }
-  .diagram svg { width: 100%; height: auto; display: block; }
+  /* A diagram has a fixed size, so browser zoom enlarges it; a wide one scrolls sideways. */
+  .diagram { max-width: 1100px; margin: 0 auto; }
+  .diagram:has(svg) { max-width: none; }
+  .diagram svg { display: block; }
 
   /* Shapes */
   .entity rect {
@@ -113,13 +113,10 @@
     stroke-linejoin: round;
   }
 
-  .legend text { fill: #6f78a0; font-size: 12px; font-family: var(--font); }
-  .legend rect.sw { fill: var(--entity); stroke: var(--border); }
-  .legend circle.sw { fill: var(--process); stroke: var(--accent); stroke-width: 1.5; }
 
   .notes {
     max-width: 900px;
-    margin-top: 30px;
+    margin: 30px auto 0;
     font-size: 0.8rem;
     color: #7a83aa;
     line-height: 1.7;
@@ -130,22 +127,19 @@
   .flow-label a { cursor: pointer; }
   tspan.lk { fill: #a8b2e0; text-decoration: underline; text-decoration-style: dotted; }
   .flow-label a:hover tspan.lk { fill: #ffffff; }
-</style>
-<style>
-  .cat-band { fill-opacity: 0.13; stroke-opacity: 0.55; stroke-width: 1.5; }
-  .cat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
   .store line { stroke: #4a8a4a; stroke-width: 2; }
   .store:hover line { stroke: #7ada7a; }
   .store .s-name { fill: #a8e6a8; font-size: 13px; }
   a.store { cursor: pointer; text-decoration: none; }
   .process .p-name { font-size: 12.5px; }
-  .process .p-app { fill: #c8d0ea; font-size: 12px; font-style: italic; text-anchor: middle; }
+  .process .p-app { font-size: 10px; font-style: italic; }
   .flow-label { font-size: 12px; }
-  .flow-label a { cursor: pointer; }
-  tspan.lk { fill: #a8b2e0; text-decoration: underline; text-decoration-style: dotted; }
-  .flow-label a:hover tspan.lk { fill: #ffffff; }
+  .module .p-id { fill: #e0b868; font-size: 12px; letter-spacing: 1px; }
+  .off-page { fill: #8b93b8; font-size: 12px; text-anchor: middle; }
+  .cat-band { fill-opacity: 0.13; stroke-opacity: 0.55; stroke-width: 1.5; }
+  .cat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
   .nav-header .spec-link { margin-left: auto; }
-  .diagram { max-width: 1285px; }
+  .diagram svg { margin: 0 auto; }
 </style>
 </head>
 <body>
@@ -158,170 +152,173 @@
 <h1>Level 1</h1>
 
 <div class="diagram">
-<svg viewBox="0 0 1285 2012" role="img" aria-label="Level 1: one acquisition process, the R2 data stores as one shape, the repository data stores as one shape, eleven app processes and the user.">
+<svg width="2172" height="2237" viewBox="0 0 1671 1721" role="img" aria-label="Level 1: one acquisition process, the R2 data stores as one shape, the repository data stores as one shape, eleven app processes and the user.">
   <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#55558c"/></marker></defs>
-  <rect class="cat-band" x="800" y="94" width="200" height="486" rx="10" fill="#5a6e5a" stroke="#5a6e5a"/>
-  <text class="cat-label" x="900" y="114" text-anchor="middle" fill="#5a6e5a">Daily Workflow</text>
-  <rect class="cat-band" x="800" y="588" width="200" height="786" rx="10" fill="#2474a6" stroke="#2474a6"/>
-  <text class="cat-label" x="900" y="608" text-anchor="middle" fill="#2474a6">Reference</text>
-  <rect class="cat-band" x="800" y="1382" width="200" height="336" rx="10" fill="#6c4ab8" stroke="#6c4ab8"/>
-  <text class="cat-label" x="900" y="1402" text-anchor="middle" fill="#6c4ab8">Educational</text>
-  <rect class="cat-band" x="800" y="1726" width="200" height="186" rx="10" fill="#c8920a" stroke="#c8920a"/>
-  <text class="cat-label" x="900" y="1746" text-anchor="middle" fill="#c8920a">External Resources</text>
-  <path class="flow" d="M 8.0 1006.0 Q 63.5 997.1 119.0 1006.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="10" y="994"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#source-data"><tspan class="lk">source data</tspan></a></text>
-  <path class="flow" d="M 281.0 996.0 Q 353.0 984.5 425.0 996.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 425.0 1016.0 Q 353.0 1027.5 281.0 1016.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="354" y="984" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#reference-data"><tspan class="lk">reference data</tspan></a></text>
-  <path class="flow" d="M 665 1006 L 750 1006"/>
-  <path class="flow" d="M 750.0 1006.0 Q 531.9 574.6 889.2 249.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 750.0 1006.0 Q 587.6 650.3 886.8 398.5" marker-end="url(#a1)"/>
-  <path class="flow" d="M 750.0 1006.0 Q 743.3 755.5 883.3 547.6" marker-end="url(#a1)"/>
-  <path class="flow" d="M 750.0 1006.0 Q 790.9 862.2 874.7 738.4" marker-end="url(#a1)"/>
-  <path class="flow" d="M 750.0 1006.0 Q 795.1 933.8 860.6 879.2" marker-end="url(#a1)"/>
-  <path class="flow" d="M 750.0 1006.0 Q 794.3 992.1 840.6 992.7" marker-end="url(#a1)"/>
-  <path class="flow" d="M 750.0 1006.0 Q 809.3 1042.2 854.4 1095.1" marker-end="url(#a1)"/>
-  <path class="flow" d="M 750.0 1006.0 Q 792.7 1128.3 871.5 1231.2" marker-end="url(#a1)"/>
-  <path class="flow" d="M 750.0 1006.0 Q 782.7 1224.0 881.8 1420.8" marker-end="url(#a1)"/>
-  <text class="flow-label" x="705" y="994" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#reference-data"><tspan class="lk">reference data</tspan></a></text>
-  <path class="flow" d="M 830.0 15.0 Q 863.4 70.8 877.7 134.3" marker-end="url(#a1)"/>
-  <text class="flow-label" x="830" y="40" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#market-yields"><tspan class="lk">market yields</tspan></a></text>
-  <path class="flow" d="M 970.0 15.0 Q 955.7 78.5 922.3 134.3" marker-end="url(#a1)"/>
-  <text class="flow-label" x="970" y="64" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#live-quotes"><tspan class="lk">live quotes</tspan></a></text>
-  <path class="flow" d="M 1040.0 604.0 Q 1000.1 636.1 952.1 654.2" marker-end="url(#a1)"/>
-  <text class="flow-label" x="1040" y="596" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#upcoming-auctions"><tspan class="lk">upcoming auctions</tspan></a></text>
-  <path class="flow" d="M 963.0 181.0 Q 1034.0 169.6 1105.0 181.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 1105.0 199.0 Q 1034.0 210.4 963.0 199.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 963.0 331.0 Q 1034.0 319.6 1105.0 331.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 1105.0 349.0 Q 1034.0 360.4 963.0 349.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 963.0 481.0 Q 1034.0 469.6 1105.0 481.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 1105.0 499.0 Q 1034.0 510.4 963.0 499.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 963.0 675.0 Q 1034.0 663.6 1105.0 675.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 1105.0 693.0 Q 1034.0 704.4 963.0 693.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 963.0 825.0 Q 1034.0 813.6 1105.0 825.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 1105.0 843.0 Q 1034.0 854.4 963.0 843.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 963.0 975.0 Q 1034.0 963.6 1105.0 975.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 1105.0 993.0 Q 1034.0 1004.4 963.0 993.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 963.0 1125.0 Q 1034.0 1113.6 1105.0 1125.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 1105.0 1143.0 Q 1034.0 1154.4 963.0 1143.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 963.0 1275.0 Q 1034.0 1263.6 1105.0 1275.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 1105.0 1293.0 Q 1034.0 1304.4 963.0 1293.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 963.0 1469.0 Q 1034.0 1457.6 1105.0 1469.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 1105.0 1487.0 Q 1034.0 1498.4 963.0 1487.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 963.0 1619.0 Q 1034.0 1607.6 1105.0 1619.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 1105.0 1637.0 Q 1034.0 1648.4 963.0 1637.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 963.0 1813.0 Q 1034.0 1801.6 1105.0 1813.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 1105.0 1831.0 Q 1034.0 1842.4 963.0 1831.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="1035" y="156" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#app-outputs"><tspan class="lk">app outputs</tspan></a></text>
-  <text class="flow-label" x="1035" y="234" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#app-inputs"><tspan class="lk">app inputs</tspan></a></text>
-  <path class="flow" d="M 460 1059 L 460 1962 L 1105 1962" marker-end="url(#a1)"/>
-  <text class="flow-label" x="472" y="1953"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#downloaded-data-sets"><tspan class="lk">downloaded data sets</tspan></a></text>
-  <g class="entity"><rect x="1110" y="70" width="145" height="1912" rx="3"/><text class="e-name" x="1182.5" y="1026">User</text></g>
+  <path class="flow" d="M 149.0 709.0 L 359.4 709.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 472.2 690.0 L 485.4 690.0 L 485.4 662.0 L 705.0 662.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 705.0 728.0 L 472.2 728.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 894.6 776.0 L 904.6 776.0 L 904.6 1624.0 L 1029.8 1624.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 635.0 1662.0 L 1029.8 1662.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1520.6 1052.0 L 1480.6 1052.0 L 1480.6 1624.0 L 1139.4 1624.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1139.4 1662.0 L 1490.6 1662.0 L 1490.6 1061.0 L 1520.6 1061.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 894.6 614.0 L 904.6 614.0 L 904.6 78.0 L 1274.6 78.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1520.6 863.0 L 1510.6 863.0 L 1510.6 59.0 L 1387.4 59.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1387.4 97.0 L 1500.6 97.0 L 1500.6 872.0 L 1520.6 872.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 894.6 632.0 L 914.6 632.0 L 914.6 230.0 L 1274.6 230.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1520.6 881.0 L 1490.6 881.0 L 1490.6 211.0 L 1387.4 211.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1387.4 249.0 L 1480.6 249.0 L 1480.6 890.0 L 1520.6 890.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 894.6 650.0 L 924.6 650.0 L 924.6 363.0 L 1277.8 363.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 894.6 401.0 L 1277.8 401.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1520.6 899.0 L 1470.6 899.0 L 1470.6 363.0 L 1387.4 363.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1387.4 401.0 L 1460.6 401.0 L 1460.6 908.0 L 1520.6 908.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 894.6 668.0 L 934.6 668.0 L 934.6 534.0 L 1274.6 534.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1520.6 917.0 L 1450.6 917.0 L 1450.6 515.0 L 1387.4 515.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1387.4 553.0 L 1440.6 553.0 L 1440.6 926.0 L 1520.6 926.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 894.6 686.0 L 1274.6 686.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1520.6 935.0 L 1430.6 935.0 L 1430.6 667.0 L 1387.4 667.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1387.4 705.0 L 1420.6 705.0 L 1420.6 944.0 L 1520.6 944.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 894.6 704.0 L 1224.6 704.0 L 1224.6 819.0 L 1277.8 819.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1204.6 1097.0 L 1224.6 1097.0 L 1224.6 857.0 L 1277.8 857.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1520.6 953.0 L 1410.6 953.0 L 1410.6 819.0 L 1387.4 819.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1387.4 857.0 L 1400.6 857.0 L 1400.6 962.0 L 1520.6 962.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 894.6 722.0 L 1214.6 722.0 L 1214.6 990.0 L 1274.6 990.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1520.6 971.0 L 1387.4 971.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1387.4 1009.0 L 1400.6 1009.0 L 1400.6 980.0 L 1520.6 980.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 894.6 740.0 L 924.6 740.0 L 924.6 1161.0 L 1277.8 1161.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1204.6 1110.0 L 1224.6 1110.0 L 1224.6 1123.0 L 1277.8 1123.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1520.6 989.0 L 1410.6 989.0 L 1410.6 1123.0 L 1387.4 1123.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1387.4 1161.0 L 1420.6 1161.0 L 1420.6 998.0 L 1520.6 998.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1204.6 1124.0 L 1214.6 1124.0 L 1214.6 1294.0 L 1274.6 1294.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1520.6 1007.0 L 1430.6 1007.0 L 1430.6 1275.0 L 1387.4 1275.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1387.4 1313.0 L 1440.6 1313.0 L 1440.6 1016.0 L 1520.6 1016.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1520.6 1025.0 L 1450.6 1025.0 L 1450.6 1427.0 L 1387.4 1427.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 1387.4 1465.0 L 1460.6 1465.0 L 1460.6 1034.0 L 1520.6 1034.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 894.6 758.0 L 914.6 758.0 L 914.6 1528.0 L 1470.6 1528.0 L 1470.6 1043.0 L 1520.6 1043.0" marker-end="url(#a1)"/>
+  <text class="off-page" x="84.5" y="713">external entities</text>
   <a class="process" href="DFD_LEVEL2_INGESTION.html">
-    <circle cx="200" cy="1006" r="78"/>
-    <text class="p-id" x="200" y="978">1</text>
-    <text class="p-name" x="200" y="999">Acquire and</text>
-    <text class="p-name" x="200" y="1015">derive</text>
-    <text class="p-name" x="200" y="1031">reference data</text>
+    <circle cx="417.4" cy="709" r="58"/>
+    <text class="p-id" x="417.4" y="679">1</text>
+    <text class="p-name" x="417.4" y="698">Acquire and</text>
+    <text class="p-name" x="417.4" y="714">derive</text>
+    <text class="p-name" x="417.4" y="730">reference data</text>
   </a>
-  <a class="store" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#2.0-data-stores-s">
-    <rect x="430" y="958" width="230" height="96" fill="transparent" stroke="none"/>
-    <line x1="430" y1="958" x2="660" y2="958"/>
-    <line x1="430" y1="1054" x2="660" y2="1054"/>
-    <text class="s-name" x="545" y="998">R2 data stores</text>
-    <text class="s-name" x="545" y="1022" style="opacity:0.7">19 files</text>
+  <a class="store" href="DFD_STORES.html">
+    <rect x="705" y="596" width="189.6" height="198" fill="transparent" stroke="none"/>
+    <line x1="705" y1="596" x2="894.6" y2="596"/>
+    <line x1="705" y1="794" x2="894.6" y2="794"/>
+    <text class="s-name" x="799.8" y="700">R2 data stores 19 files</text>
   </a>
-  <path class="flow" d="M 665 1478 L 750 1478"/>
-  <path class="flow" d="M 750.0 1478.0 Q 766.8 1313.3 876.0 1189.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 750.0 1478.0 Q 795.0 1470.8 840.0 1478.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 750.0 1478.0 Q 812.4 1523.2 857.6 1585.6" marker-end="url(#a1)"/>
-  <a class="store" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#2.0-data-stores-s">
-    <rect x="510" y="1430" width="150" height="96" fill="transparent" stroke="none"/>
-    <line x1="510" y1="1430" x2="660" y2="1430"/>
-    <line x1="510" y1="1526" x2="660" y2="1526"/>
-    <text class="s-name" x="585" y="1470">Repository data stores</text>
-    <text class="s-name" x="585" y="1494" style="opacity:0.7">4 files</text>
+  <a class="store" href="DFD_STORES.html">
+    <rect x="964.6" y="1083" width="240" height="54" fill="transparent" stroke="none"/>
+    <line x1="964.6" y1="1083" x2="1204.6" y2="1083"/>
+    <line x1="964.6" y1="1137" x2="1204.6" y2="1137"/>
+    <text class="s-name" x="1084.6" y="1115">Repository data stores 4 files</text>
   </a>
+  <text class="off-page" x="598.5" y="1666">CNBC (E5)</text>
+  <text class="off-page" x="837.1" y="405">FiscalData (E3)</text>
   <a class="process" href="DFD_LEVEL2_YIELDSMONITOR.html">
-    <circle cx="900" cy="190" r="60"/>
-    <text class="p-id" x="900" y="170">2</text>
-    <text class="p-name" x="900" y="191">Yields</text>
-    <text class="p-name" x="900" y="207">Monitor</text>
+    <circle cx="1084.6" cy="1643" r="58" style="stroke:#8fbf8f"/>
+    <text class="p-app" x="1084.6" y="1690" style="fill:#8fbf8f">Daily Workflow</text>
+    <text class="p-id" x="1084.6" y="1621">2</text>
+    <text class="p-name" x="1084.6" y="1640">Yields</text>
+    <text class="p-name" x="1084.6" y="1656">Monitor</text>
   </a>
   <a class="process" href="DFD_LEVEL2_YIELDCURVES.html">
-    <circle cx="900" cy="340" r="60"/>
-    <text class="p-id" x="900" y="320">3</text>
-    <text class="p-name" x="900" y="341">Yield</text>
-    <text class="p-name" x="900" y="357">Curves</text>
+    <circle cx="1332.6" cy="78" r="58" style="stroke:#8fbf8f"/>
+    <text class="p-app" x="1332.6" y="125" style="fill:#8fbf8f">Daily Workflow</text>
+    <text class="p-id" x="1332.6" y="56">3</text>
+    <text class="p-name" x="1332.6" y="75">Yield</text>
+    <text class="p-name" x="1332.6" y="91">Curves</text>
   </a>
   <a class="process" href="DFD_LEVEL2_TIPSLADDERMANAGER.html">
-    <circle cx="900" cy="490" r="60"/>
-    <text class="p-id" x="900" y="470">4</text>
-    <text class="p-name" x="900" y="491">Ladder</text>
-    <text class="p-name" x="900" y="507">Manager</text>
+    <circle cx="1332.6" cy="230" r="58" style="stroke:#8fbf8f"/>
+    <text class="p-app" x="1332.6" y="277" style="fill:#8fbf8f">Daily Workflow</text>
+    <text class="p-id" x="1332.6" y="208">4</text>
+    <text class="p-name" x="1332.6" y="227">Ladder</text>
+    <text class="p-name" x="1332.6" y="243">Manager</text>
   </a>
   <a class="process" href="DFD_LEVEL2_TREASURYAUCTIONS.html">
-    <circle cx="900" cy="684" r="60"/>
-    <text class="p-id" x="900" y="664">5</text>
-    <text class="p-name" x="900" y="685">Treasury</text>
-    <text class="p-name" x="900" y="701">Auctions</text>
+    <circle cx="1332.6" cy="382" r="58" style="stroke:#4aa3d8"/>
+    <text class="p-app" x="1332.6" y="429" style="fill:#4aa3d8">Reference</text>
+    <text class="p-id" x="1332.6" y="360">5</text>
+    <text class="p-name" x="1332.6" y="379">Treasury</text>
+    <text class="p-name" x="1332.6" y="395">Auctions</text>
   </a>
   <a class="process" href="DFD_LEVEL2_TIPSREFERENCE.html">
-    <circle cx="900" cy="834" r="60"/>
-    <text class="p-id" x="900" y="814">6</text>
-    <text class="p-name" x="900" y="835">TIPS</text>
-    <text class="p-name" x="900" y="851">Reference</text>
+    <circle cx="1332.6" cy="534" r="58" style="stroke:#4aa3d8"/>
+    <text class="p-app" x="1332.6" y="581" style="fill:#4aa3d8">Reference</text>
+    <text class="p-id" x="1332.6" y="512">6</text>
+    <text class="p-name" x="1332.6" y="531">TIPS</text>
+    <text class="p-name" x="1332.6" y="547">Reference</text>
   </a>
   <a class="process" href="DFD_LEVEL2_CPIEXPLORER.html">
-    <circle cx="900" cy="984" r="60"/>
-    <text class="p-id" x="900" y="964">7</text>
-    <text class="p-name" x="900" y="985">CPI</text>
-    <text class="p-name" x="900" y="1001">Explorer</text>
+    <circle cx="1332.6" cy="686" r="58" style="stroke:#4aa3d8"/>
+    <text class="p-app" x="1332.6" y="733" style="fill:#4aa3d8">Reference</text>
+    <text class="p-id" x="1332.6" y="664">7</text>
+    <text class="p-name" x="1332.6" y="683">CPI</text>
+    <text class="p-name" x="1332.6" y="699">Explorer</text>
   </a>
   <a class="process" href="DFD_LEVEL2_TAXATIONOFTREASURIES.html">
-    <circle cx="900" cy="1134" r="60"/>
-    <text class="p-id" x="900" y="1114">8</text>
-    <text class="p-name" x="900" y="1135">Taxation of</text>
-    <text class="p-name" x="900" y="1151">Treasuries</text>
+    <circle cx="1332.6" cy="838" r="58" style="stroke:#4aa3d8"/>
+    <text class="p-app" x="1332.6" y="885" style="fill:#4aa3d8">Reference</text>
+    <text class="p-id" x="1332.6" y="816">8</text>
+    <text class="p-name" x="1332.6" y="835">Taxation of</text>
+    <text class="p-name" x="1332.6" y="851">Treasuries</text>
   </a>
   <a class="process" href="DFD_LEVEL2_FUNDHOLDINGS.html">
-    <circle cx="900" cy="1284" r="60"/>
-    <text class="p-id" x="900" y="1264">9</text>
-    <text class="p-name" x="900" y="1285">Fund</text>
-    <text class="p-name" x="900" y="1301">Holdings</text>
+    <circle cx="1332.6" cy="990" r="58" style="stroke:#4aa3d8"/>
+    <text class="p-app" x="1332.6" y="1037" style="fill:#4aa3d8">Reference</text>
+    <text class="p-id" x="1332.6" y="968">9</text>
+    <text class="p-name" x="1332.6" y="987">Fund</text>
+    <text class="p-name" x="1332.6" y="1003">Holdings</text>
   </a>
   <a class="process" href="DFD_LEVEL2_PRIMER.html">
-    <circle cx="900" cy="1478" r="60"/>
-    <text class="p-id" x="900" y="1458">10</text>
-    <text class="p-name" x="900" y="1479">Portal</text>
-    <text class="p-name" x="900" y="1495">Primer</text>
+    <circle cx="1332.6" cy="1142" r="58" style="stroke:#a58be8"/>
+    <text class="p-app" x="1332.6" y="1189" style="fill:#a58be8">Educational</text>
+    <text class="p-id" x="1332.6" y="1120">10</text>
+    <text class="p-name" x="1332.6" y="1139">Portal</text>
+    <text class="p-name" x="1332.6" y="1155">Primer</text>
   </a>
   <a class="process" href="DFD_LEVEL2_SEASONALADJUSTMENTS.html">
-    <circle cx="900" cy="1628" r="60"/>
-    <text class="p-id" x="900" y="1608">11</text>
-    <text class="p-name" x="900" y="1629">Seasonal</text>
-    <text class="p-name" x="900" y="1645">Adjustments</text>
+    <circle cx="1332.6" cy="1294" r="58" style="stroke:#a58be8"/>
+    <text class="p-app" x="1332.6" y="1341" style="fill:#a58be8">Educational</text>
+    <text class="p-id" x="1332.6" y="1272">11</text>
+    <text class="p-name" x="1332.6" y="1291">Seasonal</text>
+    <text class="p-name" x="1332.6" y="1307">Adjustments</text>
   </a>
   <a class="process" href="https://mweinb.github.io/after-tax-tips/">
-    <circle cx="900" cy="1822" r="60"/>
-    <text class="p-id" x="900" y="1794">12</text>
-    <text class="p-name" x="900" y="1815">After-Tax TIPS</text>
-    <text class="p-name" x="900" y="1831">Ladder</text>
-    <text class="p-name" x="900" y="1847">Calculator</text>
+    <circle cx="1332.6" cy="1446" r="58" style="stroke:#e0ac30"/>
+    <text class="p-app" x="1332.6" y="1493" style="fill:#e0ac30">External</text>
+    <text class="p-id" x="1332.6" y="1416">12</text>
+    <text class="p-name" x="1332.6" y="1435">After-Tax TIPS</text>
+    <text class="p-name" x="1332.6" y="1451">Ladder</text>
+    <text class="p-name" x="1332.6" y="1467">Calculator</text>
   </a>
+  <g class="entity">
+    <rect x="1520.6" y="854" width="130" height="216" rx="3"/>
+    <text class="e-name" x="1585.6" y="967">User</text>
+  </g>
+  <text class="flow-label" x="254" y="725" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#source-data"><tspan class="lk">source data</tspan></a></text>
+  <text class="flow-label" x="590" y="653" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#reference-data"><tspan class="lk">reference data</tspan></a></text>
+  <text class="flow-label" x="800" y="1678" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#market-yields"><tspan class="lk">market yields</tspan></a></text>
+  <text class="flow-label" x="800" y="1693" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#live-quotes"><tspan class="lk">live quotes</tspan></a></text>
+  <text class="flow-label" x="1333" y="1615" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#app-inputs"><tspan class="lk">app inputs</tspan></a></text>
+  <text class="flow-label" x="1333" y="1678" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#app-outputs"><tspan class="lk">app outputs</tspan></a></text>
+  <text class="flow-label" x="1085" y="417" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#upcoming-auctions"><tspan class="lk">upcoming auctions</tspan></a></text>
+  <text class="flow-label" x="1085" y="1544" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#downloaded-data-sets"><tspan class="lk">downloaded data sets</tspan></a></text>
 </svg>
 </div>
 
 <p class="notes">
   Process 1 writes every R2 store drawn here. No app writes one: the apps read, and the scheduled jobs inside process 1 do all the writing.
   Process 1 explodes at Level 2 into those jobs, one per store it writes.
-  The stores are drawn as one shape. Level 1 answers which app reads what rather than which file, and the shape opens the full list.
   The user can also download four of those files into a spreadsheet: YieldCurves.csv, BreakevenInflation.csv, BidAskSpreads.csv and FedInvestPriceYieldHistory.json.
-  External entities are not redrawn at this level. Their flows are drawn against each entity on the <a href="DFD_LEVEL0.html">context diagram</a> and enter here as one flow.
   The repository data stores are drawn as one shape as well: Taxation documents (S20), Deck content (S21), Yield curves snapshot (S22) and Ref CPI NSA and SA snapshot (S23). No process writes them. Taxation of Treasuries, Portal Primer and Seasonal Adjustments read them, and Seasonal Adjustments reads nothing else.
   After-Tax TIPS Ladder Calculator is developed and maintained independently. It reads no store and no external entity, so only its flows with the user are drawn, and its bubble opens the app.
-  The app column reproduces the portal index: the same four sections in the same order, and the same apps in the same order inside each.
-  Every app has the same pair of flows with the user, labelled once at the top. The user is drawn once, as a tall shape, so no flow to it crosses another.
+  The R2 stores are one shape and the repository stores another; either opens the list of every store.
+  External entities are not redrawn at this level: a flow from one is marked with its name.
+  Every app exchanges the same pair of flows with the user, labelled once.
+  Each app is outlined in the color of its section of the portal index and names that section.
 </p>
 
 </body>

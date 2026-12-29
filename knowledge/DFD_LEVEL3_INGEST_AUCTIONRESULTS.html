@@ -24,21 +24,19 @@
     font-family: var(--font);
     margin: 0;
     padding: 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 100vh;
   }
 
   .nav-header {
-    width: 100%;
     max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
     gap: 50px;
     padding: 25px;
     border-bottom: 1px solid var(--border);
+    margin-top: 0;
     margin-bottom: 30px;
   }
   .nav-header a {
@@ -62,8 +60,10 @@
     text-align: center;
   }
 
-  .diagram { width: 100%; max-width: 1400px; }
-  .diagram svg { width: 100%; height: auto; display: block; }
+  /* A diagram has a fixed size, so browser zoom enlarges it; a wide one scrolls sideways. */
+  .diagram { max-width: 1100px; margin: 0 auto; }
+  .diagram:has(svg) { max-width: none; }
+  .diagram svg { display: block; }
 
   /* Shapes */
   .entity rect {
@@ -113,13 +113,10 @@
     stroke-linejoin: round;
   }
 
-  .legend text { fill: #6f78a0; font-size: 12px; font-family: var(--font); }
-  .legend rect.sw { fill: var(--entity); stroke: var(--border); }
-  .legend circle.sw { fill: var(--process); stroke: var(--accent); stroke-width: 1.5; }
 
   .notes {
     max-width: 900px;
-    margin-top: 30px;
+    margin: 30px auto 0;
     font-size: 0.8rem;
     color: #7a83aa;
     line-height: 1.7;
@@ -130,22 +127,19 @@
   .flow-label a { cursor: pointer; }
   tspan.lk { fill: #a8b2e0; text-decoration: underline; text-decoration-style: dotted; }
   .flow-label a:hover tspan.lk { fill: #ffffff; }
-</style>
-<style>
-  .cat-band { fill-opacity: 0.13; stroke-opacity: 0.55; stroke-width: 1.5; }
-  .cat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
   .store line { stroke: #4a8a4a; stroke-width: 2; }
   .store:hover line { stroke: #7ada7a; }
   .store .s-name { fill: #a8e6a8; font-size: 13px; }
   a.store { cursor: pointer; text-decoration: none; }
   .process .p-name { font-size: 12.5px; }
-  .process .p-app { fill: #c8d0ea; font-size: 12px; font-style: italic; text-anchor: middle; }
+  .process .p-app { font-size: 10px; font-style: italic; }
   .flow-label { font-size: 12px; }
-  .flow-label a { cursor: pointer; }
-  tspan.lk { fill: #a8b2e0; text-decoration: underline; text-decoration-style: dotted; }
-  .flow-label a:hover tspan.lk { fill: #ffffff; }
+  .module .p-id { fill: #e0b868; font-size: 12px; letter-spacing: 1px; }
+  .off-page { fill: #8b93b8; font-size: 12px; text-anchor: middle; }
+  .cat-band { fill-opacity: 0.13; stroke-opacity: 0.55; stroke-width: 1.5; }
+  .cat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
   .nav-header .spec-link { margin-left: auto; }
-  .diagram { max-width: 1010px; }
+  .diagram svg { margin: 0 auto; }
 </style>
 </head>
 <body>
@@ -159,47 +153,47 @@
 <h1>Level 3 &mdash; 1.4 Fetch auction results</h1>
 
 <div class="diagram">
-<svg viewBox="0 0 1010 403" role="img" aria-label="Level 3: 1.4 Fetch auction results, one process with the external entities it reads, the data stores it reads and writes and the shared modules it calls.">
+<svg width="931" height="491" viewBox="0 0 716 378" role="img" aria-label="Level 3: 1.4 Fetch auction results, one process with the external entities it reads, the data stores it reads and writes and the shared modules it calls.">
   <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#55558c"/></marker></defs>
-  <path class="flow" d="M 270.0 155.0 Q 374.3 192.8 478.6 230.6" marker-end="url(#a1)"/>
-  <text class="flow-label" x="276" y="147"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#auction-results"><tspan class="lk">auction results</tspan></a></text>
-  <path class="flow" d="M 270.0 251.0 Q 372.5 251.0 475.0 251.0" marker-end="url(#a1)"/>
-  <text class="flow-label" x="276" y="243"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#auction-results"><tspan class="lk">auction results</tspan></a></text>
-  <path class="flow" d="M 270.0 347.0 Q 374.3 309.2 478.6 271.4" marker-end="url(#a1)"/>
-  <path class="flow" d="M 594.5 243.0 Q 667.2 243.0 740.0 243.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 740.0 259.0 Q 667.2 259.0 594.5 259.0" marker-end="url(#a1)"/>
-  <path class="flow" d="M 535.0 122.0 Q 535.0 156.5 535.0 191.0" marker-end="url(#a1)"/>
-  <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#e3">
-    <rect x="75" y="129" width="190" height="52" rx="3"/>
-    <text class="e-name" x="170" y="160">FiscalData (E3)</text>
-  </a>
-  <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#e15">
-    <rect x="75" y="225" width="190" height="52" rx="3"/>
-    <text class="e-name" x="170" y="256">TreasuryDirect (E15)</text>
-  </a>
-  <a class="store" href="DFD_STORE_S9.html">
-    <rect x="30" y="327" width="235" height="40" fill="transparent" stroke="none"/>
-    <line x1="30" y1="327" x2="265" y2="327"/>
-    <line x1="30" y1="367" x2="265" y2="367"/>
-    <text class="s-name" x="147.5" y="352">Tentative auction schedule (S9)</text>
+  <path class="flow" d="M 509.2 237.0 L 579.8 237.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 509.2 168.0 L 519.2 168.0 L 519.2 220.0 L 584.9 220.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 579.8 253.0 L 519.2 253.0 L 519.2 251.0 L 509.2 251.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 192.0 260.0 L 202.0 260.0 L 202.0 320.0 L 519.2 320.0 L 519.2 270.0 L 584.9 270.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 192.0 337.0 L 529.2 337.0 L 529.2 286.0 L 596.2 286.0" marker-end="url(#a1)"/>
+  <path class="flow" d="M 509.2 66.0 L 529.2 66.0 L 529.2 204.0 L 596.2 204.0" marker-end="url(#a1)"/>
+  <a class="process" href="viewer.html#/md/knowledge/1.4_Fetch_Auction_Results.md">
+    <circle cx="637.2" cy="245" r="58"/>
+    <text class="p-id" x="637.2" y="223">1.4</text>
+    <text class="p-name" x="637.2" y="242">Fetch auction</text>
+    <text class="p-name" x="637.2" y="258">results</text>
   </a>
   <a class="store" href="DFD_STORE_S5.html">
-    <rect x="745" y="231" width="235" height="40" fill="transparent" stroke="none"/>
-    <line x1="745" y1="231" x2="980" y2="231"/>
-    <line x1="745" y1="271" x2="980" y2="271"/>
-    <text class="s-name" x="862.5" y="256">Auction results (S5)</text>
+    <rect x="339.20000000000005" y="224" width="170" height="40" fill="transparent" stroke="none"/>
+    <line x1="339.20000000000005" y1="224" x2="509.20000000000005" y2="224"/>
+    <line x1="339.20000000000005" y1="264" x2="509.20000000000005" y2="264"/>
+    <text class="s-name" x="424.20000000000005" y="249">Auction results (S5)</text>
   </a>
-  <a class="process" href="viewer.html#/md/knowledge/1.4_Fetch_Auction_Results.md">
-    <circle cx="535" cy="251" r="60"/>
-    <text class="p-id" x="535" y="231">1.4</text>
-    <text class="p-name" x="535" y="252">Fetch auction</text>
-    <text class="p-name" x="535" y="268">results</text>
+  <a class="store" href="DFD_STORE_S9.html">
+    <rect x="262" y="148" width="247.20000000000002" height="40" fill="transparent" stroke="none"/>
+    <line x1="262" y1="148" x2="509.20000000000005" y2="148"/>
+    <line x1="262" y1="188" x2="509.20000000000005" y2="188"/>
+    <text class="s-name" x="385.6" y="173">Tentative auction schedule (S9)</text>
+  </a>
+  <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#e3">
+    <rect x="56" y="239" width="136" height="41" rx="3"/>
+    <text class="e-name" x="124" y="264.5">FiscalData (E3)</text>
+  </a>
+  <a class="entity" href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#e15">
+    <rect x="20" y="316" width="172" height="41" rx="3"/>
+    <text class="e-name" x="106" y="341.5">TreasuryDirect (E15)</text>
   </a>
   <a class="module" href="viewer.html#/md/knowledge/SharedModules.md#m1">
-    <circle cx="535" cy="76" r="46"/>
-    <text class="p-id" x="535" y="62">M1</text>
-    <text class="m-name" x="535" y="79">csv.js</text>
+    <circle cx="463.20000000000005" cy="66" r="46"/>
+    <text class="p-id" x="463.20000000000005" y="52">M1</text>
+    <text class="m-name" x="463.20000000000005" y="71">csv.js</text>
   </a>
+  <text class="flow-label" x="386" y="311" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#auction-results"><tspan class="lk">auction results</tspan></a></text>
+  <text class="flow-label" x="386" y="353" text-anchor="middle"><a href="viewer.html#/md/knowledge/DATA_DICTIONARY.md#auction-results"><tspan class="lk">auction results</tspan></a></text>
 </svg>
 </div>
 
