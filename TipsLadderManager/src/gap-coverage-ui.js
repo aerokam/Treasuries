@@ -55,6 +55,7 @@ function setUp() {
     #gap-settings[hidden], #gap-results[hidden], #gap-results-btn[hidden] { display:none; }
     #gap-settings-btn, #gap-results-btn { align-self:flex-end; }
     #gap-settings fieldset { border:1px solid var(--tab-inactive-bg); border-radius:6px; margin:0; padding:4px 10px 8px; display:flex; flex-wrap:wrap; gap:8px 16px; }
+    #gap-settings fieldset:not(:has(> .field:not([style*="display: none"]))) { display:none; }
     #gap-settings legend { font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.08em; padding:0 4px; }
     .gap-compare { border-collapse:collapse; background:#fff; color:var(--portal-text-main); font-size:12px; margin-top:8px; }
     .gap-compare th { background:var(--portal-text-main); color:var(--portal-text-on-dark); padding:5px 12px; cursor:pointer; }
