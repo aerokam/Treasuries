@@ -4524,20 +4524,34 @@ function _renderExplorePicker() {
   }
   document.getElementById('explore-chart').innerHTML = svg;
   // chips
-  document.getElementById('explore-chips').innerHTML = list.map((m, i) => {
+  document.getElementById('explore-chips').innerHTML = _previewChip() + list.map((m, i) => {
     const cells = EXPLORE_TERMS.map(t => { const v = _yieldAtTerm(curves[i], t); return '<td>' + (v == null ? '—' : v.toFixed(2) + '%') + '</td>'; }).join('');
     return '<button type="button" class="explore-chip' + (m.key === _exploreSelected ? ' selected' : '') + '" data-key="' + m.key + '">' +
       '<div class="chip-head"><span class="swatch" style="background:' + EXPLORE_COLORS[i] + '"></span>' + (m.key === 'today' ? 'Today' : m.label) + '</div>' +
       '<table><tr>' + EXPLORE_TERMS.map(t => '<th>' + t + 'y</th>').join('') + '</tr><tr>' + cells + '</tr></table></button>';
-  }).join('') + _previewChip();
+  }).join('');
 }
 
 document.getElementById('explore-chips').addEventListener('click', e => {
   const chip = e.target.closest('.explore-chip');
   if (!chip) return;
   if (chip.dataset.key === 'preview') { if (!_preview) _enterPreview(); return; }
-  if (_preview) { _exitPreview(); document.querySelector('.tab-btn[data-mode="explore"]').click(); }
+  if (_preview) { _exitPreview(); _openExploreTab(false); }
   _selectExploreMarket(chip.dataset.key);
+});
+document.getElementById('explore-chips').addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-key="preview"]')) { e.preventDefault(); e.target.click(); }
+});
+
+// The Explore tab opens on the preview where holdings are loaded and their DARA is confirmed, and on Today otherwise.
+let _openOnPreview = true;
+function _openExploreTab(onPreview) {
+  _openOnPreview = onPreview;
+  document.querySelector('.tab-btn[data-mode="explore"]').click();
+  _openOnPreview = true;
+}
+document.querySelector('.tab-btn[data-mode="explore"]').addEventListener('click', () => {
+  if (_openOnPreview && !_preview && currentHoldingsArray && _daraIsConfirmed() && _marketToday && previewDates(_marketToday.tipsMarketData, _bondHolidays)) _enterPreview();
 });
 
 // ─── Preview of the next January TIPS (4.6 §Preview of the next January TIPS) ─
@@ -4547,10 +4561,10 @@ let _preview = null;   // { saved, market }
 
 function _previewChip() {
   const d = _marketToday && previewDates(_marketToday.tipsMarketData, _bondHolidays);
-  return d ? '<button type="button" class="explore-chip' + (_preview ? ' selected' : '') + '" data-key="preview">' +
-    '<div class="chip-head">Jan ' + d.year + ' issued</div><div>Your rebalance, settling ' + _fmtMDY(d.issueDateStr) + '</div></button>' +
-    (_preview ? '<label style="align-self:center;white-space:nowrap">Jan ' + d.year + ' yield <input type="number" id="preview-yield" step="0.01" style="width:70px" value="' +
-      (_preview.market.yield * 100).toFixed(3) + '"> %</label>' : '') : '';
+  return d ? '<div role="button" tabindex="0" class="explore-chip' + (_preview ? ' selected' : '') + '" data-key="preview">' +
+    '<div class="chip-head">Jan ' + d.year + ' issued</div><div>Your rebalance, settling ' + _fmtMDY(d.issueDateStr) + '</div>' +
+    (_preview ? '<label style="display:block;margin-top:4px">Jan ' + d.year + ' yield <input type="number" id="preview-yield" step="0.01" style="width:70px" value="' +
+      (_preview.market.yield * 100).toFixed(3) + '"> %</label>' : '') + '</div>' : '';
 }
 
 function _showTabActive(mode) {
