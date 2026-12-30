@@ -1102,7 +1102,7 @@ coverExcessCost_c = Future 30Y total cost × coverWeight_c
 
 <a id="iqr-clip"></a>
 ### IQR Clip
-`IQR_Clip` = *Y-axis bounds applied to the Treasuries and TIPS chart tabs to suppress near-maturity securities with extreme yields. Bounds = Q1 − max(1.0 × IQR, 0.5%) and Q3 + max(1.0 × IQR, 0.5%). On the Treasuries tab they are computed from positive-yield Bills + Notes values only, and the upper bound applies to Bills and Notes only. On the TIPS tab they are computed from the yields drawn. Does not remove data points — only adjusts the visible axis scale.*
+`IQR_Clip` = *Y-axis bounds applied to the Treasuries, TIPS and breakeven chart tabs to suppress near-maturity securities with extreme yields. Bounds = Q1 − max(1.0 × IQR, 0.5%) and Q3 + max(1.0 × IQR, 0.5%). On the Treasuries tab they are computed from positive-yield Bills + Notes values only, and the upper bound applies to Bills and Notes only. On the TIPS tab they are computed from the yields drawn, and on the breakeven tab from the per security breakevens drawn. Does not remove data points — only adjusts the visible axis scale.*
 
 ---
 
