@@ -256,24 +256,23 @@ function _showDrillPopup(title, html) {
 const COL_HELP = {
   'maturity': {
     title: 'Maturity',
-    html: `<p>The maturity date of the TIPS — the date on which the Treasury repays principal.</p>
-<p>Most TIPS mature in <strong>January/February</strong> or <strong>July/October</strong>, which places them on opposite sides of the seasonal inflation cycle.</p>`
+    html: `<p>The date on which principal is repaid. Its month and day determine the seasonal adjustment of the TIPS.</p>`
   },
   'term': {
     title: 'Term',
-    html: `<p>Years to maturity, measured from today.</p>
-<p>A security row's Term is that TIPS's own time to maturity. A Spot / Spot SA row's Term is the horizon the fitted curve is evaluated at — it has no Maturity of its own, since it isn't any one security.</p>`
+    html: `<p>Years to maturity, measured from the Settlement Date of the source.</p>
+<p>A row with a Term and no Maturity is a point of the Spot or Spot SA curve, not a security.</p>`
   },
   'ask-yield': {
     title: 'Ask Yield',
     html: `<p>Yield to maturity (YTM) calculated directly from the market price using standard Treasury bond math (semi-annual compounding).</p>
 <p>For broker quotes (solid lines), this is the yield from the <strong>Ask Price</strong>. For FedInvest data (dotted lines), the price is the <strong>midpoint of bid and ask</strong>, so the yield will be higher than a true market ask yield. This is especially evident for short-dated Bills.</p>
-<p>This is the <strong>quoted real yield</strong> — it includes any distortion from seasonal inflation patterns baked into the TIPS price.</p>`
+<p>This is the <strong>quoted real yield</strong> — it is not adjusted for the seasonal pattern of inflation.</p>`
   },
   'sa-yield': {
     title: 'SA Yield — Seasonal Adjustment',
-    html: `<p>The market price is first multiplied by the ratio <code>S(settle) / S(maturity)</code> — the BLS seasonal factors at the settlement date and maturity date — before computing YTM.</p>
-<p>This strips out the predictable seasonal inflation carry so TIPS can be compared across different maturity months on equal footing.</p>
+    html: `<p>SA means Seasonally Adjusted. The price is multiplied by the SA Price Factor, which is the Settlement Date SA Factor divided by the Maturity SA Factor, and the SA Yield is the yield of the result.</p>
+<p>This removes the predictable seasonal part of inflation, so TIPS that mature in different months can be compared.</p>
 <ul style="margin:0;padding-left:20px;font-size:13px;color:#475569;">
   <li style="margin-bottom:6px;"><strong>Ratio &lt; 1.0</strong> (settling in a low-factor month, maturing in a high-factor month): price is reduced → yield rises. The TIPS had a seasonal premium; adjustment removes it.</li>
   <li style="margin-bottom:6px;"><strong>Ratio &gt; 1.0</strong> (settling in a high-factor month, maturing in a low-factor month): price is increased → yield falls. The TIPS had a seasonal discount; adjustment compensates for it.</li>
@@ -282,7 +281,7 @@ const COL_HELP = {
   },
   'sao-yield': {
     title: 'SAO Yield — Smooth Curve Fit',
-    html: `<p>The <strong>O</strong> is <em>other</em>. Seasonality is a named cause of deviation from fair value and the SA transform removes it by name; everything else that moves a TIPS away from a smooth curve is removed here as a class, because those factors cannot be enumerated individually.</p>
+    html: `<p>SAO means Seasonally Adjusted and Other Adjusted. Seasonality is a named cause of deviation from fair value and the SA transform removes it by name; everything else that moves a TIPS away from a smooth curve is removed here as a class, because those factors cannot be enumerated individually.</p>
 <p>SAO fits a <strong>Nelson-Siegel-Svensson</strong> curve (the Fed/GSW real-yield-curve standard) through all SA yields, then snaps each TIPS to that curve — treating any deviation as noise not explained by a value-relevant factor (coupon, index ratio — both empirically immaterial).</p>
 <p>The deseasonalization residual this corrects is a <strong>front-end phenomenon</strong> that amortizes with maturity, so the snap-to-curve weight declines with maturity rather than applying uniformly:</p>
 <ul style="margin:12px 0 0;padding-left:18px;">
@@ -295,8 +294,8 @@ const COL_HELP = {
   },
   'spot': {
     title: 'Spot — Zero-Coupon Yield Curve',
-    html: `<p>Ask, SA and SAO are one point per bond. <strong>Spot</strong> is a single smooth curve fitted through the TIPS — one line per price source (FedInvest dotted, Market solid).</p>
-<p>It is a <strong>zero-coupon</strong> curve: the rate for a single payment at each horizon. The fit chooses the curve so that discounting every TIPS's own cash flows along it reproduces that bond's price. Because a bond's yield-to-maturity blends together many different-dated payments, two TIPS of the same maturity but different coupons have slightly different yields to maturity — the spot curve removes that coupon effect.</p>
+    html: `<p>Ask, SA and SAO are one point per bond. <strong>Spot</strong> is a single smooth curve fitted through the TIPS — one line per price source.</p>
+<p>It is a <strong>zero-coupon</strong> curve: the rate for a single payment at each horizon. The fit chooses the curve so that discounting the cash flows of every TIPS along it reproduces that bond's price. Because a bond's yield-to-maturity blends together many different-dated payments, two TIPS of the same maturity but different coupons have slightly different yields to maturity — the spot curve removes that coupon effect.</p>
 <p>Same curve family (Nelson-Siegel-Svensson) the Federal Reserve uses for its published TIPS curve. <strong>Spot</strong> is fitted to the <strong>quoted ask</strong> yields, so it tracks the Ask points.</p>`
   },
   'ask-yield-tsy': {
@@ -306,8 +305,8 @@ const COL_HELP = {
   },
   'spot-tsy': {
     title: 'Spot — Zero-Coupon Yield Curve',
-    html: `<p>Bills, Notes and Bonds are one point per security. <strong>Spot</strong> is a single smooth curve fitted through the coupon Treasuries (Notes and Bonds), one line per price source (FedInvest dotted, Market solid).</p>
-<p>It is a <strong>zero-coupon</strong> curve: the rate for a single payment at each horizon. The fit chooses the curve so that discounting each security's own cash flows along it reproduces its price. Because a yield to maturity blends together many different-dated payments, two Treasuries of the same maturity but different coupons have slightly different yields to maturity — the spot curve removes that coupon effect.</p>
+    html: `<p>Bills, Notes and Bonds are one point per security. <strong>Spot</strong> is a single smooth curve fitted to every Bill, Note and Bond, one line per price source .</p>
+<p>It is a <strong>zero-coupon</strong> curve: the rate for a single payment at each horizon. The fit chooses the curve so that discounting the cash flows of each security along it reproduces its price. Because a yield to maturity blends together many different-dated payments, two Treasuries of the same maturity but different coupons have slightly different yields to maturity — the spot curve removes that coupon effect.</p>
 <p>Same curve family (Nelson-Siegel-Svensson) the Federal Reserve uses for its published curves.</p>`
   },
   'spot-sa': {
@@ -331,6 +330,27 @@ function _showColHelp(colKey) {
   const entry = COL_HELP[colKey];
   if (!entry) return;
   _showDrillPopup(entry.title, entry.html);
+}
+
+// spec: YieldCurves/knowledge/3.2_Render_Charts_And_Tables.md#show-help
+// The text is the #help-template of index.html. A part with data-help-tab or data-help-mode is
+// shown only for the tabs and the mode it names. A link names a Data Dictionary entry (data-dd) or
+// a document (data-doc), opened in the viewer.
+const TAB_TITLES = { tips: 'TIPS', treasuries: 'Treasuries', bei: 'BEI' };
+function _showHelp() {
+  const content = document.createElement('div');
+  content.append(document.getElementById('help-template').content.cloneNode(true));
+  const mode = spreadModeActive ? 'spread' : 'yield';
+  content.querySelectorAll('[data-help-tab], [data-help-mode]').forEach(el => {
+    const { helpTab, helpMode } = el.dataset;
+    if ((helpTab && !helpTab.split(' ').includes(activeTab)) || (helpMode && helpMode !== mode)) el.remove();
+  });
+  content.querySelectorAll('a[data-dd], a[data-doc]').forEach(a => {
+    a.href = '../knowledge/viewer.html#/md/' + (a.dataset.doc || `knowledge/DATA_DICTIONARY.md#${a.dataset.dd}`);
+    a.target = '_blank';
+  });
+  _showDrillPopup(`Yield Curves: ${TAB_TITLES[activeTab]}${mode === 'spread' ? ' Bid-Ask Spreads' : ''}`, content.innerHTML);
+  document.getElementById('drill-content').scrollTop = 0;
 }
 
 // spec: YieldCurves/knowledge/3.2_Render_Charts_And_Tables.md#answer-a-drill (3.2.7)
@@ -579,6 +599,9 @@ async function init() {
         const ov = document.getElementById('drill-overlay');
         if (ov) ov.style.display = 'none';
       }
+      // While a popup is open the arrow keys scroll it and do not pan the chart behind it.
+      const popup = document.getElementById('drill-overlay');
+      if (popup && popup.style.display !== 'none') return;
       if (chart) handleChartKeydown(e, chart, { onAction: ({chart}) => updateDynamicTicks(chart) });
     });
 
@@ -2267,6 +2290,8 @@ document.addEventListener('click', (e) => {
     _showColHelp(link.dataset.col);
   }
 });
+
+document.getElementById('help-btn').addEventListener('click', _showHelp);
 
 document.getElementById('saTable').querySelector('thead').addEventListener('click', (e) => {
   const th = e.target.closest('th[data-sort]');

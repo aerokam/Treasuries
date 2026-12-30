@@ -77,6 +77,13 @@
   #col-tooltip p { margin: 0 0 8px; }
   #col-tooltip p:last-child { margin-bottom: 0; }
 
+  /* ── Help ── */
+  #drill-content > p:first-of-type { margin-top: 0; }
+  #drill-content h3 { font-size: 13px; color: #1e293b; margin: 16px 0 6px; padding-bottom: 4px; border-bottom: 1px solid #e2e8f0; }
+  #drill-content ul { margin: 0; padding-left: 18px; }
+  #drill-content li { margin-bottom: 6px; }
+  #drill-content a { color: #2563eb; text-decoration: underline; text-underline-offset: 2px; }
+
   #info-strip { font-size: 13px; color: #1e293b; margin-bottom: 8px; }
   
   footer { font-size: 11px; color: #94a3b8; padding: 8px 0; display: flex; justify-content: center; gap: 20px; flex-shrink: 0; }
@@ -128,6 +135,9 @@
           <label><input type="checkbox" id="chkMarket" disabled> Market <span id="treaMktMeta" class="src-date"></span> <span id="treaMktCount" class="src-count"></span></label>
           <label id="treaCmtLabel"><input type="checkbox" id="chkCmt" disabled> CMT <span id="treaCmtMeta" class="src-date"></span></label>
         </div>
+      </div>
+      <div class="tab-bar-right">
+        <button id="help-btn" title="Help" class="help-btn">Help</button>
       </div>
     </div>
     <div id="status">Loading data...</div>
@@ -280,6 +290,87 @@
   </div>
 
   <div id="col-tooltip"></div>
+
+  <!-- Help: _showHelp() in src/app.js shows the parts whose data-help-tab and data-help-mode match the view on screen -->
+  <template id="help-template">
+    <p data-help-tab="tips" data-help-mode="yield">This view shows the yield of each TIPS by maturity, as a chart and a table: as quoted (Ask), and adjusted in two steps (SA, then SAO) so that TIPS of different maturities can be compared.</p>
+    <p data-help-tab="treasuries" data-help-mode="yield">This view shows the yield of each nominal Treasury by maturity, as a chart and a table.</p>
+    <p data-help-tab="bei">This view shows breakeven inflation by maturity, as a chart and a table.</p>
+    <p data-help-mode="spread">This view shows the difference between the bid and the ask of each security by maturity, in yield and in price.</p>
+    <p>Each underlined term links to its full definition.</p>
+
+    <h3>Terms</h3>
+    <ul>
+      <li data-help-tab="tips bei"><b><a data-dd="tips">TIPS</a></b>: Treasury Inflation-Protected Securities. Their principal is adjusted by changes in the Consumer Price Index, so their yield is a real yield, before inflation is added.</li>
+      <li data-help-tab="treasuries bei"><b>Nominal</b>: a Treasury security whose payments are not adjusted for inflation. Its yield is a nominal yield.</li>
+      <li><b><a data-dd="yield">Yield</a></b>: yield to maturity, the one discount rate at which the present value of all future cash flows equals the price.</li>
+      <li><b><a data-dd="ask">Ask / Bid</a></b>: the ask is the price or yield at which a security may be bought. The bid is the price or yield at which it may be sold.</li>
+      <li data-help-tab="tips bei" data-help-mode="yield"><b><a data-dd="sa-yield">SA</a></b>: Seasonally Adjusted. Consumer prices follow a pattern that repeats each year, and TIPS prices reflect it. The SA Yield is the yield after that predictable seasonal part is removed from the price.</li>
+      <li data-help-tab="tips bei" data-help-mode="yield"><b><a data-dd="sao-yield">SAO</a></b>: Seasonally Adjusted and Other Adjusted. The SAO Yield also removes the other, non-seasonal effects that move a TIPS away from a smooth curve. Up to 5 years to maturity it is read from a smooth curve fitted to the SA Yields. From 5 to 6 years it changes gradually from that curve to the SA Yield. Beyond 6 years it is the SA Yield.</li>
+      <li data-help-tab="bei"><b><a data-dd="breakeven-inflation">BEI</a></b>: Breakeven Inflation, a nominal yield less a real yield. It is the inflation rate at which holding the nominal Treasury and holding the TIPS return the same amount.</li>
+      <li data-help-mode="yield"><b><a data-dd="spot-yield">Spot</a></b>: the rate for a single cash flow at one term, also called the zero-coupon yield. The Spot curve is one smooth curve fitted to the prices of many securities, which removes the effect of their different coupons.
+        <span data-help-tab="tips"><b>Spot</b> is fitted to the quoted TIPS prices and <b>Spot SA</b> to the seasonally adjusted prices.</span>
+        <span data-help-tab="treasuries">It is fitted to every Bill, Note and Bond, whichever are checked.</span>
+        <span data-help-tab="bei"><b>Spot BEI</b> is the Treasuries Spot curve less the TIPS Spot SA curve, both read at the same term.</span></li>
+      <li data-help-tab="treasuries"><b><a data-dd="treasury-bill">Bills</a></b>: issued for 1 year or less, at a discount, with no coupon.</li>
+      <li data-help-tab="treasuries"><b><a data-dd="treasury-note">Notes</a></b>: issued for 2 to 10 years, with a coupon paid twice a year.</li>
+      <li data-help-tab="treasuries"><b><a data-dd="treasury-bond">Bonds</a></b>: issued for more than 10 years, with a coupon paid twice a year.</li>
+      <li data-help-tab="treasuries"><b><a data-doc="knowledge/Treasury_CUSIP_Reference.md">STRIPS</a></b>: Separate Trading of Registered Interest and Principal of Securities. Each is a single coupon or principal payment of a nominal Treasury, traded separately. Only the Market source has them.</li>
+      <li data-help-tab="treasuries"><b>Unclassified</b>: a security in the market quotes whose CUSIP does not match a known type. The checkbox appears only when there is one.</li>
+      <li data-help-mode="spread"><b><a data-dd="bid-and-ask-spreads">Yield Spread (bps)</a></b>: the bid yield less the ask yield, in basis points. One basis point (bp) is 0.01 percentage point.</li>
+      <li data-help-mode="spread"><b><a data-dd="bid-and-ask-spreads">Price Spread %</a></b>: the ask price less the bid price, as a percentage of the ask price.</li>
+      <li data-help-mode="spread"><b>Avg</b>: a smooth line through the average spread of securities of nearby maturities.</li>
+    </ul>
+
+    <h3>Sources</h3>
+    <ul>
+      <li data-help-mode="yield"><b>FedInvest</b>: the prices TreasuryDirect publishes for Treasury securities. The price used is usually the midpoint of the dealer bid and ask, so its yield is usually higher than the Market ask yield. Securities are drawn with dotted lines.</li>
+      <li><b>Market</b>: market ask and bid prices.<span data-help-mode="yield"> The yields use the ask price. Securities are drawn with solid lines.</span><span data-help-mode="spread"> This is the only source with both prices, so spreads use it alone.</span></li>
+      <li data-help-mode="yield"><b><a data-dd="cmt">CMT</a></b>: Constant Maturity Treasury, the par yields Treasury publishes each trading day at fixed maturities.
+        <span data-help-tab="treasuries">These run from 1 month to 30 years.</span>
+        <span data-help-tab="tips">This view draws the <a data-dd="r-cmt">R-CMT</a> (Real CMT), the rates for TIPS, at 5, 7, 10, 20 and 30 years. They are not seasonally adjusted.</span>
+        <span data-help-tab="bei">This view draws the CMT less the <a data-dd="r-cmt">R-CMT</a> (Real CMT, the rates for TIPS) at 5, 7, 10, 20 and 30 years.</span></li>
+      <li><b>Date beside each source</b>: <span data-help-mode="yield">for FedInvest, the date its prices are for. </span>For Market, the date and time the prices were downloaded (ET, Eastern Time), then the <a data-dd="settlement-date">Settlement Date</a>, on which a trade made that day is settled. T+1 means one bond trading day after the trade.<span data-help-mode="yield"> For CMT, the date of the rates.</span></li>
+      <li><b>Number beside a source</b>: how many securities of that source are shown.</li>
+    </ul>
+
+    <h3>Table</h3>
+    <ul>
+      <li><b><a data-dd="maturity-date">Maturity</a></b>: the date on which principal is repaid.</li>
+      <li data-help-tab="tips" data-help-mode="yield"><b><a data-dd="term">Term</a></b>: years from the Settlement Date to maturity. A row with a Term and no Maturity is a point of a Spot curve.</li>
+      <li data-help-tab="treasuries"><b><a data-dd="cusip">CUSIP</a></b>: the 9-character identifier of a security.</li>
+      <li data-help-tab="tips" data-help-mode="spread"><b><a data-dd="cusip">CUSIP</a></b>: the 9-character identifier of a security.</li>
+      <li data-help-tab="treasuries"><b><a data-dd="coupon-rate">Coupon</a></b>: the fixed annual interest rate the security pays.</li>
+      <li data-help-tab="tips" data-help-mode="spread"><b><a data-dd="coupon-rate">Coupon</a></b>: the fixed annual interest rate the security pays.</li>
+      <li data-help-tab="bei"><b><a data-dd="coupon-rate">Cpn</a></b>: coupon, the fixed annual interest rate the security pays.</li>
+      <li data-help-tab="treasuries"><b><a data-dd="price">Price</a></b>: a percentage of par, without accrued interest.</li>
+      <li data-help-tab="tips" data-help-mode="spread"><b><a data-dd="adjusted-price">Bid Price (Adj), Ask Price (Adj)</a></b>: the price times the Index Ratio, which adjusts it for inflation.</li>
+      <li data-help-tab="bei"><b>TIPS</b> columns: the TIPS and its Ask, SA and SAO yields.</li>
+      <li data-help-tab="bei"><b>Nominal</b> columns: the nominal Treasury nearest in maturity to that TIPS. When several mature within 5 days of the nearest, it is the one with the highest yield.</li>
+      <li data-help-tab="bei"><b>BEI</b> columns: the nominal yield less the Ask, SA or SAO yield of the TIPS.</li>
+      <li data-help-tab="tips treasuries" data-help-mode="yield"><b>Fed/Mkt</b>: with both sources shown, each cell has the FedInvest value, then the Market value.</li>
+      <li data-help-tab="tips" data-help-mode="yield">Click a value in the SA or SAO column for the calculation behind it.</li>
+      <li data-help-tab="tips treasuries" data-help-mode="yield">Click a column header to sort. Click it again to reverse the order.</li>
+    </ul>
+
+    <h3>Chart and controls</h3>
+    <ul>
+      <li data-help-tab="tips treasuries"><b>Yield Curves / Bid-Ask Spreads</b>: selects which charts and table are shown.</li>
+      <li><b>Range</b>: the first and last maturity shown, in the chart and the table.</li>
+      <li><b>X-Axis</b>: <b>Maturity</b> places each security at its maturity date. <b>Term</b> places it at its time to maturity.</li>
+      <li data-help-mode="yield"><b>Reset Zoom</b>: restores the full range and the original axes.</li>
+      <li data-help-mode="spread"><b>Reset Zoom</b>: restores the original axes.</li>
+      <li data-help-tab="tips" data-help-mode="yield"><b>Show</b>: the checkboxes select what the chart and the table show. <b>All</b> and <b>None</b> check or uncheck them together.</li>
+      <li data-help-tab="treasuries"><b>Show</b>: the checkboxes select what the charts and the table show. <b>All</b> and <b>None</b> check or uncheck them together.</li>
+      <li data-help-tab="bei"><b>Show</b>: the checkboxes select what the chart shows. <b>All</b> and <b>None</b> check or uncheck them together.</li>
+      <li data-help-mode="yield"><b><a data-dd="iqr-clip">Clip Outliers</a></b>: keeps a few extreme yields, mostly close to maturity, from setting the scale of the vertical axis. It removes no data.</li>
+      <li data-help-tab="treasuries" data-help-mode="spread"><b>Clip Outliers</b>: keeps a few extreme spreads from setting the scale of the vertical axes. It removes no data.</li>
+      <li><b>Zoom</b>: mouse wheel, pinch<span data-help-mode="yield">, or the + and - keys</span>. Ctrl with the wheel zooms the horizontal axis only, and Shift with the wheel the vertical axis only.</li>
+      <li><b>Pan</b>: drag the chart<span data-help-mode="yield">, or use the arrow keys</span>.</li>
+      <li><b>Legend</b>: click an item to hide or show it.</li>
+      <li><b>Divider</b>: drag the bar between the chart and the table to resize them.</li>
+    </ul>
+  </template>
 
   <footer>
     <span>A free contribution to the <a href="https://www.bogleheads.org/" style="color: #64748b; text-decoration: none; border-bottom: 1px dotted #cbd5e1;">Bogleheads</a> community.</span>

@@ -286,6 +286,50 @@ test('Treasuries Spot label opens a help popup', async ({ page }) => {
   await expect(page.locator('#drill-modal')).toContainText('Zero-Coupon Yield Curve');
 });
 
+// Help (YieldCurves/knowledge/3.2_Render_Charts_And_Tables.md#show-help)
+test('Help shows the terms of the tab and mode on screen', async ({ page }) => {
+  await loadTips(page);
+  const modal = page.locator('#drill-modal');
+  await page.click('#help-btn');
+  await expect(page.locator('#drill-title')).toHaveText('Yield Curves: TIPS');
+  await expect(modal).toContainText('SA: Seasonally Adjusted.');
+  await expect(modal).toContainText('SAO: Seasonally Adjusted and Other Adjusted.');
+  await expect(modal).not.toContainText('Breakeven Inflation');
+  await expect(modal).not.toContainText('Price Spread %');
+  await page.keyboard.press('Escape');
+  await expect(modal).toBeHidden();
+
+  await page.click('[data-mode="spread"]');
+  await page.click('#help-btn');
+  await expect(modal).toContainText('Price Spread %');
+  await expect(modal).not.toContainText('SAO');
+  await page.click('#drill-close');
+
+  await page.click('[data-tab="treasuries"]');
+  await page.click('[data-mode="yield"]');
+  await page.click('#help-btn');
+  await expect(modal).toContainText('STRIPS: Separate Trading');
+  await expect(modal).not.toContainText('SAO');
+  await page.click('#drill-close');
+
+  await page.click('[data-tab="bei"]');
+  await page.click('#help-btn');
+  await expect(page.locator('#drill-title')).toHaveText('Yield Curves: BEI');
+  await expect(modal).toContainText('BEI: Breakeven Inflation');
+});
+
+test('every Help link names an anchor or a document that exists', async ({ page }) => {
+  await loadTips(page);
+  const { anchors, docs } = await page.evaluate(() => {
+    const t = document.getElementById('help-template').content;
+    return { anchors: [...t.querySelectorAll('a[data-dd]')].map(a => a.dataset.dd), docs: [...t.querySelectorAll('a[data-doc]')].map(a => a.dataset.doc) };
+  });
+  expect(anchors.length).toBeGreaterThan(0);
+  const dd = await (await page.request.get('/knowledge/DATA_DICTIONARY.md')).text();
+  for (const a of anchors) expect(dd, a).toContain(`<a id="${a}"></a>`);
+  for (const d of docs) expect((await page.request.get('/' + d)).ok(), d).toBe(true);
+});
+
 test('Treasuries: unchecking Bills/Notes/Bonds with Spot on leaves only Spot curve rows', async ({ page }) => {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
