@@ -9,6 +9,9 @@ let _currentDatasets = null; // { label, labels, values, decimals }[]
 
 export const COLORS = ['#1a56db', '#ea580c', '#7c3aed', '#059669', '#dc2626'];
 
+const GRID_COLOR = '#d3dce6';
+const MINOR_GRID_COLOR = '#e9eef4';
+
 // ── Zero line (percent modes) ───────────────────────────────────────────────────
 
 const zeroLinePlugin = {
@@ -177,12 +180,12 @@ export function createChart(canvasId, { datasets, yLabel, logScale, zeroLine = f
             tooltipFormat: tooltipFormat,
             displayFormats: { year: 'yyyy', month: 'MMM yyyy', day: 'MMM d yyyy' },
           },
-          ...calendarTimeAxis(),
+          ...calendarTimeAxis({ gridColor: GRID_COLOR, minorGridColor: MINOR_GRID_COLOR }),
         },
         y: {
           type: logScale ? 'logarithmic' : 'linear',
           title: { display: true, text: yLabel, color: '#64748b', font: { size: 11 } },
-          grid: { color: '#f1f5f9' },
+          grid: { color: GRID_COLOR },
           ticks: {
             color: '#64748b',
             font: { size: 11 },

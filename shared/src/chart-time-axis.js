@@ -54,7 +54,13 @@ export function applyXTimeUnit(chart, toPos = null) {
 //   ≥ 300 days apart → year only ("2014") — only unambiguous when one tick per year
 //   25–299 days apart → "MMM YYYY"  ("Apr 2014")
 //   < 25 days apart  → "MMM D"     ("Apr 15")  — day-level ticks
-export function calendarTimeAxis({ color = '#64748b', font = { size: 11 }, gridColor = 'rgba(100,116,139,0.8)' } = {}) {
+//
+// With `minorGridColor`, unlabeled minor grid lines divide the tick interval: the smallest interval
+// MINOR_INTERVALS gives for it whose lines are at least MIN_MINOR_PX apart, and none when none is.
+const MINOR_INTERVALS = { 1: [], 2: [1], 3: [1], 6: [3], 12: [3, 6], 24: [3, 6, 12], 60: [12], 120: [12, 60] }; // months
+const MIN_MINOR_PX = 8;
+
+export function calendarTimeAxis({ color = '#64748b', font = { size: 11 }, gridColor = 'rgba(100,116,139,0.8)', minorGridColor = null } = {}) {
   return {
     afterBuildTicks(scale) {
       const { min, max } = scale;
@@ -100,22 +106,39 @@ export function calendarTimeAxis({ color = '#64748b', font = { size: 11 }, gridC
             }
           }
         }
+
+        const minor = minorGridColor
+          && MINOR_INTERVALS[intervalMonths].find(iv => scale.width * iv / spanMonths >= MIN_MINOR_PX);
+        if (minor) {
+          const major = new Set(ticks.map(t => t.value));
+          // Months counted from year 0, so every interval stays anchored to January
+          for (let m = Math.ceil(y0 * 12 / minor) * minor; m < (y1 + 1) * 12; m += minor) {
+            const t = new Date(Math.floor(m / 12), m % 12, 1).getTime();
+            if (t >= min && t <= max && !major.has(t)) ticks.push({ value: t, minor: true });
+          }
+          ticks.sort((a, b) => a.value - b.value);
+        }
       }
 
       scale.ticks = ticks;
     },
     grid: {
-      color: gridColor,
+      color: minorGridColor ? ctx => (ctx.tick?.minor ? minorGridColor : gridColor) : gridColor,
       drawTicks: true,
       tickColor: '#94a3b8',
       tickLength: 6,
     },
     ticks: {
       autoSkip: false,
+      // Chart.js thins the ticks of a time axis whose source is 'auto' even with autoSkip off, which
+      // would drop minor grid lines. afterBuildTicks supplies the ticks, so the source is not read.
+      ...(minorGridColor && { source: 'labels' }),
       maxRotation: 0,
       color,
       font,
-      callback(value, index, ticks) {
+      callback(value, index, allTicks) {
+        if (allTicks[index].minor) return '';
+        const ticks = allTicks.filter(t => !t.minor);
         const date = new Date(value);
         const month = date.getMonth();
         if (ticks.length < 2) return `${MONTHS[month]} ${date.getFullYear()}`;

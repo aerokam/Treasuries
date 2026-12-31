@@ -528,7 +528,7 @@ The value implied for a year with no point in the series (a structural gap year,
 **File**: `shared/src/chart-time-axis.js`
 **Purpose**: The one implementation of the time-axis ticks of a Chart.js chart: calendar-aligned ticks for a span of months or years, and the time unit that follows the visible span.
 **Exports**:
-- `calendarTimeAxis({ color, font, gridColor })` — returns the tick, label and gridline options of a time axis, with Chart.js autoskip off:
+- `calendarTimeAxis({ color, font, gridColor, minorGridColor })` — returns the tick, label and gridline options of a time axis, with Chart.js autoskip off:
   - A visible span under 2 months: a tick every 7 days when the span is over 20 days, every 3 days when it is over 7 days and every day otherwise, counted from the 1st of the month of the axis minimum.
   - A longer span: the tick interval is the largest of 1, 2, 3, 6, 12, 24, 60 and 120 months that gives at least 6 ticks across the span, and 1 month when none does:
 
@@ -546,6 +546,16 @@ The value implied for a year with no point in the series (a structural gap year,
   - A tick falls on the 1st of a month, anchored to January, so the same months fall at the same positions every year at every zoom level. An interval of a year or more falls on January 1st of each year that is a multiple of the interval in years.
   - A tick before the axis minimum is not drawn. When the axis starts after January 1st, that year has no tick and the first tick is the next aligned year (2028 and not 2026 for a two-year interval on an axis that starts in October 2026).
   - A label follows the average spacing of the ticks: the year alone at 300 days or more, `MMM YYYY` from 25 to 299 days and `MMM D` under 25 days. A single tick is labeled `MMM YYYY`.
+  - With `minorGridColor`, minor grid lines in that color divide the tick interval. They have no label and are anchored to January like the ticks. The interval is the first one listed below whose lines are at least 8 pixels apart; when none is, there are no minor grid lines. A tick interval of 1 month, and a visible span under 2 months, have none.
+
+    | Tick interval | Minor grid line intervals |
+    |---|---|
+    | 2 or 3 months | 1 month |
+    | 6 months | 3 months |
+    | 1 year | 3 months, 6 months |
+    | 2 years | 3 months, 6 months, 1 year |
+    | 5 years | 1 year |
+    | 10 years | 1 year, 5 years |
 - `getXTimeUnit(spanMs)` and `applyXTimeUnit(chart, toPos)` — set the Chart.js time unit from the visible span: minute under 6 hours, hour under 3 days, day under 90 days, month up to 548 days and year beyond. `toPos` maps a time to its drawn position for a trading-hours axis, so the span is the drawn width. [Render time series (2.5)](../YieldsMonitor/knowledge/2.5_Render_Time_Series.md#x-axis-tick-density-and-labels) states the labels of each unit.
 
 **Callers**: [the processes that call it, with the functions each calls](./DFD_MODULE_M12.html)
