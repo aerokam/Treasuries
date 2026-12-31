@@ -1790,7 +1790,9 @@ function switchChartMode(mode) {
   const isBei = activeTab === 'bei';
   document.getElementById('tipsCmtLabel').style.display = isSpread ? 'none' : '';
   document.getElementById('treaCmtLabel').style.display = isSpread ? 'none' : '';
-  document.getElementById('tipsControls').style.display     = (activeTab === 'tips' && !isSpread) ? 'flex' : 'none';
+  document.getElementById('tipsControls').style.display     = activeTab === 'tips' ? 'flex' : 'none';
+  // Spread mode has no Ask, SA, SAO or Spot series to choose: only Clip Outliers stays.
+  document.getElementById('tipsShowRow').style.display      = isSpread ? 'none' : 'contents';
   document.getElementById('nominalsControls').style.display = (activeTab === 'treasuries') ? 'flex' : 'none';
   document.getElementById('beiControls').style.display      = isBei ? 'flex' : 'none';
 
@@ -2084,7 +2086,7 @@ function renderSpreadCharts(bonds, tab) {
   }
 
   // Only yield spreads are clipped: a price spread stays in scale near maturity, so its chart shows every point.
-  const shouldClip = tab === 'tips' ? true : nominalsClipOutliers;
+  const shouldClip = tab === 'tips' ? tipsClipOutliers : nominalsClipOutliers;
   spreadChart1 = _makeSpreadChart(ctx1, yieldSeries, 'Yield Spread (bps)', ' bps', shouldClip);
   spreadChart2 = _makeSpreadChart(ctx2, priceSeries, 'Price Spread (%)', '%', false);
 

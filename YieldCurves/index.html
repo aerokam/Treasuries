@@ -195,6 +195,7 @@
     <div id="pane-bottom">
       <div class="card">
         <div id="tipsControls" style="display:flex; padding:6px 14px; border-bottom:1px solid #e2e8f0; background:#f8fafc; flex-shrink:0; gap:18px; align-items:center; font-size:13px;">
+          <div id="tipsShowRow" style="display:contents;">
           <span style="font-weight:700; color:#475569; text-transform:uppercase; font-size:11px;">Show:</span>
           <span style="display:flex; align-items:center; gap:5px;"><input type="checkbox" id="showTipsAsk" checked><a class="col-help" href="#" data-col="ask-yield">Ask</a></span>
           <span style="display:flex; align-items:center; gap:5px;"><input type="checkbox" id="showTipsSa" checked><a class="col-help" href="#" data-col="sa-yield">SA</a></span>
@@ -206,6 +207,7 @@
           <a href="#" id="tipsShowAll" style="color:#1a56db; text-decoration:none; font-weight:600; font-size:13px;">All</a>
           <a href="#" id="tipsShowNone" style="color:#1a56db; text-decoration:none; font-weight:600; font-size:13px;">None</a>
           <span style="color:#cbd5e1; margin: 0 4px;">|</span>
+          </div>
           <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="tipsClipOutliers" checked> Clip Outliers</label>
         </div>
         <div id="nominalsControls" style="display:none; padding:6px 14px; border-bottom:1px solid #e2e8f0; background:#f8fafc; flex-shrink:0; gap:18px; align-items:center; font-size:13px;">
@@ -365,7 +367,7 @@
       <li data-help-tab="treasuries"><b>Show</b>: the checkboxes select what the charts and the table show. <b>All</b> and <b>None</b> check or uncheck them together.</li>
       <li data-help-tab="bei"><b>Show</b>: the checkboxes select what the chart shows. <b>All</b> and <b>None</b> check or uncheck them together.</li>
       <li data-help-mode="yield"><b><a data-dd="iqr-clip">Clip Outliers</a></b>: keeps a few extreme yields, mostly close to maturity, from setting the scale of the vertical axis. It removes no data.</li>
-      <li data-help-tab="treasuries" data-help-mode="spread"><b>Clip Outliers</b>: keeps a few extreme yield spreads, mostly close to maturity, from setting the scale of the vertical axis of the Yield Spread chart. It removes no data. The Price Spread chart always shows every point.</li>
+      <li data-help-mode="spread"><b>Clip Outliers</b>: keeps a few extreme yield spreads, mostly close to maturity, from setting the scale of the vertical axis of the Yield Spread chart. It removes no data. The Price Spread chart always shows every point.</li>
       <li><b>Zoom</b>: mouse wheel, pinch<span data-help-mode="yield">, or the + and - keys</span>. Ctrl with the wheel zooms the horizontal axis only, and Shift with the wheel the vertical axis only.</li>
       <li><b>Pan</b>: drag the chart<span data-help-mode="yield">, or use the arrow keys</span>.</li>
       <li data-help-tab="tips bei" data-help-mode="yield"><b>Definitions</b>: hover over Ask, SA, SAO or Spot in the chart legend, the Show row or a column header.</li>

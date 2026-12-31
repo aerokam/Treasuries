@@ -175,10 +175,13 @@ test('tipsControls visible in TIPS yield mode', async ({ page }) => {
   await expect(page.locator('#tipsControls')).toBeVisible();
 });
 
-test('tipsControls hidden in TIPS spread mode', async ({ page }) => {
+test('TIPS spread mode shows Clip Outliers alone of the Show row', async ({ page }) => {
   await loadTips(page);
   await spreadBtn(page).click();
-  await expect(page.locator('#tipsControls')).toBeHidden();
+  await expect(page.locator('#tipsClipOutliers')).toBeVisible();
+  for (const id of ['showTipsAsk', 'showTipsSa', 'showTipsSao', 'showTipsSpot', 'tipsShowAll']) await expect(page.locator('#' + id), id).toBeHidden();
+  await page.click('[data-mode="yield"]');
+  await expect(page.locator('#showTipsAsk')).toBeVisible();
 });
 
 test('tipsControls hidden on Treasuries tab', async ({ page }) => {
@@ -341,6 +344,35 @@ test('TIPS Price Spread chart shows every point, one far above its neighbors inc
     expect(min, when).toBeLessThanOrEqual(Math.min(...ys));
     await page.click('#resetZoom');
   }
+});
+
+test('TIPS Yield Spread chart leaves out an outlier only while Clip Outliers is checked', async ({ page }) => {
+  // The bid yield of the 2036-07-15 TIPS is far above those of its neighbors.
+  const tips = ['2034-04-15', '2034-07-15', '2034-10-15', '2035-04-15', '2035-07-15', '2035-10-15', '2036-07-15']
+    .map((m, i) => { const bid = i === 6 ? 90 : 99.8; return `TIPS,91282CX${i}0,${m},0.0175,100,${bid},110,${(bid * 1.1).toFixed(3)}`; });
+  await setupRoutes(page, [...MARKET_QUOTES_CSV.split('\n'), ...tips].join('\n'));
+  await page.goto('./');
+  await expect(spreadBtn(page)).toBeEnabled({ timeout: wait(8000) });
+  await spreadBtn(page).click();
+  await page.fill('#startMaturity', '2034-01-15');
+  await page.fill('#endMaturity', '2037-02-15');
+  const highestShown = () => page.evaluate(() => {
+    const c = Chart.getChart('spreadYieldChart'), ys = c.data.datasets[0].data.map(p => p.y);
+    return ys.length === 7 ? c.scales.y.max >= Math.max(...ys) : null;
+  });
+  const clip = page.locator('#tipsClipOutliers');
+  await expect(clip).toBeChecked();
+  await expect.poll(highestShown).toBe(false);
+  await clip.uncheck();
+  await expect.poll(highestShown).toBe(true);
+  await page.click('#resetZoom');
+  expect(await highestShown(), 'after Reset Zoom').toBe(true);
+  await page.click('[data-mode="yield"]');
+  await expect(clip).not.toBeChecked();
+  await spreadBtn(page).click();
+  await expect.poll(highestShown).toBe(true);
+  await clip.check();
+  await expect.poll(highestShown).toBe(false);
 });
 
 // Definitions (YieldCurves/knowledge/3.2_Render_Charts_And_Tables.md#show-definitions)
