@@ -5,7 +5,7 @@ import { snapYBounds, snapYAfterZoom, setupAxisWheelZoom } from '../../shared/sr
 import { calendarTimeAxis } from '../../shared/src/chart-time-axis.js';
 
 let _chart = null;
-let _currentDatasets = null; // { label, labels, values }[]
+let _currentDatasets = null; // { label, labels, values, decimals }[]
 
 export const COLORS = ['#1a56db', '#ea580c', '#7c3aed', '#059669', '#dc2626'];
 
@@ -165,7 +165,7 @@ export function createChart(canvasId, { datasets, yLabel, logScale, zeroLine = f
             title: items => items[0]?.label ?? '',
             label: item => {
               const v = item.raw && typeof item.raw === 'object' ? item.raw.y : item.raw;
-              return ` ${item.dataset.label}: ${typeof v === 'number' ? v.toFixed(2) : v}`;
+              return ` ${item.dataset.label}: ${typeof v === 'number' ? v.toFixed(_currentDatasets[item.datasetIndex].decimals) : v}`;
             },
           },
         },

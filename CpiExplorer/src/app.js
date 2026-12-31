@@ -39,6 +39,11 @@ function getSourceLabel(source) {
   return 'Ref CPI';
 }
 
+// Ref CPI is used to 5 decimal places; every other charted value is shown to 2.
+function valueDecimals(source) {
+  return source === 'ref-cpi' && state.displayMode === 'index' ? 5 : 2;
+}
+
 function isDaily(source) {
   return source === 'ref-cpi';
 }
@@ -141,7 +146,7 @@ function render() {
       document.getElementById('p2pResult').style.display = 'none';
     }
 
-    datasets.push({ label: getSourceLabel(src), labels, values });
+    datasets.push({ label: getSourceLabel(src), labels, values, decimals: valueDecimals(src) });
   });
 
   if (state.displayMode === 'p2p') renderP2PResult(p2pResults);
