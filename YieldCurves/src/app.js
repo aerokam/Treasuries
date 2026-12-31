@@ -1973,7 +1973,7 @@ function _makeSpreadChart(ctx, seriesDef, yAxisLabel, yUnit, shouldClip) {
   const maxX = _endDt
     ? new Date(_endDt.getFullYear(), _endDt.getMonth() + 1, 1).getTime()
     : new Date(maxDate.getFullYear() + 1, 0, 1).getTime();
-  // IQR-clip Y axis to suppress near-maturity outliers (respects Clip Outliers checkbox)
+  // Where shouldClip, points outside their local fence do not set the Y axis
   const initRange = _clippedYRange(allPoints, shouldClip);
   const initBounds = snapYBounds(initRange.min, initRange.max);
 
@@ -2083,9 +2083,10 @@ function renderSpreadCharts(bonds, tab) {
     }
   }
 
+  // Only yield spreads are clipped: a price spread stays in scale near maturity, so its chart shows every point.
   const shouldClip = tab === 'tips' ? true : nominalsClipOutliers;
   spreadChart1 = _makeSpreadChart(ctx1, yieldSeries, 'Yield Spread (bps)', ' bps', shouldClip);
-  spreadChart2 = _makeSpreadChart(ctx2, priceSeries, 'Price Spread (%)', '%', shouldClip);
+  spreadChart2 = _makeSpreadChart(ctx2, priceSeries, 'Price Spread (%)', '%', false);
 
   // Wire axis-aware wheel zoom (mirrors yield curve chart behaviour)
   if (spreadChart1) setupAxisWheelZoom(document.getElementById('spreadYieldChart'), ({ chart }) => _rescaleSpread(chart), ({ chart, factor }) => snapYAfterZoom(chart, factor));

@@ -318,6 +318,31 @@ test('Help shows the terms of the tab and mode on screen', async ({ page }) => {
   await expect(modal).toContainText('BEI: Breakeven Inflation');
 });
 
+// Vertical axis of the Price Spread chart (YieldCurves/knowledge/3.2_Render_Charts_And_Tables.md#draw-spreads)
+test('TIPS Price Spread chart shows every point, one far above its neighbors included', async ({ page }) => {
+  const HIGH = '2036-07-15';
+  const tips = ['2034-04-15', '2034-07-15', '2034-10-15', '2035-04-15', '2035-07-15', '2035-10-15', HIGH]
+    .map((m, i) => { const bid = m === HIGH ? 98.5 : 99.8; return `TIPS,91282CX${i}0,${m},0.0175,100,${bid},110,${(bid * 1.1).toFixed(3)}`; });
+  await setupRoutes(page, [...MARKET_QUOTES_CSV.split('\n'), ...tips].join('\n'));
+  await page.goto('./');
+  await expect(spreadBtn(page)).toBeEnabled({ timeout: wait(8000) });
+  await spreadBtn(page).click();
+  await page.fill('#startMaturity', '2034-01-15');
+  await page.fill('#endMaturity', '2037-02-15');
+  const view = () => page.evaluate(() => {
+    const c = Chart.getChart('spreadPriceChart'), { min, max } = c.scales.y;
+    return { min, max, ys: c.data.datasets[0].data.map(p => p.y) };
+  });
+  await expect.poll(async () => (await view()).ys.length).toBe(tips.length);
+  for (const when of ['first draw', 'after Reset Zoom']) {
+    const { min, max, ys } = await view();
+    expect(Math.max(...ys), when).toBeCloseTo(1.5, 1);
+    expect(max, when).toBeGreaterThanOrEqual(Math.max(...ys));
+    expect(min, when).toBeLessThanOrEqual(Math.min(...ys));
+    await page.click('#resetZoom');
+  }
+});
+
 // Definitions (YieldCurves/knowledge/3.2_Render_Charts_And_Tables.md#show-definitions)
 test('hovering over a term shows its definition in the legend, the Show row and the column header', async ({ page }) => {
   const tip = page.locator('#col-tooltip');
