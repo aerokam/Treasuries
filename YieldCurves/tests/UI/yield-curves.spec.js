@@ -318,6 +318,54 @@ test('Help shows the terms of the tab and mode on screen', async ({ page }) => {
   await expect(modal).toContainText('BEI: Breakeven Inflation');
 });
 
+// Definitions (YieldCurves/knowledge/3.2_Render_Charts_And_Tables.md#show-definitions)
+test('hovering over a term shows its definition in the legend, the Show row and the column header', async ({ page }) => {
+  const tip = page.locator('#col-tooltip');
+  // The centre of the legend item of `text`, in viewport pixels.
+  const legendPoint = text => page.evaluate(t => {
+    const { legend, canvas } = Chart.getChart('yieldChart');
+    const i = legend.legendItems.findIndex(it => it.text === t);
+    if (i < 0) throw new Error('no legend item ' + t);
+    const b = legend.legendHitBoxes[i], c = canvas.getBoundingClientRect();
+    return { x: c.left + b.left + b.width / 2, y: c.top + b.top + b.height / 2 };
+  }, text);
+  const expectTip = async (title, at) => {
+    await expect(tip, at).toBeVisible();
+    await expect(tip.locator('b').first(), at).toHaveText(title);
+    const box = await tip.boundingBox(), view = page.viewportSize();
+    expect(box.y, at).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height, at).toBeLessThanOrEqual(view.height);
+    expect(box.x + box.width, at).toBeLessThanOrEqual(view.width);
+  };
+  const TERMS = [['Ask', 'ask-yield', 'Ask Yield'], ['SA', 'sa-yield', 'SA Yield — Seasonal Adjustment'], ['SAO', 'sao-yield', 'SAO Yield — Smooth Curve Fit']];
+
+  await loadTips(page);
+  for (const { tab, controls, table, suffix } of [
+    { tab: 'tips', controls: '#tipsControls', table: '#saTable', suffix: '' },
+    { tab: 'bei', controls: '#beiControls', table: '#beiTable', suffix: ' BEI' },
+  ]) {
+    await page.click(`[data-tab="${tab}"]`);
+    await expect.poll(() => page.evaluate(() => Chart.getChart('yieldChart')?.legend.legendItems.map(i => i.text).join())).toContain('SAO' + suffix);
+    for (const [term, key, title] of TERMS) {
+      const p = await legendPoint(term + suffix);
+      await page.mouse.move(p.x, p.y);
+      await expectTip(title, `${tab} legend ${term}`);
+      // Straight to the Show row: the leave of the legend item, reported a frame late, must not hide this popup.
+      await page.hover(`${controls} a[data-col="${key}"]`);
+      await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+      await expectTip(title, `${tab} Show row ${term}`);
+      await page.locator(`${table} th[data-tip="${key}"]`).last().hover();
+      await expectTip(title, `${tab} column header ${term}`);
+      await page.hover('h1');
+      await expect(tip).toBeHidden();
+    }
+  }
+  // A click still opens the popup that stays.
+  await page.click('#beiControls a[data-col="sa-yield"]');
+  await expect(page.locator('#drill-title')).toHaveText('SA Yield — Seasonal Adjustment');
+  await expect(tip).toBeHidden();
+});
+
 test('every Help link names an anchor or a document that exists', async ({ page }) => {
   await loadTips(page);
   const { anchors, docs } = await page.evaluate(() => {

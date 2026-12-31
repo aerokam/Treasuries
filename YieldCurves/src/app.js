@@ -273,11 +273,11 @@ const COL_HELP = {
     title: 'SA Yield — Seasonal Adjustment',
     html: `<p>SA means Seasonally Adjusted. The price is multiplied by the SA Price Factor, which is the Settlement Date SA Factor divided by the Maturity SA Factor, and the SA Yield is the yield of the result.</p>
 <p>This removes the predictable seasonal part of inflation, so TIPS that mature in different months can be compared.</p>
-<ul style="margin:0;padding-left:20px;font-size:13px;color:#475569;">
+<ul style="margin:0;padding-left:20px;">
   <li style="margin-bottom:6px;"><strong>Ratio &lt; 1.0</strong> (settling in a low-factor month, maturing in a high-factor month): price is reduced → yield rises. The TIPS had a seasonal premium; adjustment removes it.</li>
   <li style="margin-bottom:6px;"><strong>Ratio &gt; 1.0</strong> (settling in a high-factor month, maturing in a low-factor month): price is increased → yield falls. The TIPS had a seasonal discount; adjustment compensates for it.</li>
 </ul>
-<p style="margin-top:12px;font-size:11px;color:#94a3b8;">Authority: 31 CFR § 356 Appendix B; Canty (2009)</p>`
+<p style="margin-top:12px;font-size:11px;opacity:0.75;">Authority: 31 CFR § 356 Appendix B; Canty (2009)</p>`
   },
   'sao-yield': {
     title: 'SAO Yield — Smooth Curve Fit',
@@ -1056,7 +1056,8 @@ function renderNominalsChart(fedBonds, mqBonds, fedSpot, mqSpot, cmtDef = null) 
       plugins: {
         legend: {
           labels: { usePointStyle: true, boxWidth: 8, padding: 15, font: { size: 13, weight: '500' } },
-          onClick: (e, legendItem, legend) => { Chart.defaults.plugins.legend.onClick(e, legendItem, legend); rescaleToVisible(legend.chart); }
+          onClick: (e, legendItem, legend) => { Chart.defaults.plugins.legend.onClick(e, legendItem, legend); rescaleToVisible(legend.chart); },
+          ...legendHelp
         },
         zoom: {
           pan: { enabled: true, mode: 'xy' },
@@ -1256,6 +1257,23 @@ function tipsSeriesKey(label) {
   return label.split(' ')[0];   // Ask, SA, SAO
 }
 const TIPS_SHOW_EL = { Ask: 'showTipsAsk', SA: 'showTipsSa', SAO: 'showTipsSao', Spot: 'showTipsSpot', SpotSA: 'showTipsSpotSa', GSW: 'showTipsGsw' };
+// Spreads into the legend options of a yield chart: hovering over an item shows its COL_HELP popup.
+const LEGEND_HELP_KEY = { Ask: 'ask-yield', SA: 'sa-yield', SAO: 'sao-yield', SpotSA: 'spot-sa', GSW: 'gsw' };
+const LEGEND_SPOT_HELP_KEY = { tips: 'spot', treasuries: 'spot-tsy', bei: 'spot-bei' };
+const legendHelp = {
+  onHover: (e, item, legend) => {
+    const series = tipsSeriesKey(item.text);
+    const box = legend.legendHitBoxes[legend.legendItems.indexOf(item)];
+    if (!box) return;
+    const c = legend.chart.canvas.getBoundingClientRect();
+    const left = c.left + box.left, top = c.top + box.top;
+    _showColTip(series === 'Spot' ? LEGEND_SPOT_HELP_KEY[activeTab] : LEGEND_HELP_KEY[series],
+      { left, top, right: left + box.width, bottom: top + box.height });
+    colTipFromLegend = true;
+  },
+  // Chart.js reports the leave a frame late, when the pointer may already be on another term.
+  onLeave: () => { if (colTipFromLegend) _hideColTip(); }
+};
 function getTipsSeriesVisibility(label) {
   const el = TIPS_SHOW_EL[tipsSeriesKey(label)];
   return el ? document.getElementById(el).checked : true;
@@ -1421,7 +1439,8 @@ function renderChart(fedBonds, brokerBonds, cmtDef = null) {
       plugins: {
         legend: {
           labels: { filter: (item) => !item.hidden, usePointStyle: true, boxWidth: 8, padding: 15, font: { size: 13, weight: '500' } },
-          onClick: null
+          onClick: null,
+          ...legendHelp
         },
         zoom: {
           pan: { enabled: true, mode: 'xy' },
@@ -1677,7 +1696,8 @@ function renderBeiChart(fedBonds, mktBonds, spotGrids, cmtDef = null) {
       plugins: {
         legend: {
           labels: { filter: (item) => !item.hidden, usePointStyle: true, boxWidth: 8, padding: 15, font: { size: 13, weight: '500' } },
-          onClick: null
+          onClick: null,
+          ...legendHelp
         },
         zoom: {
           pan: { enabled: true, mode: 'xy' },
@@ -2287,6 +2307,7 @@ document.addEventListener('click', (e) => {
   const link = e.target.closest('a.col-help');
   if (link) {
     e.preventDefault();
+    _hideColTip();
     _showColHelp(link.dataset.col);
   }
 });
@@ -2306,31 +2327,38 @@ document.getElementById('saTable').querySelector('thead').addEventListener('clic
   renderTable(tipsTableFed, tipsTableBroker);
 });
 
-// Column header hover explainer. A header click now sorts, so hover is the only way to reach
-// the COL_HELP entries (TipsLadderManager's data-tip-html/#bracket-tooltip mechanism, applied
-// here directly against COL_HELP rather than an encoded attribute).
+// spec: YieldCurves/knowledge/3.2_Render_Charts_And_Tables.md#show-definitions
+// One popup, from COL_HELP, for a column header, a label of the Show row and a chart legend item.
 const colTip = document.getElementById('col-tooltip');
-function _showColTip(th) {
-  const entry = COL_HELP[th.dataset.tip];
-  if (!entry) return;
+let colTipFromLegend = false;
+// `r` is the rectangle of the hovered term, in viewport pixels. The popup goes below it, above it
+// where there is no room below, and beside it where there is no room for either.
+function _showColTip(key, r) {
+  colTipFromLegend = false;
+  const entry = COL_HELP[key];
+  if (!entry) { _hideColTip(); return; }
   colTip.innerHTML = `<b>${entry.title}</b>${entry.html}`;
   colTip.style.display = 'block';
-  const r = th.getBoundingClientRect();
-  const maxLeft = window.innerWidth - colTip.offsetWidth - 12;
-  colTip.style.left = Math.max(8, Math.min(r.left, maxLeft)) + 'px';
-  colTip.style.top = (r.bottom + 6) + 'px';
+  const w = colTip.offsetWidth, h = colTip.offsetHeight, gap = 6, edge = 8;
+  const maxLeft = window.innerWidth - w - edge, maxTop = window.innerHeight - h - edge;
+  let left = r.left, top = r.bottom + gap;
+  if (top > maxTop) {
+    top = r.top - gap - h;
+    if (top < edge) {
+      top = maxTop;
+      left = r.right + gap <= maxLeft ? r.right + gap : r.left - gap - w;
+    }
+  }
+  colTip.style.left = Math.max(edge, Math.min(left, maxLeft)) + 'px';
+  colTip.style.top = Math.max(edge, top) + 'px';
 }
 function _hideColTip() { colTip.style.display = 'none'; }
-[document.getElementById('saTable'), document.getElementById('nominalsTable')].forEach(tbl => {
-  tbl.querySelector('thead').addEventListener('mouseover', e => {
-    const th = e.target.closest('th[data-tip]');
-    if (th) _showColTip(th);
-  });
-  tbl.querySelector('thead').addEventListener('mouseout', e => {
-    const th = e.target.closest('th[data-tip]');
-    if (th && !th.contains(e.relatedTarget)) _hideColTip();
-  });
+document.addEventListener('mouseover', e => {
+  const el = e.target.closest?.('th[data-tip], a.col-help');
+  if (el) _showColTip(el.dataset.tip || el.dataset.col, el.getBoundingClientRect());
+  else _hideColTip();
 });
+document.addEventListener('mouseout', e => { if (!e.relatedTarget) _hideColTip(); });
 
 document.getElementById('tab-bar').addEventListener('click', (e) => {
   const btn = e.target.closest('.tab-btn');

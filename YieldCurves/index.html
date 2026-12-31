@@ -75,6 +75,7 @@
     display: none; pointer-events: none; }
   #col-tooltip b { color: #fff; }
   #col-tooltip p { margin: 0 0 8px; }
+  #col-tooltip ul { margin-bottom: 8px !important; }
   #col-tooltip p:last-child { margin-bottom: 0; }
 
   /* ── Help ── */
@@ -271,15 +272,15 @@
               <tr>
                 <th>Maturity</th>
                 <th>Cpn</th>
-                <th>Ask</th>
-                <th>SA</th>
-                <th>SAO</th>
+                <th data-tip="ask-yield">Ask</th>
+                <th data-tip="sa-yield">SA</th>
+                <th data-tip="sao-yield">SAO</th>
                 <th>Maturity</th>
                 <th>Cpn</th>
                 <th>Yield</th>
-                <th>Ask</th>
-                <th>SA</th>
-                <th>SAO</th>
+                <th data-tip="ask-yield">Ask</th>
+                <th data-tip="sa-yield">SA</th>
+                <th data-tip="sao-yield">SAO</th>
               </tr>
             </thead>
             <tbody id="beiTableBody"></tbody>
@@ -367,7 +368,10 @@
       <li data-help-tab="treasuries" data-help-mode="spread"><b>Clip Outliers</b>: keeps a few extreme spreads from setting the scale of the vertical axes. It removes no data.</li>
       <li><b>Zoom</b>: mouse wheel, pinch<span data-help-mode="yield">, or the + and - keys</span>. Ctrl with the wheel zooms the horizontal axis only, and Shift with the wheel the vertical axis only.</li>
       <li><b>Pan</b>: drag the chart<span data-help-mode="yield">, or use the arrow keys</span>.</li>
-      <li><b>Legend</b>: click an item to hide or show it.</li>
+      <li data-help-tab="tips bei" data-help-mode="yield"><b>Definitions</b>: hover over Ask, SA, SAO or Spot in the chart legend, the Show row or a column header.</li>
+      <li data-help-tab="treasuries" data-help-mode="yield"><b>Definitions</b>: hover over Spot in the chart legend, or Ask or Spot in a column header.</li>
+      <li data-help-tab="treasuries"><b>Legend</b>: click an item to hide or show it.</li>
+      <li data-help-tab="tips" data-help-mode="spread"><b>Legend</b>: click an item to hide or show it.</li>
       <li><b>Divider</b>: drag the bar between the chart and the table to resize them.</li>
     </ul>
   </template>
