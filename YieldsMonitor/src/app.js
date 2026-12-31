@@ -1204,9 +1204,13 @@ function applyDefaultBounds(sym, chart, data) {
   } else {
     chart.options.scales.x.min = activeRange === 'Custom' ? customBounds(data).min : data[0].x.getTime();
   }
-  // The CMT points of the range are inside the bounds: the left bound is the earlier of the first point of the Yield line and of the CMT line.
-  if (showCmt) { const cmt = plotSeries(cmtSeries(sym)); if (cmt && cmt.length) chart.options.scales.x.min = Math.min(chart.options.scales.x.min, +cmt[0].x); }
   chart.options.scales.x.max = xMaxAnchors[sym] ?? snapXMax(data[data.length-1].x).getTime();
+  // The CMT points of the range are inside the bounds. The last one is later than the last Yield on a day the bond market closes before 15:30 ET.
+  const cmt = showCmt ? plotSeries(cmtSeries(sym)) : null;
+  if (cmt && cmt.length) {
+    chart.options.scales.x.min = Math.min(chart.options.scales.x.min, +cmt[0].x);
+    chart.options.scales.x.max = Math.max(chart.options.scales.x.max, +cmt[cmt.length - 1].x);
+  }
   // Use data bounds directly — chart.scales.x.min may be uninitialized on first load
   applyXTimeUnit(chart, unitSpanPos());
   chart.update('none');
