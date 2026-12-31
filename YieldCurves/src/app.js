@@ -1996,6 +1996,7 @@ function _makeSpreadChart(ctx, seriesDef, yAxisLabel, yUnit, shouldClip) {
           borderColor: s.color,
           backgroundColor: 'transparent',
           borderWidth: 2,
+          pointStyle: 'line', // the legend marker: the series is a line without points
           pointRadius: 0, pointHoverRadius: 0,
           tension: 0.15,
           order: -1,
@@ -2024,7 +2025,7 @@ function _makeSpreadChart(ctx, seriesDef, yAxisLabel, yUnit, shouldClip) {
       },
       plugins: {
         legend: {
-          labels: { usePointStyle: true, boxWidth: 8, padding: 12, font: { size: 11, weight: '500' } },
+          labels: { usePointStyle: true, pointStyleWidth: 16, padding: 12, font: { size: 11, weight: '500' } },
           onClick: (e, legendItem, legend) => { Chart.defaults.plugins.legend.onClick(e, legendItem, legend); _rescaleSpread(legend.chart); }
         },
         zoom: {

@@ -337,6 +337,8 @@ test('TIPS Price Spread chart shows every point, one far above its neighbors inc
     return { min, max, ys: c.data.datasets[0].data.map(p => p.y) };
   });
   await expect.poll(async () => (await view()).ys.length).toBe(tips.length);
+  // The legend marker is the mark on the chart: a cross for the securities, a line for the average.
+  expect(await page.evaluate(() => Chart.getChart('spreadPriceChart').legend.legendItems.map(i => i.pointStyle))).toEqual(['line', 'crossRot']);
   for (const when of ['first draw', 'after Reset Zoom']) {
     const { min, max, ys } = await view();
     expect(Math.max(...ys), when).toBeCloseTo(1.5, 1);
