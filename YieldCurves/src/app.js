@@ -49,8 +49,8 @@ const GSW_TIPS_ZERO_SNAPSHOT = {
 };
 
 // Compute IQR-based clip bounds from a yield array.
-// minFence: minimum fence size (default 0.5 for yield % data; pass 0 for spread data
-// where values are small and the hard floor would swallow real outliers).
+// minFence: minimum fence size (default 0.5 for yield % data). The spread charts pass
+// MIN_YIELD_SPREAD_FENCE for the yield spread, in bps, and 0 for the price spread.
 function iqrClipBounds(source, minFence = 0.5) {
   const sorted = [...source].sort((a, b) => a - b);
   if (sorted.length < 4) return null;
@@ -1837,6 +1837,9 @@ function switchChartMode(mode) {
 // cluster and a real, gradual trend (e.g. price spread widening through the
 // long end) is high only relative to that unrelated cluster, not to its own
 // neighbors — a whole-series fence wrongly hides that entire genuine rise.
+// Without a minimum, the fence is under 1 bp wide where neighboring yield spreads are nearly equal,
+// and a yield spread 1 or 2 bps above them counts as an outlier.
+const MIN_YIELD_SPREAD_FENCE = 5;  // bps
 function _localOutlierMask(points, bandwidthYears = 1.5, minPoints = 4) {
   const xs = points.map(p => p.x), ys = points.map(p => p.y);
   const bandwidth = bandwidthYears * _YEAR_MS;
@@ -1847,7 +1850,7 @@ function _localOutlierMask(points, bandwidthYears = 1.5, minPoints = 4) {
       idxs = dists.map((d, j) => j).filter(j => j !== i).sort((a, b) => dists[a] - dists[b]).slice(0, minPoints);
     }
     if (idxs.length < 4) return false;
-    const fence = iqrClipBounds(idxs.map(j => ys[j]), 0);  // no minimum fence — spread values are small-magnitude
+    const fence = iqrClipBounds(idxs.map(j => ys[j]), MIN_YIELD_SPREAD_FENCE);
     return fence ? (p.y < fence.lo || p.y > fence.hi) : false;
   });
 }
@@ -1882,10 +1885,11 @@ function _rescaleSpread(chartInst) {
 
 // Kernel-weighted local average (Nadaraya-Watson) over a series sorted by
 // maturity date — draws a smooth trend line giving a visual impression of the
-// average spread by maturity. Evaluated on an evenly-spaced grid (not at the
-// original, unevenly-spaced data points) so the curve itself renders smoothly
-// regardless of how clustered the underlying data is (e.g. Bills bunching at
-// the short end vs. Bonds spread thinly across decades). Unlike a locally
+// average spread by maturity. Evaluated at each maturity in the series and
+// joined by straight lines, so that it is a straight line across a range with
+// no securities: evaluated inside such a range, the average moves with the
+// distance to whichever securities are nearest, and rises and falls where
+// there is no data. Unlike a locally
 // weighted *regression* (LOESS), a weighted average can never overshoot the
 // data in its window, so it stays visually calm even where a series has few,
 // noisy points (e.g. Bills/Notes at the short end) instead of zigzagging.
@@ -1913,13 +1917,13 @@ function _rescaleSpread(chartInst) {
 // a dense cluster), and it can wrongly suppress two genuinely close, mutually
 // -corroborating points whose *level* just happens to be extreme relative to
 // the rest of the series (e.g. a real local peak at the sparse long end).
-// So the fence is computed fresh per grid point, from just the points inside
+// So the fence is computed fresh per maturity, from just the points inside
 // that point's own window — using the same `iqrClipBounds` helper the Y-axis
 // "Clip Outliers" scaling already uses, so there's one definition of "outlier
 // fence" for the whole app. This only reshapes the fitted line; the raw
 // scatter points are never altered.
 const _YEAR_MS = 365.25 * 24 * 3600 * 1000;
-function _kernelAverageTrend(points, bandwidthYears = 1.5, gridSize = 200, minPoints = 3) {
+function _kernelAverageTrend(points, minFence, bandwidthYears = 1.5, minPoints = 3) {
   const n = points.length;
   if (n < 5) return null;
   const sorted = [...points].sort((a, b) => a.x - b.x);
@@ -1929,8 +1933,7 @@ function _kernelAverageTrend(points, bandwidthYears = 1.5, gridSize = 200, minPo
   const bandwidth = bandwidthYears * _YEAR_MS;
 
   const trend = [];
-  for (let g = 0; g < gridSize; g++) {
-    const gx = xMin + (xMax - xMin) * g / (gridSize - 1);
+  for (const gx of new Set(xs)) {
     const dists = xs.map(x => Math.abs(x - gx));
 
     // All points within the fixed bandwidth; if too few (sparse tail), fall
@@ -1946,7 +1949,7 @@ function _kernelAverageTrend(points, bandwidthYears = 1.5, gridSize = 200, minPo
     // averaging — an outlier only relative to its immediate neighbors still
     // gets tamed, without touching a level that's normal for its own window.
     const windowYs = idxs.map(i => ys[i]);
-    const fence = idxs.length >= 4 ? iqrClipBounds(windowYs, 0) : null;
+    const fence = idxs.length >= 4 ? iqrClipBounds(windowYs, minFence) : null;
 
     // Tricube-weighted average of y within the local window.
     let sumW = 0, sumWY = 0;
@@ -1998,7 +2001,7 @@ function _makeSpreadChart(ctx, seriesDef, yAxisLabel, yUnit, shouldClip) {
           borderWidth: 2,
           pointStyle: 'line', // the legend marker: the series is a line without points
           pointRadius: 0, pointHoverRadius: 0,
-          tension: 0.15,
+          tension: 0,
           order: -1,
         })),
       ]
@@ -2061,7 +2064,8 @@ function renderSpreadCharts(bonds, tab) {
   const toPt = (b, key) => ({ x: b.maturityDate.getTime(), y: parseFloat(b[key].toFixed(4)) });
 
   const pushSeries = (arr, label, data, color, r) => {
-    if (data.length) arr.push({ label, data, color, r, trend: _kernelAverageTrend(data) });
+    const minFence = arr === yieldSeries ? MIN_YIELD_SPREAD_FENCE : 0;
+    if (data.length) arr.push({ label, data, color, r, trend: _kernelAverageTrend(data, minFence) });
   };
 
   const yieldSeries = [], priceSeries = [];

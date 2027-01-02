@@ -322,7 +322,7 @@
       <li data-help-tab="treasuries"><b>Unclassified</b>: a security in the market quotes whose CUSIP does not match a known type. The checkbox appears only when there is one.</li>
       <li data-help-mode="spread"><b><a data-dd="bid-and-ask-spreads">Yield Spread (bps)</a></b>: the bid yield less the ask yield, in basis points. One basis point (bp) is 0.01 percentage point.</li>
       <li data-help-mode="spread"><b><a data-dd="bid-and-ask-spreads">Price Spread %</a></b>: the ask price less the bid price, as a percentage of the ask price.</li>
-      <li data-help-mode="spread"><b>Avg</b>: a smooth line through the average spread of securities of nearby maturities.</li>
+      <li data-help-mode="spread"><b>Avg</b>: the average spread of the securities within 1.5 years of each maturity, with the nearest counting most. Between maturities it is a straight line.</li>
     </ul>
 
     <h3>Sources</h3>
@@ -367,7 +367,7 @@
       <li data-help-tab="treasuries"><b>Show</b>: the checkboxes select what the charts and the table show. <b>All</b> and <b>None</b> check or uncheck them together.</li>
       <li data-help-tab="bei"><b>Show</b>: the checkboxes select what the chart shows. <b>All</b> and <b>None</b> check or uncheck them together.</li>
       <li data-help-mode="yield"><b><a data-dd="iqr-clip">Clip Outliers</a></b>: keeps a few extreme yields, mostly close to maturity, from setting the scale of the vertical axis. It removes no data.</li>
-      <li data-help-mode="spread"><b>Clip Outliers</b>: keeps a few extreme yield spreads, mostly close to maturity, from setting the scale of the vertical axis of the Yield Spread chart. It removes no data. The Price Spread chart always shows every point.</li>
+      <li data-help-mode="spread"><b>Clip Outliers</b>: keeps a few extreme yield spreads, at least 5 bps outside those of nearby maturities and mostly close to maturity, from setting the scale of the vertical axis of the Yield Spread chart. It removes no data. The Price Spread chart always shows every point.</li>
       <li><b>Zoom</b>: mouse wheel, pinch<span data-help-mode="yield">, or the + and - keys</span>. Ctrl with the wheel zooms the horizontal axis only, and Shift with the wheel the vertical axis only.</li>
       <li><b>Pan</b>: drag the chart<span data-help-mode="yield">, or use the arrow keys</span>.</li>
       <li data-help-tab="tips bei" data-help-mode="yield"><b>Definitions</b>: hover over Ask, SA, SAO or Spot in the chart legend, the Show row or a column header.</li>

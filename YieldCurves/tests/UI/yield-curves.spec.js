@@ -377,6 +377,29 @@ test('TIPS Yield Spread chart leaves out an outlier only while Clip Outliers is 
   await expect.poll(highestShown).toBe(false);
 });
 
+// The real yield spreads of January 2034 to February 2040 are within 2 bps of each other.
+test('TIPS spread charts: a spread 2 bps above its neighbors stays in scale, and the average is straight where no TIPS mature', async ({ page }) => {
+  const tips = ['2034-01-15', '2034-07-15', '2035-01-15', '2035-07-15', '2036-01-15', '2036-07-15', '2040-02-15']
+    .map((m, i) => { const bid = [99.83, 99.84, 99.84, 99.79, 99.82, 99.66, 99.66][i]; return `TIPS,91282CX${i}0,${m},0.0175,100,${bid},110,${(bid * 1.1).toFixed(3)}`; });
+  await setupRoutes(page, [...MARKET_QUOTES_CSV.split('\n'), ...tips].join('\n'));
+  await page.goto('./');
+  await expect(spreadBtn(page)).toBeEnabled({ timeout: wait(8000) });
+  await spreadBtn(page).click();
+  await page.fill('#startMaturity', '2034-01-01');
+  await page.fill('#endMaturity', '2040-02-28');
+  await expect(page.locator('#tipsClipOutliers')).toBeChecked();
+  const view = id => page.evaluate(i => {
+    const c = Chart.getChart(i), pts = c.data.datasets[0].data;
+    return { max: c.scales.y.max, x: pts.map(p => p.x), y: pts.map(p => p.y), avg: c.data.datasets[1]?.data };
+  }, id);
+  await expect.poll(async () => (await view('spreadYieldChart')).y.length).toBe(tips.length);
+  for (const id of ['spreadYieldChart', 'spreadPriceChart']) {
+    const { max, x, y, avg } = await view(id);
+    expect(max, id).toBeGreaterThanOrEqual(Math.max(...y));
+    expect(avg.map(p => p.x), id).toEqual(x);
+  }
+});
+
 // Definitions (YieldCurves/knowledge/3.2_Render_Charts_And_Tables.md#show-definitions)
 test('hovering over a term shows its definition in the legend, the Show row and the column header', async ({ page }) => {
   const tip = page.locator('#col-tooltip');
